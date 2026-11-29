@@ -17,7 +17,7 @@ Use case: photorealistic-natural. Asset type: wide editorial banner photograph f
 ## Nuevos recursos para la versión con scroll
 
 - `hero-wide.webp`: encuadre panorámico de portada, 1672 × 941, 95.6 KB. Generado con ImageGen a partir de `training.webp` como referencia.
-- `energy.webp`: fotografía del corredor, 1122 × 1402, 174.4 KB. Generada con ImageGen.
+- `energy.webp`: fotografía del corredor, 1122 × 1402, 91.2 KB. Generada con ImageGen.
 
 ### Prompt de portada panorámica
 

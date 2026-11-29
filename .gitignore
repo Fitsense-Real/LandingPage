@@ -1,0 +1,9 @@
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.vercel/
+node_modules/
+*.log
