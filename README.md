@@ -18,7 +18,9 @@ assets/         fotografías WebP, isotipo, patrón y prompts de generación
 fonts/          Archivo variable (SIL OFL 1.1, ver fonts/OFL.txt)
 ```
 
-Sin build ni dependencias: se abre `index.html` y funciona. Para servirla en local: `python3 -m http.server 5173 --bind 127.0.0.1`.
+Sin build ni dependencias. Para verla en local hace falta un servidor, porque los enlaces entre páginas apuntan a carpetas (`./`, `en/`) y no a `index.html`: `python3 -m http.server 5173 --bind 127.0.0.1`.
+
+Las direcciones públicas son `https://koralabs.fit/` y `https://koralabs.fit/en/`. `vercel.json` redirige `/index.html` y `/en/index.html` a ellas. La portada inglesa se redirige sola a `/en/` si se abre sin la barra final, porque sus enlaces son relativos.
 
 ## Secciones
 
