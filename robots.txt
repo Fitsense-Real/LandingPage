@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://koralabs.fit/sitemap.xml

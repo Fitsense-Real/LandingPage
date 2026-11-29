@@ -5,6 +5,9 @@ Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye
 ```
 index.html      página en español: estructura, contenido, iconos y datos estructurados
 en/index.html   la misma página en inglés
+privacidad.html, terminos.html, consentimiento.html     documentos legales
+en/privacy.html, en/terms.html, en/consent.html         los mismos en inglés
+robots.txt, sitemap.xml                                 para buscadores
 styles.css      sistema visual: variables, componentes y responsive
 script.js       escenas de scroll, demo de la semana, tarjetas y menú móvil
 DESIGN.md       sistema de diseño: color, tipografía, componentes, reglas
@@ -31,6 +34,16 @@ La página existe en español (`index.html`) e inglés (`en/index.html`). El sel
 - **Un cambio de texto se hace en los dos archivos.** `en/index.html` tiene la misma estructura que `index.html`, con el texto traducido y las rutas con `../`.
 - Los textos que cambia el script (mensajes de la demo, «días para ti», tiendas) están en `STRINGS`, al inicio de `script.js`, uno por idioma. El script elige según el atributo `lang` de la página.
 - Estilos, script, fotos y fuentes son compartidos.
+- El dominio es `https://koralabs.fit`: las URL canónicas, los `hreflang`, la imagen para redes (`assets/og.jpg`, 1200 × 630) y `sitemap.xml` ya lo usan. Si se añade una página, hay que añadirla también al sitemap.
+
+## Documentos legales y contacto
+
+El pie de todas las páginas enlaza la Política de privacidad, los Términos y condiciones, el Consentimiento informado del estudio y el correo `support@koralabs.fit`.
+
+- Los tres documentos existen en español e inglés. La versión en español prevalece; la inglesa lo indica al inicio.
+- Son páginas estáticas sin JavaScript que comparten `styles.css` (clases `.legal`).
+- Al cambiar un texto, actualiza la fecha de «Última actualización» y la versión en el otro idioma.
+- **Deben reflejar lo que la app hace de verdad.** Si cambian los datos que se recogen, los proveedores o la forma de eliminar la cuenta, hay que actualizarlos. Conviene que un abogado los revise antes de darlos por definitivos.
 
 ## Comportamiento
 
@@ -43,7 +56,6 @@ La página existe en español (`index.html`) e inglés (`en/index.html`). El sel
 ## Pendiente antes de publicar
 
 - **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
-- **Imagen para redes e idiomas.** Cambia `og:image` y los `hreflang` a URL absolutas cuando haya dominio, en las dos páginas.
 - **Preguntas.** Si cambian, actualiza también el JSON-LD al final de cada página.
 
 ## Accesibilidad y calidad

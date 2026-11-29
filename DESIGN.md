@@ -47,6 +47,7 @@ Reglas: el display no pasa de 6rem ni el tracking de −0.04em. Ningún texto ba
 - **Casilla de día (`.day`)**: 76px de alto; marcada pasa a lima con el visto bueno.
 - **Tarjeta fotográfica (`.mood`)**: foto a sangre con velo inferior; la activa crece y muestra detalle y enlace.
 - **Tiendas (`.store`)**: contorno tinta; sin enlace real muestran «Próximamente» y no son clicables.
+- **Página legal (`.legal`)**: una columna de 760px, título, fecha y secciones numeradas. Solo la política de privacidad lleva un resumen inicial sobre lima suave. Menú reducido a logotipo, idioma y «Volver al inicio».
 - **Iconos**: un único juego en línea (`<symbol>` al inicio de `index.html`), trazo 1.75 sobre rejilla de 24px. Nunca glifos Unicode ni emoji.
 
 ## 5. Layout
