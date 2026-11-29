@@ -182,10 +182,6 @@
   }
   $('#year').textContent = new Date().getFullYear();
 
-  $$('.lang a').forEach(function (link) {
-    link.addEventListener('click', function () { link.hash = window.location.hash; });
-  });
-
   var sheet = $('#sheet');
   var menuButton = $('#menu-btn');
   menuButton.addEventListener('click', function () {

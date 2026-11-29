@@ -12,6 +12,7 @@ robots.txt, sitemap.xml                                 para buscadores
 styles.css      sistema visual: variables, componentes y responsive
 script.js       escenas de scroll, demo de la semana, tarjetas y menú móvil
 analytics.js    medición de visitas con Cloudflare Web Analytics (se activa al poner el token)
+lang.js         conserva la posición de lectura al cambiar de idioma
 DESIGN.md       sistema de diseño: color, tipografía, componentes, reglas
 assets/         fotografías WebP, isotipo, patrón y prompts de generación
 fonts/          Archivo variable (SIL OFL 1.1, ver fonts/OFL.txt)
@@ -31,7 +32,7 @@ Sin build ni dependencias: se abre `index.html` y funciona. Para servirla en loc
 
 ## Idiomas
 
-La página existe en español (`index.html`) e inglés (`en/index.html`). El selector ES/EN del menú es un enlace normal entre ambas: funciona sin JavaScript, cada idioma tiene su propia URL y, con JavaScript, conserva la sección en la que estabas. Las dos páginas se declaran entre sí con `hreflang`.
+La página existe en español (`index.html`) e inglés (`en/index.html`). El selector ES/EN del menú es un enlace normal entre ambas: funciona sin JavaScript y cada idioma tiene su propia URL. Con JavaScript, `lang.js` conserva la posición de lectura: guarda en qué sección o apartado estabas y a qué altura, y la restaura en la página del otro idioma. Las dos páginas se declaran entre sí con `hreflang`.
 
 - **Un cambio de texto se hace en los dos archivos.** `en/index.html` tiene la misma estructura que `index.html`, con el texto traducido y las rutas con `../`.
 - Los textos que cambia el script (mensajes de la demo, «días para ti», tiendas) están en `STRINGS`, al inicio de `script.js`, uno por idioma. El script elige según el atributo `lang` de la página.
