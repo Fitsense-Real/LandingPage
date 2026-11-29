@@ -198,7 +198,7 @@ p { text-wrap: pretty; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring circle { fill: none; stroke-width: 6; }
 .ring__track { stroke: #2b5142; }
-.ring__fill { stroke: var(--lime); stroke-linecap: round; stroke-dasharray: 427.257; stroke-dashoffset: 244.147; transition: stroke-dashoffset .7s var(--ease); }
+.ring__fill { stroke: var(--lime); stroke-linecap: round; stroke-dasharray: 427.257; stroke-dashoffset: 183.110; transition: stroke-dashoffset .7s var(--ease); }
 .demo.is-empty .ring__fill { stroke-linecap: butt; }
 .ring__label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring__label strong { font-size: 3.75rem; font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }

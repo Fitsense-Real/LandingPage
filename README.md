@@ -34,7 +34,7 @@ La página existe en español (`index.html`) e inglés (`en/index.html`). El sel
 
 ## Comportamiento
 
-- **Demo de la semana.** El contador refleja exactamente los días marcados, de 0 a 7; sin selección muestra 0. «Voy con todo», «Tengo poco tiempo» y «Quiero volver» cargan semanas de 3, 2 y 0 días. La selección solo cambia por acciones de la persona.
+- **Demo de la semana.** El contador refleja exactamente los días marcados, de 0 a 7; sin selección muestra 0. «Voy con todo», «Tengo poco tiempo» y «Quiero volver» cargan semanas de 4, 2 y 0 días. La selección solo cambia por acciones de la persona.
 - **Tarjetas fotográficas.** Se amplían con clic, Enter, Espacio y flechas. Su enlace lleva a la demo con la semana relacionada.
 - **Escenas de scroll.** En pantallas de más de 800px, la foto de portada crece hasta ocupar la pantalla y la foto del paseo se asienta. El scroll es nativo; cada escena lee una variable `--p` (0 → 1). En móvil, con movimiento reducido o sin JavaScript son estáticas.
 - **Menú móvil.** Diálogo nativo a pantalla completa: retiene el foco y cierra con Escape.

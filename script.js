@@ -83,7 +83,7 @@
   }
 
   var days = $$('#week .day');
-  var scenarios = { steady: [0, 2, 4], busy: [0, 3], restart: [] };
+  var scenarios = { steady: [0, 1, 3, 4], busy: [0, 3], restart: [] };
   var messages = t.messages;
   var isChecked = function (day) { return day.getAttribute('aria-checked') === 'true'; };
   function setWeek(selected) {
