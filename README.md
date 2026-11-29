@@ -11,6 +11,7 @@ robots.txt, sitemap.xml                                 para buscadores
 404.html                                                página de error; sus rutas empiezan por / porque se sirve en cualquier dirección
 styles.css      sistema visual: variables, componentes y responsive
 script.js       escenas de scroll, demo de la semana, tarjetas y menú móvil
+analytics.js    medición de visitas con Cloudflare Web Analytics (se activa al poner el token)
 DESIGN.md       sistema de diseño: color, tipografía, componentes, reglas
 assets/         fotografías WebP, isotipo, patrón y prompts de generación
 fonts/          Archivo variable (SIL OFL 1.1, ver fonts/OFL.txt)
@@ -57,6 +58,7 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
 ## Pendiente antes de publicar
 
 - **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
+- **Analítica.** Pega el token de Cloudflare Web Analytics en `CLOUDFLARE_TOKEN`, al inicio de `analytics.js`. Mientras esté vacío no se carga nada ni se mide nada. Todas las páginas cargan ese archivo, así que basta con cambiarlo ahí. Si se cambia de herramienta, hay que actualizar la sección «Este sitio web» de la política de privacidad en los dos idiomas.
 - **Preguntas.** Si cambian, actualiza también el JSON-LD al final de cada página.
 
 ## Accesibilidad y calidad
