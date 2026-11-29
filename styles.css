@@ -310,6 +310,7 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 .foot { padding-block: 56px calc(40px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--on-ink); }
 .foot__inner { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 32px 48px; }
 .foot__brand p { margin-top: 12px; color: var(--on-ink-soft); }
+.foot__brand .foot__note { margin-top: 6px; font-size: .875rem; }
 .foot__links { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .foot__links a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; color: var(--on-ink-soft); text-decoration: none; transition: color .2s; }
 .foot__links a:hover { color: var(--lime); }
