@@ -7,6 +7,16 @@
 <meta name="description" content="Entrena a tu ritmo. Kora adapta tu plan a tu vida, incluso cuando la semana no sale como esperabas.">
 <meta name="theme-color" content="#F7F8F3">
 <link rel="icon" type="image/svg+xml" href="assets/kora-mark.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:site_name" content="Kora">
+<meta property="og:title" content="Kora — Muévete a tu ritmo">
+<meta property="og:description" content="Un plan de entrenamiento que se adapta a tu vida, incluso cuando la semana no sale como esperabas.">
+<meta property="og:image" content="assets/hero-wide.webp">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="Una atleta lista para su siguiente entrenamiento">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="kora.css">
@@ -17,7 +27,7 @@
 <header class="nav" id="nav">
 <div class="nav__inner">
 <a class="logo" href="#top" aria-label="Kora, inicio"><span class="logo__mark" aria-hidden="true"></span>kora</a>
-<nav class="nav__links" aria-label="Secciones"><a href="#como-funciona">Tu ritmo</a><a href="#descubre">Descubre</a><a href="#preguntas">Preguntas</a></nav>
+<nav class="nav__links" aria-label="Secciones"><a href="#tu-semana">Tu semana</a><a href="#como-funciona">Cómo funciona</a><a href="#descubre">Descubre</a><a href="#preguntas">Preguntas</a></nav>
 <div class="nav__right">
 <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" aria-label="Pausar animaciones"><span aria-hidden="true">Ⅱ</span></button>
 <button class="btn btn--small" data-download type="button">Comenzar <span aria-hidden="true">↗</span></button>
@@ -27,21 +37,21 @@
 <main id="contenido">
 <section class="hero scroll-scene" id="top" aria-labelledby="hero-title">
 <div class="hero__stage scene-stage">
-<div class="hero__image scene-image"><img src="assets/hero-wide.webp" width="1672" height="941" alt="Una atleta lista para su siguiente entrenamiento" fetchpriority="high"></div>
+<div class="hero__image scene-image"><img src="assets/hero-wide.webp" width="1672" height="941" alt="Una atleta lista para su siguiente entrenamiento" fetchpriority="high" decoding="async"></div>
 <div class="hero__shade" aria-hidden="true"></div>
 <div class="hero__copy">
 <p class="eyebrow"><span class="live-dot"></span> TU RUTINA TAMBIÉN CUENTA.</p>
 <h1 id="hero-title">Muévete<br><em>a tu ritmo.</em><span class="hero__spark" aria-hidden="true"></span></h1>
 <p class="hero__lede">Pequeños pasos, grandes cambios.<br>Un plan que se mueve contigo.</p>
-<div class="hero__actions"><a class="btn" href="#como-funciona">Encuentra tu ritmo <span aria-hidden="true">↗</span></a><span class="hero__free">Gratis. Sin presión.</span></div>
+<div class="hero__actions"><a class="btn" href="#tu-semana">Encuentra tu ritmo <span aria-hidden="true">↗</span></a><span class="hero__free">Gratis. Sin presión.</span></div>
 </div>
 <div class="hero__sticker" aria-hidden="true"><span>PEQUEÑOS PASOS</span><strong>grandes<br>cambios.</strong><span>kora ↗</span></div>
-<div class="hero__bottom"><span>ENTRENA. VIVE. SIGUE.</span><a href="#como-funciona">Desliza y descubre <span aria-hidden="true">↓</span></a><span>01 — TU MOMENTO</span></div>
+<div class="hero__bottom"><span>ENTRENA. VIVE. SIGUE.</span><a href="#tu-semana">Desliza y descubre <span aria-hidden="true">↓</span></a><span>01 — TU MOMENTO</span></div>
 </div></section>
 
 <div class="ticker" aria-hidden="true"><div class="ticker__track"><span>A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i> A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i></span><span>A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i> A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i></span></div></div>
 
-<section class="rhythm" id="como-funciona" aria-labelledby="rhythm-title">
+<section class="rhythm" id="tu-semana" aria-labelledby="rhythm-title">
 <div class="wrap rhythm__grid">
 <div class="rhythm__copy" data-reveal>
 <p class="eyebrow">TU SEMANA. SIN FILTROS.</p>
@@ -73,31 +83,50 @@
 <details class="routine-details"><summary>Ver un ejemplo de mi rutina <span aria-hidden="true">+</span></summary><div class="routine-details__body"><p>Un ejemplo de cómo podría adaptarse tu siguiente sesión.</p><div class="routine-numbers"><span><strong id="s-series">3</strong> series por ejercicio</span><span><strong id="s-reps">10</strong> repeticiones</span></div></div></details>
 </div></div></section>
 
+<section class="steps" id="como-funciona" aria-labelledby="steps-title">
+<div class="wrap">
+<div class="steps__head" data-reveal><div><p class="eyebrow">CÓMO FUNCIONA.</p><h2 id="steps-title">Tres pasos.<br><em>Cero presión.</em></h2></div><p>Kora arma tu plan con lo que sí tienes: tus días, tu tiempo y tu espacio.</p></div>
+<ol class="steps__list">
+<li class="step" data-reveal>
+<div class="step__ui step__ui--chips" aria-hidden="true"><span class="is-on">3 días</span><span>30 min</span><span class="is-on">En casa</span><span>Parque</span><span>Gimnasio</span></div>
+<span class="step__num">01</span><h3>Cuéntanos tu semana.</h3><p>Cuántos días tienes, cuánto tiempo y dónde vas a moverte.</p>
+</li>
+<li class="step" data-reveal>
+<div class="step__ui step__ui--list" aria-hidden="true"><span>Sentadillas <b>3 × 12</b></span><span>Flexiones <b>3 × 10</b></span><span>Plancha <b>3 × 30 s</b></span></div>
+<span class="step__num">02</span><h3>Recibe tu plan.</h3><p>Rutinas que se adaptan a tu entorno y a tus recursos. Con o sin gimnasio.</p>
+</li>
+<li class="step" data-reveal>
+<div class="step__ui step__ui--week" aria-hidden="true"><div><span class="is-on">L</span><span>M</span><span class="is-missed">M</span><span>J</span><span class="is-on">V</span><span class="is-moved">S</span><span>D</span></div><small>Miércoles → sábado</small></div>
+<span class="step__num">03</span><h3>Si la semana cambia, tu plan también.</h3><p>¿Faltaste? Sigues desde donde estás, sin empezar de cero.</p>
+</li>
+</ol>
+</div></section>
+
 <section class="discover" id="descubre" aria-labelledby="discover-title">
 <div class="wrap">
 <div class="section-heading" data-reveal><div><p class="eyebrow">MOVIMIENTO PARA TU VIDA REAL.</p><h2 id="discover-title">Se trata de<br><em>cómo te sientes.</em></h2></div><p>¿Qué te mueve hoy?<br>Toca y hazlo tuyo <span aria-hidden="true">↙</span></p></div>
 <div class="mood-cards" role="group" aria-label="Qué te mueve hoy">
 <article class="mood-card is-active" data-mood-card="strength">
-<img src="assets/training.webp" width="1122" height="1402" loading="lazy" alt="Atleta con mancuernas en el gimnasio">
+<img src="assets/training.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="Atleta con mancuernas en el gimnasio">
 <button type="button" class="mood-card__button" data-mood="strength" aria-expanded="true" aria-controls="mood-strength"><span class="mood-card__number">01 / FUERZA</span><span class="mood-card__title">Sentirme<br>más fuerte.</span><span class="mood-card__icon" aria-hidden="true">↗</span></button>
-<div class="mood-card__detail" id="mood-strength"><p>Ese “no puedo” que un día se convierte en “lo hice”.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+<div class="mood-card__detail" id="mood-strength"><p>Ese “no puedo” que un día se convierte en “lo hice”.</p><a href="#tu-semana">Este es mi ritmo ↗</a></div>
 </article>
 <article class="mood-card" data-mood-card="energy">
-<img src="assets/energy.webp" width="1122" height="1402" loading="lazy" alt="Un corredor disfrutando de una mañana junto al mar">
+<img src="assets/energy.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="Un corredor disfrutando de una mañana junto al mar">
 <button type="button" class="mood-card__button" data-mood="energy" aria-expanded="false" aria-controls="mood-energy"><span class="mood-card__number">02 / ENERGÍA</span><span class="mood-card__title">Tener más<br>energía.</span><span class="mood-card__icon" aria-hidden="true">+</span></button>
-<div class="mood-card__detail" id="mood-energy" hidden><p>Un momento para moverte. Y volver a tu día con otra cara.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+<div class="mood-card__detail" id="mood-energy" hidden><p>Un momento para moverte. Y volver a tu día con otra cara.</p><a href="#tu-semana">Este es mi ritmo ↗</a></div>
 </article>
 <article class="mood-card" data-mood-card="balance">
-<img src="assets/equipment.webp" width="1536" height="1024" loading="lazy" alt="Mancuernas y una toalla listas para comenzar">
+<img src="assets/equipment.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Mancuernas y una toalla listas para comenzar">
 <button type="button" class="mood-card__button" data-mood="balance" aria-expanded="false" aria-controls="mood-balance"><span class="mood-card__number">03 / CONSTANCIA</span><span class="mood-card__title">Volver<br>a mí.</span><span class="mood-card__icon" aria-hidden="true">+</span></button>
-<div class="mood-card__detail" id="mood-balance" hidden><p>Sin compararte. Sin recuperar el tiempo. Solo empezar donde estás.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+<div class="mood-card__detail" id="mood-balance" hidden><p>Sin compararte. Sin recuperar el tiempo. Solo empezar donde estás.</p><a href="#tu-semana">Este es mi ritmo ↗</a></div>
 </article>
 </div></div></section>
 
 <section class="freedom scroll-scene" aria-labelledby="freedom-title">
 <div class="freedom__stage scene-stage">
-<div class="freedom__image scene-image"><img src="assets/energy.webp" width="1122" height="1402" loading="lazy" alt="Corriendo al aire libre al amanecer"></div>
-<div class="freedom__copy"><p class="eyebrow">UN DÍA A LA VEZ.</p><h2 id="freedom-title">Menos “debería”.<br><em>Más “lo hice”.</em></h2><p>El mejor plan es el que cabe en tu vida.</p><a class="btn" href="#como-funciona">Voy a mi ritmo <span aria-hidden="true">↗</span></a></div>
+<div class="freedom__image scene-image"><img src="assets/energy.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="Corriendo al aire libre al amanecer"></div>
+<div class="freedom__copy"><p class="eyebrow">UN DÍA A LA VEZ.</p><h2 id="freedom-title">Menos “debería”.<br><em>Más “lo hice”.</em></h2><p>El mejor plan es el que cabe en tu vida.</p><a class="btn" href="#tu-semana">Voy a mi ritmo <span aria-hidden="true">↗</span></a></div>
 <span class="freedom__stamp" aria-hidden="true">kora<br>A TU RITMO.</span>
 </div></section>
 
@@ -115,13 +144,28 @@
 <div class="wrap" data-reveal><p class="eyebrow">EL SIGUIENTE PASO ES TUYO.</p><h2>Empieza por <em>ti.</em><span aria-hidden="true">↗</span></h2><div class="cierre__bottom"><p>Tu ritmo. Tu espacio. Tu Kora.</p><div><button class="btn btn--dark" data-download type="button">Quiero empezar <span aria-hidden="true">↗</span></button><p class="micro">Gratis · iOS y Android</p></div></div></div>
 </section>
 </main>
-<footer class="foot"><a class="logo" href="#top" aria-label="Kora, inicio"><span class="logo__mark" aria-hidden="true"></span>kora</a><p>Pequeños pasos, grandes cambios.</p><span>Lima, Perú ↗</span></footer>
+<footer class="foot">
+<div class="foot__brand"><a class="logo" href="#top" aria-label="Kora, inicio"><span class="logo__mark" aria-hidden="true"></span>kora</a><p>Pequeños pasos, grandes cambios.</p></div>
+<nav class="foot__links" aria-label="Pie de página"><a href="#tu-semana">Tu semana</a><a href="#como-funciona">Cómo funciona</a><a href="#descubre">Descubre</a><a href="#preguntas">Preguntas</a></nav>
+<p class="foot__legal">© <span id="year">2026</span> Kora · Lima, Perú</p>
+</footer>
 <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-<button class="dialog-close" type="button" aria-label="Cerrar">×</button><span class="eyebrow">KORA EN TU BOLSILLO</span><h2 id="download-title">Tu siguiente paso.</h2><p>La descarga todavía no está disponible desde esta página. Mientras tanto, encuentra tu ritmo aquí mismo.</p><button class="btn" id="try-demo" type="button">Probar mi semana ↗</button>
+<button class="dialog-close" type="button" aria-label="Cerrar">×</button><span class="eyebrow">KORA EN TU BOLSILLO</span><h2 id="download-title">Tu siguiente paso.</h2><p id="download-text">Estamos preparando la descarga para iOS y Android. Mientras tanto, encuentra tu ritmo aquí mismo.</p>
+<div class="stores"><a class="store" data-store="ios"><span class="store__name">App Store</span><small>Próximamente</small></a><a class="store" data-store="android"><span class="store__name">Google Play</span><small>Próximamente</small></a></div>
+<button class="btn" id="try-demo" type="button">Probar mi semana <span aria-hidden="true">↗</span></button>
 </dialog>
 <dialog class="sheet" id="sheet" aria-label="Menú">
-<button class="dialog-close" id="sheet-close" type="button" aria-label="Cerrar menú">×</button><nav aria-label="Secciones"><a href="#como-funciona">Tu ritmo ↗</a><a href="#descubre">Descubre ↗</a><a href="#preguntas">Preguntas ↗</a></nav>
+<button class="dialog-close" id="sheet-close" type="button" aria-label="Cerrar menú">×</button><nav aria-label="Secciones"><a href="#tu-semana">Tu semana ↗</a><a href="#como-funciona">Cómo funciona ↗</a><a href="#descubre">Descubre ↗</a><a href="#preguntas">Preguntas ↗</a></nav>
 </dialog>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"¿Es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Empieza sin pagar."}},
+{"@type":"Question","name":"¿Y si estoy empezando?","acceptedAnswer":{"@type":"Answer","text":"Este también es tu lugar. Empiezas con lo básico, a tu ritmo."}},
+{"@type":"Question","name":"¿Solo tengo dos días?","acceptedAnswer":{"@type":"Answer","text":"Dos días también cuentan. Tu plan se ajusta a tu disponibilidad."}},
+{"@type":"Question","name":"¿Necesito un gimnasio?","acceptedAnswer":{"@type":"Answer","text":"No. Las rutinas de Kora se adaptan a tu entorno y tus recursos."}},
+{"@type":"Question","name":"¿Qué pasa si falto?","acceptedAnswer":{"@type":"Answer","text":"Sigues desde donde estás. Tu siguiente semana se adapta, sin empezar de cero."}}
+]}
+</script>
 <script src="script.js"></script>
 </body>
 </html>

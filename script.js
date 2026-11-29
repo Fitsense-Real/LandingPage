@@ -9,6 +9,9 @@
   var allowsMotion = function () { return !paused && !reduceQuery.matches; };
   var clamp = function (value) { return Math.max(0, Math.min(1, value)); };
 
+  /* Real store URLs go here. While they are empty, the dialog says "Próximamente". */
+  var STORE_LINKS = { ios: '', android: '' };
+
   /* Scroll is native. One frame per scroll event; no perpetual render loop. */
   var scenes = $$('.scroll-scene');
   var frame = 0;
@@ -30,6 +33,8 @@
         scene.style.setProperty('--hero-bottom', (10 * (1 - progress)).toFixed(3) + '%');
         scene.style.setProperty('--hero-radius', (28 * (1 - progress)).toFixed(2) + 'px');
         scene.style.setProperty('--hero-scale', (1 + progress * .16).toFixed(4));
+        // On wide screens the copy sits beside the photo, so the shade waits until the photo grows.
+        scene.style.setProperty('--hero-shade', window.innerWidth > 800 ? clamp(progress * 1.8).toFixed(3) : '1');
         scene.style.setProperty('--hero-copy-y', (-progress * (mobile ? 14 : 35)).toFixed(2) + 'px');
         scene.style.setProperty('--spark-rotate', (progress * 135).toFixed(2) + 'deg');
         scene.style.setProperty('--sticker-y', (progress * 70).toFixed(2) + 'px');
@@ -171,6 +176,34 @@
       updateWeek();
     });
   });
+
+  /* Highlight the section in view in the desktop nav. */
+  var navLinks = $$('.nav__links a');
+  if ('IntersectionObserver' in window) {
+    var visible = new Map();
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { visible.set(entry.target.id, entry.isIntersecting); });
+      var current = navLinks.filter(function (link) { return visible.get(link.hash.slice(1)); }).pop();
+      navLinks.forEach(function (link) {
+        if (link === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach(function (link) { var target = $(link.hash); if (target) spy.observe(target); });
+  }
+
+  /* Store links stay inert (no href) until real URLs exist. */
+  var storeCount = 0;
+  $$('[data-store]').forEach(function (store) {
+    var url = STORE_LINKS[store.dataset.store];
+    if (!url) return;
+    storeCount++;
+    store.href = url;
+    store.rel = 'noopener';
+    $('small', store).textContent = 'Descargar gratis';
+  });
+  if (storeCount) $('#download-text').textContent = 'Descárgala gratis y empieza hoy, a tu ritmo.';
+  $('#year').textContent = new Date().getFullYear();
 
   /* Native dialogs provide focus containment, Escape and focus restoration. */
   var downloadDialog = $('#download-dialog');

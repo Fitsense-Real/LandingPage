@@ -29,7 +29,15 @@ Para servirla en local: `py -m http.server 5173 --bind 127.0.0.1`.
 - Las tarjetas fotográficas se amplían al seleccionarlas; funcionan con clic, Enter, Espacio y flechas. Su enlace lleva a la demo con una semana relacionada con la opción elegida.
 - El menú móvil y el aviso de descarga usan diálogos nativos para mantener el foco y cerrar con Escape. Las preguntas usan detalles nativos, disponibles incluso sin JavaScript.
 - El botón de pausa detiene los efectos. La preferencia del sistema de movimiento reducido elimina las escenas con scroll prolongado y las animaciones; los controles siguen funcionando.
-- Los botones “Empieza gratis” y “Quiero empezar” abren un aviso con acceso a la demo. **Faltan los enlaces reales de App Store y Google Play**; no se simula una descarga.
+- Los botones “Comenzar” y “Quiero empezar” abren un aviso con acceso a la demo y dos accesos a tiendas marcados como “Próximamente”. **Faltan los enlaces reales de App Store y Google Play**: se ponen en `STORE_LINKS`, al inicio de `script.js`, y el aviso cambia solo a “Descargar gratis”. Sin enlaces, los accesos no son clicables y no se simula una descarga.
+- “Cómo funciona” (`#como-funciona`) explica el producto en tres pasos, con pequeñas vistas de la interfaz. La demo de la semana está en `#tu-semana`.
+- La navegación de escritorio subraya la sección visible (`aria-current="location"`).
+- En escritorio, la foto de portada se ve nítida al cargar; el velo claro aparece solo cuando la foto crece por debajo del texto. En móvil el velo está siempre, porque el texto va encima de la foto.
+- Ningún texto baja de 10–11 px; los textos decorativos que no caben en móvil (sello de portada, pie de portada) se ocultan en lugar de reducirse.
+
+## Metadatos
+
+Open Graph y Twitter Card para compartir, y datos estructurados `FAQPage` con las mismas preguntas visibles. Al publicar en un dominio, cambia `og:image` a una URL absoluta (las redes no leen rutas relativas). Si cambian las preguntas, actualiza también el JSON-LD al final de `index.html`.
 
 ## Imágenes
 
