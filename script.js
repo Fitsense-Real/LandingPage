@@ -1,8 +1,6 @@
-/* Kora — scroll scenes, the weekly demo, photo cards and the mobile menu. */
 (function () {
   'use strict';
 
-  /* Real store URLs go here. While they are empty, the page says "Próximamente". */
   var STORE_LINKS = { ios: '', android: '' };
 
   var $ = function (selector, root) { return (root || document).querySelector(selector); };
@@ -11,8 +9,6 @@
   var wide = window.matchMedia('(min-width: 801px)');
   var clamp = function (value) { return Math.max(0, Math.min(1, value)); };
 
-  /* Scroll scenes: each pinned stage reads one custom property, --p, from 0 to 1.
-     Scroll stays native; one frame per scroll event, no perpetual loop. */
   var nav = $('#nav');
   var scenes = $$('.scene');
   var frame = 0;
@@ -35,7 +31,6 @@
   reduceMotion.addEventListener('change', scheduleScroll);
   scheduleScroll();
 
-  /* A changed value settles in with a short move, unless motion is reduced. */
   var effects = new WeakMap();
   function setText(element, value) {
     if (element.textContent === String(value)) return;
@@ -49,7 +44,6 @@
     ], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }));
   }
 
-  /* Weekly demo. The selected days are the source of truth: zero stays zero. */
   var days = $$('#week .day');
   var scenarios = { steady: [0, 2, 4], busy: [0, 3], restart: [] };
   var messages = [
@@ -96,7 +90,6 @@
   $('#reset-week').addEventListener('click', function () { setWeek([]); });
   updateWeek();
 
-  /* Photo cards expand on an intentional click or keyboard action. */
   var moodButtons = $$('[data-mood]');
   function selectMood(selected) {
     moodButtons.forEach(function (button) {
@@ -121,7 +114,6 @@
       }
     });
   });
-  /* The chosen feeling carries into the weekly demo. */
   var moodScenarios = { strength: 'steady', energy: 'busy', balance: 'restart' };
   $$('.mood__detail a').forEach(function (link) {
     link.addEventListener('click', function () {
@@ -129,7 +121,6 @@
     });
   });
 
-  /* The section in view is marked in the desktop nav. */
   var navLinks = $$('.nav__links a');
   if ('IntersectionObserver' in window) {
     var visible = new Map();
@@ -144,8 +135,6 @@
     navLinks.forEach(function (link) { var target = $(link.hash); if (target) spy.observe(target); });
   }
 
-  /* Store links stay inert (no href) until real URLs exist. With them, the calls
-     to action point at the download instead of the demo. */
   var storeCount = 0;
   $$('[data-store]').forEach(function (store) {
     var url = STORE_LINKS[store.dataset.store];
@@ -164,7 +153,6 @@
   }
   $('#year').textContent = new Date().getFullYear();
 
-  /* Mobile menu: a native dialog keeps focus inside and closes with Escape. */
   var sheet = $('#sheet');
   var menuButton = $('#menu-btn');
   menuButton.addEventListener('click', function () {
