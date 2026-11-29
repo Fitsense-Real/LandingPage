@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kora — Move at your pace</title>
+<meta name="description" content="Train at your own pace. Kora adapts your plan to your life, even when the week doesn’t go as expected.">
+<meta name="theme-color" content="#F7F8F3">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="../assets/kora-mark.svg">
+<link rel="alternate" hreflang="es" href="../index.html">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="x-default" href="../index.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_PE">
+<meta property="og:site_name" content="Kora">
+<meta property="og:title" content="Kora — Move at your pace">
+<meta property="og:description" content="A training plan that adapts to your life, even when the week doesn’t go as expected.">
+<meta property="og:image" content="../assets/hero-wide.webp">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="An athlete ready for her next workout">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" hidden>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5L4.5 8.7M4.5 4v4.7h4.7"/></symbol>
+</svg>
+
+<a class="skip" href="#contenido">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__inner">
+    <a class="logo" href="#top" aria-label="Kora, home" translate="no"><span class="logo__mark" aria-hidden="true"></span>kora</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#tu-semana">Your week</a>
+      <a href="#como-funciona">How it works</a>
+      <a href="#descubre">Discover</a>
+      <a href="#preguntas">Questions</a>
+    </nav>
+    <div class="nav__right">
+      <div class="lang" role="group" aria-label="Language">
+        <a href="../index.html" hreflang="es" lang="es" aria-label="ES, español">ES</a>
+        <a href="index.html" hreflang="en" aria-current="true" aria-label="EN, English">EN</a>
+      </div>
+      <a class="btn btn--small" href="#tu-semana" data-cta>Try your week</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+
+<section class="hero scene" id="top" aria-labelledby="hero-title">
+  <div class="scene__stage hero__stage">
+    <picture class="hero__media">
+      <source media="(max-width: 800px)" srcset="../assets/training.webp" width="1122" height="1402">
+      <img src="../assets/hero-wide.webp" width="1672" height="941" alt="An athlete holding dumbbells, ready for her next workout" fetchpriority="high" decoding="async">
+    </picture>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        <h1 id="hero-title">Move <em>at your pace.</em></h1>
+        <p class="hero__lede">Kora is the training app that adapts your plan to your week, even when it doesn’t go as expected.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#tu-semana">Find your pace <span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+          <a class="link" href="#como-funciona">How it works</a>
+        </div>
+        <p class="hero__fact">Free. For iOS and Android.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="week-section" id="tu-semana" aria-labelledby="week-heading">
+  <div class="wrap split">
+    <div class="split__copy">
+      <h2 id="week-heading">Life got in the way? <em>We keep going.</em></h2>
+      <p class="lede">You don’t have to do it all. Your plan adapts to what you can do.</p>
+      <div class="scenarios" role="group" aria-label="Try a week">
+        <button type="button" data-scenario="steady" aria-pressed="true">All in</button>
+        <button type="button" data-scenario="busy" aria-pressed="false">Short on time</button>
+        <button type="button" data-scenario="restart" aria-pressed="false">Getting back</button>
+      </div>
+      <p class="hint">Pick an option or tap your days.</p>
+    </div>
+
+    <div class="demo" id="demo">
+      <div class="demo__head">
+        <p class="demo__title">Your week</p>
+        <button class="demo__reset" id="reset-week" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Clear</button>
+      </div>
+      <div class="result" aria-live="polite" aria-atomic="true">
+        <div class="ring">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ring__track" cx="80" cy="80" r="68"/><circle class="ring__fill" id="ring-fill" cx="80" cy="80" r="68"/></svg>
+          <div class="ring__label"><strong id="s-dias">3</strong><span id="days-label">days for you</span></div>
+        </div>
+        <div class="result__copy">
+          <h3 id="week-title">You’re moving at your pace.</h3>
+          <p id="s-nota">Three moments for you. The rest is life too.</p>
+        </div>
+      </div>
+      <div class="week" id="week" role="group" aria-label="Days you trained this week">
+        <button class="day" type="button" role="checkbox" aria-checked="true" data-day="0" aria-label="Monday"><span>M</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="false" data-day="1" aria-label="Tuesday"><span>T</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="true" data-day="2" aria-label="Wednesday"><span>W</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="false" data-day="3" aria-label="Thursday"><span>T</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="true" data-day="4" aria-label="Friday"><span>F</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="false" data-day="5" aria-label="Saturday"><span>S</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+        <button class="day" type="button" role="checkbox" aria-checked="false" data-day="6" aria-label="Sunday"><span>S</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+      </div>
+      <details class="routine">
+        <summary>See an example of my routine <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <div class="routine__body">
+          <p>Here’s how your next session could adapt.</p>
+          <dl class="routine__numbers">
+            <div><dd id="s-series">3</dd><dt>sets per exercise</dt></div>
+            <div><dd id="s-reps">10</dd><dt>reps</dt></div>
+          </dl>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="steps" id="como-funciona" aria-labelledby="steps-title">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 id="steps-title">Three steps. <em>Zero pressure.</em></h2>
+      <p class="lede">Kora builds your plan with what you actually have: your days, your time and your space.</p>
+    </header>
+    <ol class="steps__list">
+      <li class="step">
+        <span class="step__num" aria-hidden="true">1</span>
+        <div class="step__text"><h3>Tell us about your week.</h3><p>How many days you have, how much time, and where you’ll move.</p></div>
+        <div class="step__ui ui-chips" aria-hidden="true"><span class="is-on">3 days</span><span>30 min</span><span class="is-on">At home</span><span>Park</span><span>Gym</span></div>
+      </li>
+      <li class="step">
+        <span class="step__num" aria-hidden="true">2</span>
+        <div class="step__text"><h3>Get your plan.</h3><p>Routines that adapt to your surroundings and what you have. With or without a gym.</p></div>
+        <div class="step__ui ui-list" aria-hidden="true"><span>Squats <b>3 × 12</b></span><span>Push-ups <b>3 × 10</b></span><span>Plank <b>3 × 30&nbsp;s</b></span></div>
+      </li>
+      <li class="step">
+        <span class="step__num" aria-hidden="true">3</span>
+        <div class="step__text"><h3>If your week changes, so does your plan.</h3><p>Missed a day? You pick up where you are, without starting over.</p></div>
+        <div class="step__ui ui-week" aria-hidden="true"><div><span class="is-on">M</span><span>T</span><span class="is-missed">W</span><span>T</span><span class="is-on">F</span><span class="is-moved">S</span><span>S</span></div><small>Wednesday moves to Saturday</small></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="discover" id="descubre" aria-labelledby="discover-title">
+  <div class="wrap">
+    <header class="section-head">
+      <h2 id="discover-title">It’s about <em>how you feel.</em></h2>
+      <p class="lede">Choose what moves you today.</p>
+    </header>
+    <div class="moods" role="group" aria-label="What moves you today">
+      <article class="mood is-active" data-mood-card="strength">
+        <img src="../assets/strength.webp" width="1120" height="1390" loading="lazy" decoding="async" alt="A woman does a kettlebell squat in a neighborhood gym">
+        <button type="button" class="mood__button" data-mood="strength" aria-expanded="true" aria-controls="mood-strength" aria-labelledby="mood-strength-title"><span class="mood__icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></button>
+        <div class="mood__body">
+          <p class="mood__label">Strength</p>
+          <h3 class="mood__title" id="mood-strength-title">Feel stronger.</h3>
+          <div class="mood__detail" id="mood-strength"><p>That “I can’t” that one day becomes “I did it.”</p><a class="link link--light" href="#tu-semana">This is my pace</a></div>
+        </div>
+      </article>
+      <article class="mood" data-mood-card="energy">
+        <img src="../assets/energy.webp" width="1122" height="1402" loading="lazy" decoding="async" alt="A runner enjoys a morning by the sea">
+        <button type="button" class="mood__button" data-mood="energy" aria-expanded="false" aria-controls="mood-energy" aria-labelledby="mood-energy-title"><span class="mood__icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></button>
+        <div class="mood__body">
+          <p class="mood__label">Energy</p>
+          <h3 class="mood__title" id="mood-energy-title">Have more energy.</h3>
+          <div class="mood__detail" id="mood-energy" hidden><p>A moment to move. And get back to your day feeling different.</p><a class="link link--light" href="#tu-semana">This is my pace</a></div>
+        </div>
+      </article>
+      <article class="mood" data-mood-card="balance">
+        <img src="../assets/home.webp" width="1120" height="1390" loading="lazy" decoding="async" alt="A man stretches on a mat in his living room">
+        <button type="button" class="mood__button" data-mood="balance" aria-expanded="false" aria-controls="mood-balance" aria-labelledby="mood-balance-title"><span class="mood__icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span></button>
+        <div class="mood__body">
+          <p class="mood__label">Consistency</p>
+          <h3 class="mood__title" id="mood-balance-title">Get back to myself.</h3>
+          <div class="mood__detail" id="mood-balance" hidden><p>No comparing. No making up for lost time. Just start where you are.</p><a class="link link--light" href="#tu-semana">This is my pace</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="freedom scene" aria-labelledby="freedom-title">
+  <div class="scene__stage freedom__stage">
+    <div class="freedom__media"><img src="../assets/freedom.webp" width="1920" height="1072" loading="lazy" decoding="async" alt="A smiling woman walks through a seaside park at sunset"></div>
+    <div class="wrap freedom__inner">
+      <div class="freedom__copy">
+        <h2 id="freedom-title">Less “I should.” <em>More “I did it.”</em></h2>
+        <p class="lede">The best plan is the one that fits your life.</p>
+        <a class="btn" href="#tu-semana">I’m going at my pace <span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="preguntas" aria-labelledby="faq-title">
+  <div class="wrap split split--top">
+    <h2 id="faq-title">No overthinking it.</h2>
+    <div class="faq__list">
+      <details class="faq__item"><summary>Is it free?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes. Start without paying.</p></details>
+      <details class="faq__item"><summary>What if I’m just starting out?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>This is your place too. You start with the basics, at your own pace.</p></details>
+      <details class="faq__item"><summary>What if I only have two days?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Two days count too. Your plan adjusts to your availability.</p></details>
+      <details class="faq__item"><summary>Do I need a gym?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. Kora’s routines adapt to your surroundings and what you have.</p></details>
+      <details class="faq__item"><summary>What happens if I miss a day?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>You pick up where you are. Your next week adapts, without starting over.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="closing" id="descargar" aria-labelledby="closing-title">
+  <div class="wrap">
+    <h2 id="closing-title">Start <em>with you.</em></h2>
+    <div class="closing__row">
+      <p class="lede">Your pace. Your space. Your Kora.</p>
+      <div class="closing__actions">
+        <div class="stores">
+          <a class="store" data-store="ios"><span class="store__name" translate="no">App Store</span><small>Coming soon</small></a>
+          <a class="store" data-store="android"><span class="store__name" translate="no">Google Play</span><small>Coming soon</small></a>
+        </div>
+        <p class="closing__note" id="closing-note">Free for iOS and Android. Until it arrives, <a class="link" href="#tu-semana">try your week here</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <a class="logo" href="#top" aria-label="Kora, home" translate="no"><span class="logo__mark" aria-hidden="true"></span>kora</a>
+      <p>Small steps, big changes.</p>
+    </div>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="#tu-semana">Your week</a>
+      <a href="#como-funciona">How it works</a>
+      <a href="#descubre">Discover</a>
+      <a href="#preguntas">Questions</a>
+    </nav>
+    <p class="foot__legal">© <span id="year">2026</span> Kora · Lima, Peru</p>
+  </div>
+</footer>
+
+<dialog class="sheet" id="sheet" aria-label="Menu">
+  <div class="sheet__top">
+    <span class="logo" translate="no"><span class="logo__mark" aria-hidden="true"></span>kora</span>
+    <button class="menu-btn" id="sheet-close" type="button" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#tu-semana">Your week</a>
+    <a href="#como-funciona">How it works</a>
+    <a href="#descubre">Discover</a>
+    <a href="#preguntas">Questions</a>
+  </nav>
+  <a class="btn" href="#tu-semana" data-cta>Try your week <span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+</dialog>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Start without paying."}},
+{"@type":"Question","name":"What if I’m just starting out?","acceptedAnswer":{"@type":"Answer","text":"This is your place too. You start with the basics, at your own pace."}},
+{"@type":"Question","name":"What if I only have two days?","acceptedAnswer":{"@type":"Answer","text":"Two days count too. Your plan adjusts to your availability."}},
+{"@type":"Question","name":"Do I need a gym?","acceptedAnswer":{"@type":"Answer","text":"No. Kora’s routines adapt to your surroundings and what you have."}},
+{"@type":"Question","name":"What happens if I miss a day?","acceptedAnswer":{"@type":"Answer","text":"You pick up where you are. Your next week adapts, without starting over."}}
+]}
+</script>
+<script src="../script.js"></script>
+</body>
+</html>

@@ -3,6 +3,44 @@
 
   var STORE_LINKS = { ios: '', android: '' };
 
+  var STRINGS = {
+    es: {
+      day: 'día para ti',
+      days: 'días para ti',
+      storeReady: 'Descargar gratis',
+      closingReady: 'Gratis para iOS y Android.',
+      download: 'Descargar ',
+      messages: [
+        ['Volver también cuenta.', 'Sin días marcados. Tu siguiente paso empieza cuando tú quieras.'],
+        ['Ya diste un paso.', 'Un momento para ti. Y eso también cuenta.'],
+        ['Dos días. A tu manera.', 'La semana está llena. Tu plan encuentra espacio.'],
+        ['Vas a tu ritmo.', 'Tres momentos para ti. El resto también es vida.'],
+        ['Estás encontrando tu ritmo.', 'Cuatro días para moverte. Sigue escuchándote.'],
+        ['La constancia se siente.', 'Cinco días registrados. También hay espacio para descansar.'],
+        ['También toca descansar.', 'Seis días registrados. Cuidarte también es hacer una pausa.'],
+        ['Tu semana está completa.', 'Siete días registrados. El descanso también cuenta.']
+      ]
+    },
+    en: {
+      day: 'day for you',
+      days: 'days for you',
+      storeReady: 'Download for free',
+      closingReady: 'Free for iOS and Android.',
+      download: 'Download ',
+      messages: [
+        ['Coming back counts too.', 'No days marked. Your next step starts whenever you want.'],
+        ['You took a step.', 'One moment for you. And that counts too.'],
+        ['Two days. Your way.', 'The week is full. Your plan finds room.'],
+        ['You’re moving at your pace.', 'Three moments for you. The rest is life too.'],
+        ['You’re finding your rhythm.', 'Four days to move. Keep listening to yourself.'],
+        ['You can feel the consistency.', 'Five days logged. There’s room to rest too.'],
+        ['Rest is part of it too.', 'Six days logged. Taking a break is caring for yourself too.'],
+        ['Your week is complete.', 'Seven days logged. Rest counts too.']
+      ]
+    }
+  };
+  var t = STRINGS[document.documentElement.lang.slice(0, 2)] || STRINGS.es;
+
   var $ = function (selector, root) { return (root || document).querySelector(selector); };
   var $$ = function (selector, root) { return Array.from((root || document).querySelectorAll(selector)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,16 +84,7 @@
 
   var days = $$('#week .day');
   var scenarios = { steady: [0, 2, 4], busy: [0, 3], restart: [] };
-  var messages = [
-    ['Volver también cuenta.', 'Sin días marcados. Tu siguiente paso empieza cuando tú quieras.'],
-    ['Ya diste un paso.', 'Un momento para ti. Y eso también cuenta.'],
-    ['Dos días. A tu manera.', 'La semana está llena. Tu plan encuentra espacio.'],
-    ['Vas a tu ritmo.', 'Tres momentos para ti. El resto también es vida.'],
-    ['Estás encontrando tu ritmo.', 'Cuatro días para moverte. Sigue escuchándote.'],
-    ['La constancia se siente.', 'Cinco días registrados. También hay espacio para descansar.'],
-    ['También toca descansar.', 'Seis días registrados. Cuidarte también es hacer una pausa.'],
-    ['Tu semana está completa.', 'Siete días registrados. El descanso también cuenta.']
-  ];
+  var messages = t.messages;
   var isChecked = function (day) { return day.getAttribute('aria-checked') === 'true'; };
   function setWeek(selected) {
     days.forEach(function (day, i) { day.setAttribute('aria-checked', String(selected.includes(i))); });
@@ -64,7 +93,7 @@
   function updateWeek() {
     var count = days.filter(isChecked).length;
     setText($('#s-dias'), count);
-    setText($('#days-label'), count === 1 ? 'día para ti' : 'días para ti');
+    setText($('#days-label'), count === 1 ? t.day : t.days);
     setText($('#week-title'), messages[count][0]);
     setText($('#s-nota'), messages[count][1]);
     $('#ring-fill').style.strokeDashoffset = (2 * Math.PI * 68 * (1 - count / 7)).toFixed(3);
@@ -142,16 +171,20 @@
     storeCount++;
     store.href = url;
     store.rel = 'noopener';
-    $('small', store).textContent = 'Descargar gratis';
+    $('small', store).textContent = t.storeReady;
   });
   if (storeCount) {
-    $('#closing-note').textContent = 'Gratis para iOS y Android.';
+    $('#closing-note').textContent = t.closingReady;
     $$('[data-cta]').forEach(function (cta) {
       cta.href = '#descargar';
-      cta.firstChild.textContent = 'Descargar ';
+      cta.firstChild.textContent = t.download;
     });
   }
   $('#year').textContent = new Date().getFullYear();
+
+  $$('.lang a').forEach(function (link) {
+    link.addEventListener('click', function () { link.hash = window.location.hash; });
+  });
 
   var sheet = $('#sheet');
   var menuButton = $('#menu-btn');

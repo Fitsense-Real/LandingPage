@@ -3,7 +3,8 @@
 Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye una demo interactiva de la semana que se puede probar antes de descargar.
 
 ```
-index.html      estructura, contenido, iconos (símbolos SVG) y datos estructurados
+index.html      página en español: estructura, contenido, iconos y datos estructurados
+en/index.html   la misma página en inglés
 styles.css      sistema visual: variables, componentes y responsive
 script.js       escenas de scroll, demo de la semana, tarjetas y menú móvil
 DESIGN.md       sistema de diseño: color, tipografía, componentes, reglas
@@ -23,6 +24,14 @@ Sin build ni dependencias: se abre `index.html` y funciona. Para servirla en loc
 6. **Preguntas** (`#preguntas`): desplegables nativos.
 7. **Cierre** (`#descargar`): tiendas y acceso a la demo.
 
+## Idiomas
+
+La página existe en español (`index.html`) e inglés (`en/index.html`). El selector ES/EN del menú es un enlace normal entre ambas: funciona sin JavaScript, cada idioma tiene su propia URL y, con JavaScript, conserva la sección en la que estabas. Las dos páginas se declaran entre sí con `hreflang`.
+
+- **Un cambio de texto se hace en los dos archivos.** `en/index.html` tiene la misma estructura que `index.html`, con el texto traducido y las rutas con `../`.
+- Los textos que cambia el script (mensajes de la demo, «días para ti», tiendas) están en `STRINGS`, al inicio de `script.js`, uno por idioma. El script elige según el atributo `lang` de la página.
+- Estilos, script, fotos y fuentes son compartidos.
+
 ## Comportamiento
 
 - **Demo de la semana.** El contador refleja exactamente los días marcados, de 0 a 7; sin selección muestra 0. «Voy con todo», «Tengo poco tiempo» y «Quiero volver» cargan semanas de 3, 2 y 0 días. La selección solo cambia por acciones de la persona.
@@ -34,8 +43,8 @@ Sin build ni dependencias: se abre `index.html` y funciona. Para servirla en loc
 ## Pendiente antes de publicar
 
 - **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
-- **Imagen para redes.** Cambia `og:image` a una URL absoluta cuando haya dominio.
-- **Preguntas.** Si cambian, actualiza también el JSON-LD al final de `index.html`.
+- **Imagen para redes e idiomas.** Cambia `og:image` y los `hreflang` a URL absolutas cuando haya dominio, en las dos páginas.
+- **Preguntas.** Si cambian, actualiza también el JSON-LD al final de cada página.
 
 ## Accesibilidad y calidad
 

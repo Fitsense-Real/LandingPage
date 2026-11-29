@@ -40,6 +40,7 @@ Reglas: el display no pasa de 6rem ni el tracking de −0.04em. Ningún texto ba
 ## 4. Componentes
 
 - **Botón principal (`.btn`)**: píldora tinta de 56px, texto marfil, círculo lima de 44px con flecha al final. Al pasar el cursor aclara y la flecha se desplaza 2px; al pulsar baja a `scale(.98)`. Variante `.btn--small` (44px, sin círculo) para el menú.
+- **Selector de idioma (`.lang`)**: píldora con contorno y dos enlaces, ES y EN; el idioma actual lleva fondo lima suave, igual que la sección activa del menú. Siempre visible en el menú, también en móvil.
 - **Enlace (`.link`)**: peso 600, subrayado al 35% que pasa a pleno al pasar el cursor.
 - **Píldoras de opción (`.scenarios`)**: borde fino; la elegida se rellena de tinta.
 - **Demo (`.demo`)**: el único panel elevado de la página. Fondo tinta, radio 28px, sombra suave con desplazamiento. Dentro no hay cajas anidadas: anillo, casillas de día y un desplegable separados por líneas finas.
