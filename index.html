@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kora — Muévete a tu ritmo</title>
+<meta name="description" content="Entrena a tu ritmo. Kora adapta tu plan a tu vida, incluso cuando la semana no sale como esperabas.">
+<meta name="theme-color" content="#F7F8F3">
+<link rel="icon" type="image/svg+xml" href="assets/kora-mark.svg">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="kora.css">
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="nav" id="nav">
+<div class="nav__inner">
+<a class="logo" href="#top" aria-label="Kora, inicio"><span class="logo__mark" aria-hidden="true"></span>kora</a>
+<nav class="nav__links" aria-label="Secciones"><a href="#como-funciona">Tu ritmo</a><a href="#descubre">Descubre</a><a href="#preguntas">Preguntas</a></nav>
+<div class="nav__right">
+<button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" aria-label="Pausar animaciones"><span aria-hidden="true">Ⅱ</span></button>
+<button class="btn btn--small" data-download type="button">Comenzar <span aria-hidden="true">↗</span></button>
+<button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Abrir menú"><span></span><span></span></button>
+</div></div></header>
+
+<main id="contenido">
+<section class="hero scroll-scene" id="top" aria-labelledby="hero-title">
+<div class="hero__stage scene-stage">
+<div class="hero__image scene-image"><img src="assets/hero-wide.webp" width="1672" height="941" alt="Una atleta lista para su siguiente entrenamiento" fetchpriority="high"></div>
+<div class="hero__shade" aria-hidden="true"></div>
+<div class="hero__copy">
+<p class="eyebrow"><span class="live-dot"></span> TU RUTINA TAMBIÉN CUENTA.</p>
+<h1 id="hero-title">Muévete<br><em>a tu ritmo.</em><span class="hero__spark" aria-hidden="true"></span></h1>
+<p class="hero__lede">Pequeños pasos, grandes cambios.<br>Un plan que se mueve contigo.</p>
+<div class="hero__actions"><a class="btn" href="#como-funciona">Encuentra tu ritmo <span aria-hidden="true">↗</span></a><span class="hero__free">Gratis. Sin presión.</span></div>
+</div>
+<div class="hero__sticker" aria-hidden="true"><span>PEQUEÑOS PASOS</span><strong>grandes<br>cambios.</strong><span>kora ↗</span></div>
+<div class="hero__bottom"><span>ENTRENA. VIVE. SIGUE.</span><a href="#como-funciona">Desliza y descubre <span aria-hidden="true">↓</span></a><span>01 — TU MOMENTO</span></div>
+</div></section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker__track"><span>A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i> A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i></span><span>A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i> A TU RITMO <i>✳</i> SIN CULPA <i>✳</i> POR TI <i>✳</i></span></div></div>
+
+<section class="rhythm" id="como-funciona" aria-labelledby="rhythm-title">
+<div class="wrap rhythm__grid">
+<div class="rhythm__copy" data-reveal>
+<p class="eyebrow">TU SEMANA. SIN FILTROS.</p>
+<h2 id="rhythm-title">¿La vida <br>se cruzó?<br><em>Seguimos.</em></h2>
+<p>No necesitas hacerlo todo.<br>Tu plan se adapta a lo que sí puedes.</p>
+<div class="scenarios" role="group" aria-label="Prueba una semana">
+<button type="button" data-scenario="steady" aria-pressed="true"><span aria-hidden="true">↗</span> Voy con todo</button>
+<button type="button" data-scenario="busy" aria-pressed="false"><span aria-hidden="true">◷</span> Tengo poco tiempo</button>
+<button type="button" data-scenario="restart" aria-pressed="false"><span aria-hidden="true">↺</span> Quiero volver</button>
+</div><p class="rhythm__hint">Elige una opción. O toca tus días <span aria-hidden="true">↗</span></p>
+</div>
+<div class="demo" id="demo" data-reveal>
+<div class="demo__heading"><span class="logo logo--mini"><span class="logo__mark" aria-hidden="true"></span>Tu semana</span><span class="demo__badge"><span class="live-dot"></span> A TU MEDIDA</span></div>
+<div class="week-result" aria-live="polite" aria-atomic="true">
+<div class="count-ring"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ring-track" cx="80" cy="80" r="68"/><circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="68"/></svg><div class="count-ring__label"><strong id="s-dias">3</strong><span id="days-label">días para ti</span></div></div>
+<div class="week-result__copy"><span class="mini-label">CADA PASO CUENTA</span><h3 id="week-title">Vas a tu ritmo.</h3><p id="s-nota">Tres momentos para ti. El resto también es vida.</p></div>
+</div>
+<div class="week" id="week" role="group" aria-label="Días que entrenaste esta semana">
+<button class="day" type="button" role="checkbox" aria-checked="true" data-day="0" aria-label="Lunes"><span>L</span><i aria-hidden="true">✓</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="false" data-day="1" aria-label="Martes"><span>M</span><i aria-hidden="true">+</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="true" data-day="2" aria-label="Miércoles"><span>M</span><i aria-hidden="true">✓</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="false" data-day="3" aria-label="Jueves"><span>J</span><i aria-hidden="true">+</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="true" data-day="4" aria-label="Viernes"><span>V</span><i aria-hidden="true">✓</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="false" data-day="5" aria-label="Sábado"><span>S</span><i aria-hidden="true">+</i></button>
+<button class="day" type="button" role="checkbox" aria-checked="false" data-day="6" aria-label="Domingo"><span>D</span><i aria-hidden="true">+</i></button>
+</div>
+<div class="demo__tools"><span>Toca para marcar o quitar</span><button id="reset-week" type="button">Limpiar ↺</button></div>
+<div class="demo__message"><span aria-hidden="true">✳</span><p>El plan cambia.<br><strong>Las ganas de seguir, se quedan.</strong></p></div>
+<details class="routine-details"><summary>Ver un ejemplo de mi rutina <span aria-hidden="true">+</span></summary><div class="routine-details__body"><p>Un ejemplo de cómo podría adaptarse tu siguiente sesión.</p><div class="routine-numbers"><span><strong id="s-series">3</strong> series por ejercicio</span><span><strong id="s-reps">10</strong> repeticiones</span></div></div></details>
+</div></div></section>
+
+<section class="discover" id="descubre" aria-labelledby="discover-title">
+<div class="wrap">
+<div class="section-heading" data-reveal><div><p class="eyebrow">MOVIMIENTO PARA TU VIDA REAL.</p><h2 id="discover-title">Se trata de<br><em>cómo te sientes.</em></h2></div><p>¿Qué te mueve hoy?<br>Toca y hazlo tuyo <span aria-hidden="true">↙</span></p></div>
+<div class="mood-cards" role="group" aria-label="Qué te mueve hoy">
+<article class="mood-card is-active" data-mood-card="strength">
+<img src="assets/training.webp" width="1122" height="1402" loading="lazy" alt="Atleta con mancuernas en el gimnasio">
+<button type="button" class="mood-card__button" data-mood="strength" aria-expanded="true" aria-controls="mood-strength"><span class="mood-card__number">01 / FUERZA</span><span class="mood-card__title">Sentirme<br>más fuerte.</span><span class="mood-card__icon" aria-hidden="true">↗</span></button>
+<div class="mood-card__detail" id="mood-strength"><p>Ese “no puedo” que un día se convierte en “lo hice”.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+</article>
+<article class="mood-card" data-mood-card="energy">
+<img src="assets/energy.webp" width="1122" height="1402" loading="lazy" alt="Un corredor disfrutando de una mañana junto al mar">
+<button type="button" class="mood-card__button" data-mood="energy" aria-expanded="false" aria-controls="mood-energy"><span class="mood-card__number">02 / ENERGÍA</span><span class="mood-card__title">Tener más<br>energía.</span><span class="mood-card__icon" aria-hidden="true">+</span></button>
+<div class="mood-card__detail" id="mood-energy" hidden><p>Un momento para moverte. Y volver a tu día con otra cara.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+</article>
+<article class="mood-card" data-mood-card="balance">
+<img src="assets/equipment.webp" width="1536" height="1024" loading="lazy" alt="Mancuernas y una toalla listas para comenzar">
+<button type="button" class="mood-card__button" data-mood="balance" aria-expanded="false" aria-controls="mood-balance"><span class="mood-card__number">03 / CONSTANCIA</span><span class="mood-card__title">Volver<br>a mí.</span><span class="mood-card__icon" aria-hidden="true">+</span></button>
+<div class="mood-card__detail" id="mood-balance" hidden><p>Sin compararte. Sin recuperar el tiempo. Solo empezar donde estás.</p><a href="#como-funciona">Este es mi ritmo ↗</a></div>
+</article>
+</div></div></section>
+
+<section class="freedom scroll-scene" aria-labelledby="freedom-title">
+<div class="freedom__stage scene-stage">
+<div class="freedom__image scene-image"><img src="assets/energy.webp" width="1122" height="1402" loading="lazy" alt="Corriendo al aire libre al amanecer"></div>
+<div class="freedom__copy"><p class="eyebrow">UN DÍA A LA VEZ.</p><h2 id="freedom-title">Menos “debería”.<br><em>Más “lo hice”.</em></h2><p>El mejor plan es el que cabe en tu vida.</p><a class="btn" href="#como-funciona">Voy a mi ritmo <span aria-hidden="true">↗</span></a></div>
+<span class="freedom__stamp" aria-hidden="true">kora<br>A TU RITMO.</span>
+</div></section>
+
+<section class="faq" id="preguntas" aria-labelledby="faq-title">
+<div class="wrap faq__grid"><div data-reveal><p class="eyebrow">ASÍ DE SIMPLE.</p><h2 id="faq-title">Sin darle<br>tantas vueltas.</h2></div>
+<div class="acc" data-reveal>
+<details class="faq-item"><summary>¿Es gratis?<span aria-hidden="true">+</span></summary><p>Sí. Empieza sin pagar.</p></details>
+<details class="faq-item"><summary>¿Y si estoy empezando?<span aria-hidden="true">+</span></summary><p>Este también es tu lugar. Empiezas con lo básico, a tu ritmo.</p></details>
+<details class="faq-item"><summary>¿Solo tengo dos días?<span aria-hidden="true">+</span></summary><p>Dos días también cuentan. Tu plan se ajusta a tu disponibilidad.</p></details>
+<details class="faq-item"><summary>¿Necesito un gimnasio?<span aria-hidden="true">+</span></summary><p>No. Las rutinas de Kora se adaptan a tu entorno y tus recursos.</p></details>
+<details class="faq-item"><summary>¿Qué pasa si falto?<span aria-hidden="true">+</span></summary><p>Sigues desde donde estás. Tu siguiente semana se adapta, sin empezar de cero.</p></details>
+</div></div></section>
+
+<section class="cierre" id="descargar">
+<div class="wrap" data-reveal><p class="eyebrow">EL SIGUIENTE PASO ES TUYO.</p><h2>Empieza por <em>ti.</em><span aria-hidden="true">↗</span></h2><div class="cierre__bottom"><p>Tu ritmo. Tu espacio. Tu Kora.</p><div><button class="btn btn--dark" data-download type="button">Quiero empezar <span aria-hidden="true">↗</span></button><p class="micro">Gratis · iOS y Android</p></div></div></div>
+</section>
+</main>
+<footer class="foot"><a class="logo" href="#top" aria-label="Kora, inicio"><span class="logo__mark" aria-hidden="true"></span>kora</a><p>Pequeños pasos, grandes cambios.</p><span>Lima, Perú ↗</span></footer>
+<dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
+<button class="dialog-close" type="button" aria-label="Cerrar">×</button><span class="eyebrow">KORA EN TU BOLSILLO</span><h2 id="download-title">Tu siguiente paso.</h2><p>La descarga todavía no está disponible desde esta página. Mientras tanto, encuentra tu ritmo aquí mismo.</p><button class="btn" id="try-demo" type="button">Probar mi semana ↗</button>
+</dialog>
+<dialog class="sheet" id="sheet" aria-label="Menú">
+<button class="dialog-close" id="sheet-close" type="button" aria-label="Cerrar menú">×</button><nav aria-label="Secciones"><a href="#como-funciona">Tu ritmo ↗</a><a href="#descubre">Descubre ↗</a><a href="#preguntas">Preguntas ↗</a></nav>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>
