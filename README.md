@@ -8,6 +8,7 @@ en/index.html   la misma página en inglés
 privacidad.html, terminos.html, consentimiento.html     documentos legales
 en/privacy.html, en/terms.html, en/consent.html         los mismos en inglés
 robots.txt, sitemap.xml                                 para buscadores
+404.html                                                página de error; sus rutas empiezan por / porque se sirve en cualquier dirección
 styles.css      sistema visual: variables, componentes y responsive
 script.js       escenas de scroll, demo de la semana, tarjetas y menú móvil
 DESIGN.md       sistema de diseño: color, tipografía, componentes, reglas

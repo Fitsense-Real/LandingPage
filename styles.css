@@ -319,6 +319,13 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 .foot__legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-ink-soft); text-decoration: none; transition: color .2s; }
 .foot__legal a:hover { color: var(--lime); }
 
+.notfound { display: grid; align-items: center; min-height: 100svh; padding-block: calc(var(--nav-h) + 40px) 64px; }
+.notfound__code { font-size: 1.125rem; font-weight: 600; color: var(--sage); font-variant-numeric: tabular-nums; }
+.notfound h1 { margin-top: 12px; }
+.notfound .lede { margin-top: 28px; }
+.notfound__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 36px; }
+.notfound__actions .link { display: inline-flex; align-items: center; min-height: 44px; }
+
 .legal { padding-block: calc(var(--nav-h) + clamp(40px, 7vw, 88px)) var(--section); }
 .legal__wrap { width: min(100% - 2 * var(--gutter), 760px); margin-inline: auto; }
 .legal h1 { font-size: clamp(2.25rem, 5.4vw, 3.5rem); line-height: 1.04; letter-spacing: -.035em; }
