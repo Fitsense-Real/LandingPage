@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CLOUDFLARE_TOKEN = '';
+  var CLOUDFLARE_TOKEN = '4aeace5109354eaea742315e1f9a076a';
 
   if (!CLOUDFLARE_TOKEN) return;
   var beacon = document.createElement('script');
