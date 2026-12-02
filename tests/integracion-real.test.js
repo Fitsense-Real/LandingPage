@@ -12,12 +12,12 @@
 //     FITSENSE_MAIL_TRANSPORT=smtp SPRING_MAIL_HOST=127.0.0.1 SPRING_MAIL_PORT=1025 FITSENSE_MAIL_FROM=no-reply@koralabs.fit
 //     FITSENSE_ACCOUNT_DELETION_WEB_LINK_TEMPLATE=http://localhost:5173/eliminar-cuenta.html#token={token}
 //     FITSENSE_CORS_ORIGINS=http://localhost:5173
-//     (opcional, para probar el enlace vencido) FITSENSE_ACCOUNT_DELETION_WEB_TTL_MINUTES=1
+//     (opcional, para probar el enlace vencido) FITSENSE_ACCOUNT_DELETION_WEB_TTL_MINUTES=5  (el Backend admite de 5 a 120)
 //   java -jar target/fitsense-backend-*.jar
 //
 // Uso, desde la raíz de la Landing:
 //   KORA_API=http://127.0.0.1:8089/api/v1 MAILPIT=http://127.0.0.1:8025 node tests/integracion-real.test.js
-//   Variables opcionales: PROBAR_CADUCIDAD=1 (necesita TTL de 1 minuto), PROBAR_LIMITE=1, SCREENSHOTS=<carpeta>
+//   Variables opcionales: PROBAR_CADUCIDAD=1 con TTL_MINUTOS=<el TTL del Backend, por defecto 5>, PROBAR_LIMITE=1, SCREENSHOTS=<carpeta>
 
 const assert = require('assert');
 const fs = require('fs');
@@ -227,13 +227,13 @@ async function test(name, fn) {
   });
 
   if (process.env.PROBAR_CADUCIDAD === '1') {
-    await test('5. enlace vencido (TTL de 1 minuto): pantalla de enlace no válido y la cuenta sigue', async () => {
+    await test('5. enlace vencido (espera el TTL del Backend): pantalla de enlace no válido y la cuenta sigue', async () => {
       const carla = `carla-${stamp}@e2e.local`;
       await register(carla);
       const { context } = await requestFromPage(carla);
       await context.close();
       const mail = await linkFor(carla);
-      await sleep(65000);
+      await sleep((Number(process.env.TTL_MINUTOS || 5) * 60 + 10) * 1000);
       const b = await open(mail.link);
       await b.page.check('#entiendo');
       await b.page.click('#confirmar');
