@@ -6,6 +6,7 @@ Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye
 index.html      página en español: estructura, contenido, iconos y datos estructurados
 en/index.html   la misma página en inglés
 privacidad.html, terminos.html, consentimiento.html     documentos legales
+eliminar-cuenta.html, en/delete-account.html            eliminación de cuenta (la URL que se declara en Google Play)
 en/privacy.html, en/terms.html, en/consent.html         los mismos en inglés
 robots.txt, sitemap.xml                                 para buscadores
 404.html                                                página de error; sus rutas empiezan por / porque se sirve en cualquier dirección
