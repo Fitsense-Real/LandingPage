@@ -214,7 +214,7 @@ async function test(name, fn) {
     assert.ok(!text.includes(ana.toLowerCase()) && !text.includes('sintetica'), 'el estado expone datos personales');
     assert.strictEqual(await login(ana), 401);
     console.log("      COMPROBAR en la base desechable: SELECT count(*) FROM users WHERE email = '" + ana + "';  (esperado: 0)");
-    console.log("      y: SELECT status, user_id FROM account_deletions WHERE id = '" + deletionId + "';  (esperado: sin user_id ni correo)");
+    console.log("      y: SELECT deletion_id, origin, status, user_id, rows_deleted FROM account_deletions WHERE deletion_id = '" + deletionId + "';  (esperado: WEB, COMPLETADA, user_id NULL)");
   });
 
   await test('6. enlace reutilizado: pantalla de enlace no válido', async () => {
