@@ -62,6 +62,7 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
 ## Pendiente antes de publicar
 
 - **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
+- **Eliminación de cuenta web.** `deletion.js` conecta `eliminar-cuenta.html` con la API del Backend (`/account-deletion/requests`, `/confirm`, `/requests/{reference}`). Mientras `API_BASE`, al inicio del archivo, esté vacío, la página solo muestra la vía de soporte por correo y no promete un borrado automático. Al configurarlo hay que añadir el origen de la API a `connect-src` en la cabecera `Content-Security-Policy` de `vercel.json`. Pruebas: `node tests/eliminar-cuenta.test.js` (usan un simulador del contrato; no sustituyen una prueba contra un Backend aislado real). `tests/` no se despliega (`.vercelignore`).
 - **Analítica.** Pega el token de Cloudflare Web Analytics en `CLOUDFLARE_TOKEN`, al inicio de `analytics.js`. Mientras esté vacío no se carga nada ni se mide nada. Todas las páginas cargan ese archivo, así que basta con cambiarlo ahí. Si se cambia de herramienta, hay que actualizar la sección «Este sitio web» de la política de privacidad en los dos idiomas.
 - **Preguntas.** Si cambian, actualiza también el JSON-LD al final de cada página.
 

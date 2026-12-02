@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Delete your Kora account</title>
+<title>Delete my Kora account</title>
 <meta name="description" content="How to delete your Kora account and the personal data associated with it, from the app or without it.">
 <meta name="theme-color" content="#F7F8F3">
 <meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="../assets/kora-mark.svg">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="canonical" href="https://koralabs.fit/en/delete-account.html">
@@ -15,6 +16,7 @@
 <link rel="preload" href="../fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css">
 <script defer src="../lang.js"></script>
+<script defer src="../deletion.js"></script>
 </head>
 <body>
 
@@ -40,73 +42,109 @@
 <main id="contenido" class="legal">
   <article class="legal__wrap deletion">
 
-    <h1>Delete your Kora account</h1>
-    <p class="legal__lead">At Kora you can request the deletion of your account and the personal data associated with it. If you still have access to the app, you can do it directly there. If you no longer have access, you can start your request here.</p>
+    <h1>Delete my Kora account</h1>
+    <p class="legal__lead">You can request the permanent deletion of your account and the personal data associated with it. If you still have the app, you can also do it from Perfil (Profile).</p>
     <p class="legal__meta">App: <strong translate="no">Kora</strong> · Developer: the Kora team · <a href="https://koralabs.fit/en/">koralabs.fit</a></p>
     <p class="legal__note">This is a translation for your convenience. If there is any difference, the <a href="../eliminar-cuenta.html">Spanish version</a> prevails.</p>
 
-    <nav class="deletion__jump" aria-label="Options">
-      <a href="#from-the-app">Option A · From the app</a>
-      <a href="#without-the-app">Option B · Without the app</a>
-    </nav>
+    <div class="deletion__flow" id="flujo">
 
-    <section class="deletion__option" id="from-the-app" aria-labelledby="title-app">
-      <h2 id="title-app">Option A · From the app</h2>
-      <ol class="deletion__steps">
-        <li>Open Kora and sign in.</li>
-        <li>Go to <strong>Perfil</strong> (Profile).</li>
-        <li>Under «Configuración» (Settings), tap <strong>Cuenta</strong> (Account).</li>
-        <li>At the bottom of «Mi cuenta» (My account), tap <strong>Eliminar mi cuenta</strong> (Delete my account).</li>
-        <li>Enter your password, check «Entiendo que esta acción no se puede deshacer» (I understand this cannot be undone) and confirm with <strong>Eliminar</strong> (Delete).</li>
-      </ol>
-      <p>The app shows you the result: the account is deleted, or it is deactivated while the server completes the deletion automatically. Either way you can no longer sign in with that account, your session is closed and your Kora data is removed from the phone.</p>
-    </section>
+      <section class="deletion__step" data-step="request" hidden aria-labelledby="step-request">
+        <h2 id="step-request" tabindex="-1" data-focus>Request the deletion</h2>
+        <p>Enter the email address you used to create your account. We will send you a link to confirm the deletion: nothing is deleted until you confirm it.</p>
+        <form id="solicitud" class="deletion__form" novalidate>
+          <label for="correo">Email address</label>
+          <input id="correo" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required placeholder="name@email.com" aria-describedby="solicitud-error">
+          <p class="deletion__error" id="solicitud-error" role="alert" hidden></p>
+          <button class="btn" type="submit"><span class="btn__text">Request deletion</span><span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></button>
+        </form>
+        <p class="deletion__fine">Deletion is permanent and cannot be undone. More information in the <a href="privacy.html">Privacy Policy</a>. Having trouble? Write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>.</p>
+      </section>
 
-    <section class="deletion__option" id="without-the-app" aria-labelledby="title-web">
-      <h2 id="title-web">Option B · Without the app</h2>
-      <p>If you uninstalled Kora or can no longer sign in, request the deletion by email:</p>
-      <div class="deletion__mail">
-        <p class="deletion__address"><a href="mailto:support@koralabs.fit">support@koralabs.fit</a></p>
-        <a class="btn" href="mailto:support@koralabs.fit?subject=Delete%20my%20Kora%20account&amp;body=Hello%20Kora%20team%2C%0A%0AI%20want%20to%20delete%20my%20Kora%20app%20account%20and%20the%20personal%20data%20associated%20with%20it.%0A%0AMy%20account%20email%20%28if%20it%20is%20not%20the%20address%20I%20am%20writing%20from%29%3A%20%0A%0AI%20understand%20that%20the%20deletion%20cannot%20be%20undone.%0A">Write the request <span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
-      </div>
-      <ol class="deletion__steps">
-        <li><strong>Write to us from the email address you used to create your Kora account</strong>, with the subject “Delete my Kora account”. The button prepares the message for you.</li>
-        <li><strong>We confirm the account is yours.</strong> We reply to the account’s email address and ask you to confirm the request from that same address. If you wrote from another address, we only reply to the email registered in Kora.</li>
-        <li><strong>We delete the account.</strong> Once you confirm, we delete your account and the personal data associated with it and let you know by email.</li>
-      </ol>
-      <div class="deletion__warning" role="note">
-        <p><strong>We will never ask for your password, your ID number, recovery codes or physical or health information.</strong> Do not include them in your email. If someone asks you for them on behalf of Kora, do not reply and let us know.</p>
-      </div>
-    </section>
+      <section class="deletion__step" data-step="sent" hidden aria-labelledby="step-sent">
+        <h2 id="step-sent" tabindex="-1" data-focus>Check your email</h2>
+        <p>If the email address belongs to a Kora account, you will receive a link to confirm its deletion.</p>
+        <p>The link is personal and can be used only once. If you do not see it within a few minutes, check your spam folder. Do not forward it to anyone: whoever has the link can delete your account.</p>
+        <button class="deletion__textbutton" type="button" data-action="new-request">Use another email</button>
+      </section>
 
-    <h2>What is deleted</h2>
-    <p>Deleting your account deletes the account and the personal data associated with it, except data the law requires us to keep:</p>
-    <ul>
-      <li>Identification and account data: first and last names, email address, date of birth and login credentials.</li>
-      <li>Physical data: biological sex, height and weight.</li>
-      <li>Goals, availability and training habits.</li>
-      <li>Physical restrictions, discomfort and pain reports.</li>
-      <li>Exercises completed, perceived effort and adherence.</li>
-    </ul>
-    <p>What happens to the data already collected for the study is governed by the <a href="consent.html">informed consent</a> you accepted and the <a href="privacy.html">Privacy Policy</a>. If a legal obligation required us to keep any data, we will tell you when we reply to your request.</p>
-    <p>Deletion cannot be undone. If you want to use Kora again later, you will need to create a new account.</p>
+      <section class="deletion__step" data-step="confirm" hidden aria-labelledby="step-confirm">
+        <h2 id="step-confirm" tabindex="-1" data-focus>Confirm the deletion of your account</h2>
+        <div class="deletion__warning" role="note">
+          <p><strong>This action is irreversible.</strong> Your Kora account and the personal data associated with it will be deleted, and you will not be able to recover them.</p>
+        </div>
+        <p>The following will be deleted:</p>
+        <ul>
+          <li>Your account: first and last names, email address, date of birth and login credentials.</li>
+          <li>Your physical profile: biological sex, height and weight.</li>
+          <li>Your goals, availability and training habits.</li>
+          <li>Your physical restrictions, discomfort and pain reports.</li>
+          <li>Your plans, logged workouts, perceived effort and adherence.</li>
+        </ul>
+        <p>Deletion is subject only to the legal exceptions and temporary retention that apply, described in the <a href="privacy.html">Privacy Policy</a>.</p>
+        <label class="deletion__check"><input type="checkbox" id="entiendo"> <span>I understand that the deletion is permanent and cannot be undone.</span></label>
+        <p class="deletion__error" id="confirmar-error" role="alert" hidden></p>
+        <div class="deletion__actions">
+          <button class="btn btn--danger" id="confirmar" type="button" disabled><span class="btn__text">Yes, permanently delete my account</span></button>
+          <a class="link" href="./">No, keep my account</a>
+        </div>
+      </section>
+
+      <section class="deletion__step" data-step="done" hidden aria-labelledby="step-done">
+        <h2 id="step-done" tabindex="-1" data-focus>Your account has been deleted</h2>
+        <p>You can no longer sign in with it. If you want to use Kora again, you will need to create a new account. If you have the app installed, you can uninstall it.</p>
+      </section>
+
+      <section class="deletion__step" data-step="pending" hidden aria-labelledby="step-pending">
+        <h2 id="step-pending" tabindex="-1" data-focus>Your request was confirmed</h2>
+        <p>We are completing the deletion of your account. It can no longer be used to sign in and you do not need to do anything else.</p>
+        <p class="deletion__status" id="estado" role="status" hidden></p>
+      </section>
+
+      <section class="deletion__step" data-step="invalid" hidden aria-labelledby="step-invalid">
+        <h2 id="step-invalid" tabindex="-1" data-focus>This link is no longer valid</h2>
+        <p>It may have expired or already been used. Nothing was deleted with this link. You can request a new one.</p>
+        <button class="btn" type="button" data-action="new-request"><span class="btn__text">Request a new link</span><span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></button>
+      </section>
+
+      <section class="deletion__step" data-step="unavailable" aria-labelledby="step-support">
+        <h2 id="step-support" tabindex="-1" data-focus>Request the deletion</h2>
+        <p>Write to us from the email address you used to create your account and we will help you delete it.</p>
+        <div class="deletion__mail">
+          <p class="deletion__address"><a href="mailto:support@koralabs.fit">support@koralabs.fit</a></p>
+          <a class="btn" href="mailto:support@koralabs.fit?subject=Help%20deleting%20my%20Kora%20account&amp;body=Hello%20Kora%20team%2C%0A%0AI%20need%20help%20deleting%20my%20Kora%20app%20account.%0A%0AMy%20account%20email%20%28if%20it%20is%20not%20the%20address%20I%20am%20writing%20from%29%3A%20%0A%0AThe%20problem%20I%20have%3A%20%0A">Write to support <span class="btn__icon" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+        </div>
+      </section>
+
+    </div>
+
+    <h2>From the app</h2>
+    <ol class="deletion__steps">
+      <li>Open Kora and sign in.</li>
+      <li>Go to <strong>Perfil</strong> (Profile).</li>
+      <li>Under «Configuración» (Settings), tap <strong>Cuenta</strong> (Account).</li>
+      <li>At the bottom of «Mi cuenta» (My account), tap <strong>Eliminar mi cuenta</strong> (Delete my account), enter your password and confirm.</li>
+    </ol>
 
     <h2>Withdrawing from the study is not the same</h2>
     <div class="deletion__compare">
       <div>
         <h3>Withdrawing from the study</h3>
-        <p>You stop taking part and <strong>keep your account</strong>. Kora stops preparing new routines and weekly summaries, and you can still view your history. The data you already logged is handled in accordance with the informed consent and the Privacy Policy.</p>
-        <p class="deletion__where">In the app: Perfil → Cuenta → «Retirarme del estudio» (Withdraw from the study).</p>
+        <p>Your participation ends and <strong>you keep your account</strong>. The data you already logged is handled according to the informed consent you accepted and the study protocol.</p>
+        <p class="deletion__where">In the app: Perfil → Cuenta → «Retirarme del estudio».</p>
       </div>
       <div>
         <h3>Deleting your account</h3>
-        <p><strong>The account and the personal data associated with it</strong> are deleted, except data the law requires us to keep. You can no longer sign in. It cannot be undone.</p>
-        <p class="deletion__where">In the app: Perfil → Cuenta → «Eliminar mi cuenta», or by email if you no longer have the app.</p>
+        <p><strong>The account and its associated personal data</strong> are deleted, subject only to the legal exceptions and temporary retention that apply. It cannot be undone.</p>
+        <p class="deletion__where">Here, or in the app: Perfil → Cuenta → «Eliminar mi cuenta».</p>
       </div>
     </div>
 
-    <h2>Questions?</h2>
-    <p>Write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>.</p>
+    <h2>Trouble accessing?</h2>
+    <p>If you do not receive the link or cannot use this form, write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>.</p>
+    <div class="deletion__warning" role="note">
+      <p><strong>We will never ask for your password, your ID number, recovery codes, medical information or the confirmation link.</strong> Do not include them in your messages. If someone asks you for them on behalf of Kora, do not reply and let us know.</p>
+    </div>
   </article>
 </main>
 

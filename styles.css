@@ -359,6 +359,30 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 .deletion__compare > div { padding: 24px; border-radius: var(--r-md); background: var(--paper); }
 .deletion__compare h3 { font-size: 1.25rem; }
 .legal .deletion__where { font-size: .9375rem; color: var(--text-soft); }
+.deletion__flow { margin-top: 40px; }
+.deletion__step { padding: clamp(20px, 3.4vw, 36px); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.deletion__step h2 { margin-top: 0; }
+.deletion__step h2:focus, .deletion__step h2:focus-visible { outline: none; }
+.deletion__form { display: grid; gap: 10px; margin-top: 24px; }
+.deletion__form label { font-weight: 600; }
+.deletion__form input { width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid rgba(15, 46, 37, .4); border-radius: var(--r-sm); background: #fff; color: var(--ink); font: inherit; font-size: 1.0625rem; }
+.deletion__form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-color: var(--ink); }
+.deletion__form input[aria-invalid="true"] { border-color: #a32020; }
+.deletion__form .btn { justify-self: start; margin-top: 8px; }
+.legal .deletion__error { margin: 0; color: #a32020; font-size: .9375rem; font-weight: 600; }
+.legal .deletion__fine { margin-top: 20px; font-size: .9375rem; color: var(--text-soft); }
+.legal .deletion__status { font-weight: 600; }
+.deletion__check { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; font-weight: 600; cursor: pointer; }
+.deletion__check input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); }
+.deletion__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 24px; }
+.deletion__actions .link { display: inline-flex; align-items: center; min-height: 44px; }
+.btn--danger { padding: 6px 26px; background: #8f1d1d; }
+.btn--danger:hover { background: #a32020; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn:disabled:hover { background: var(--ink); }
+.btn--danger:disabled:hover { background: #8f1d1d; }
+.deletion__textbutton { min-height: 44px; margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.deletion__flow .deletion__mail { margin-top: 20px; }
 .legal__more { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .legal__more a { display: inline-flex; align-items: center; min-height: 44px; }
 
@@ -408,6 +432,7 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 @media (max-width: 640px) {
   .deletion__compare { grid-template-columns: 1fr; }
   .deletion__mail .btn { width: 100%; }
+  .deletion__form .btn, .deletion__actions .btn, .deletion__step > .btn { width: 100%; justify-content: center; }
   .nav .btn--small { display: none; }
 
   .result { grid-template-columns: 116px minmax(0, 1fr); gap: 20px; padding-block: 24px; }
