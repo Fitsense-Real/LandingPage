@@ -18,13 +18,22 @@ const API = 'http://127.0.0.1:5052/api/v1';
 const SCREENSHOTS = process.env.SCREENSHOTS || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 
+const VERCEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+function productionHeaders(pathname, apiOrigin) {
+  const out = {};
+  for (const rule of VERCEL.headers || []) {
+    if (!new RegExp('^' + rule.source + '$').test(pathname)) continue;
+    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => 'connect-src ' + v + ' ' + apiOrigin) : h.value;
+  }
+  return out;
+}
 function staticServer() {
   return http.createServer((req, res) => {
     let file = decodeURIComponent(new URL(req.url, SITE).pathname);
     if (file.endsWith('/')) file += 'index.html';
     const full = path.join(ROOT, file);
     if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream' });
+    res.writeHead(200, Object.assign({ 'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream' }, productionHeaders(file, new URL(API).origin)));
     fs.createReadStream(full).pipe(res);
   });
 }
@@ -53,6 +62,7 @@ async function test(name, fn) {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
     const seen = { requests: [], console: [], errors: [] };
+    await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
     page.on('request', r => seen.requests.push({ url: r.url(), method: r.method(), referer: r.headers().referer || null, body: r.postData() }));
     page.on('console', m => seen.console.push(m.text()));
     page.on('pageerror', e => seen.errors.push(e.message));
@@ -281,6 +291,18 @@ async function test(name, fn) {
     await context.close();
   });
 
+  await test('enlace pegado en la misma pestaña (solo cambia el #): muestra la confirmación y limpia la URL', async () => {
+    const before = apiCalls('/confirm').length;
+    const { page, context } = await open('/eliminar-cuenta.html');
+    assert.strictEqual(await visibleStep(page), 'request');
+    await page.evaluate(t => { location.hash = 'token=' + t; }, TOKEN);
+    await page.waitForFunction(() => !document.querySelector('[data-step="confirm"]').hidden);
+    assert.strictEqual(await page.evaluate(() => location.href), SITE + '/eliminar-cuenta.html');
+    assert.strictEqual(await page.locator('#confirmar').isDisabled(), true);
+    assert.strictEqual(apiCalls('/confirm').length, before);
+    await context.close();
+  });
+
   await test('enlace con ?token=: se lee y se borra de la URL de inmediato', async () => {
     const { page, context } = await open('/eliminar-cuenta.html?token=' + TOKEN);
     assert.strictEqual(await visibleStep(page), 'confirm');
@@ -351,6 +373,28 @@ async function test(name, fn) {
     const b = await open('/en/delete-account.html#token=' + TOKEN);
     assert.strictEqual(await b.page.locator('#confirmar .btn__text').innerText(), 'Yes, permanently delete my account');
     await b.context.close();
+  });
+
+  await test('CSP de producción (vercel.json) aplicada: el flujo completo funciona sin violaciones', async () => {
+    const { page, context, seen } = await open('/eliminar-cuenta.html');
+    const csp = await page.evaluate(async () => (await fetch(location.href)).headers.get('content-security-policy'));
+    assert.match(csp || '', /connect-src 'self' http:\/\/127\.0\.0\.1:5052/);
+    await page.fill('#correo', 'existe@e2e.local');
+    await page.click('#solicitud button[type="submit"]');
+    await page.waitForFunction(() => !document.querySelector('[data-step="sent"]').hidden);
+    await page.goto(SITE + '/eliminar-cuenta.html#token=' + TOKEN);
+    await page.check('#entiendo');
+    await page.click('#confirmar');
+    await page.waitForFunction(() => !document.querySelector('[data-step="done"]').hidden);
+    assert.deepStrictEqual(await page.evaluate(() => window.__csp), []);
+    assert.ok(!seen.console.some(m => /Content Security Policy/i.test(m)), 'hubo avisos de CSP');
+    await context.close();
+  });
+
+  await test('configuración de la API coherente con la CSP (tools/configurar-api-eliminacion.js --comprobar)', async () => {
+    const { execFileSync } = require('child_process');
+    const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/configurar-api-eliminacion.js'), '--comprobar'], { encoding: 'utf8' });
+    assert.match(out, /Sin API configurada|Configuración coherente/);
   });
 
   await test('sin errores de JavaScript en ninguna prueba', async () => {

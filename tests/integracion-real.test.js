@@ -34,13 +34,22 @@ if (!API || !MAILPIT) { console.error('Define KORA_API y MAILPIT (ver la cabecer
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(API + '/')) { console.error('KORA_API debe ser un Backend local aislado.'); process.exit(2); }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const VERCEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+function productionHeaders(pathname, apiOrigin) {
+  const out = {};
+  for (const rule of VERCEL.headers || []) {
+    if (!new RegExp('^' + rule.source + '$').test(pathname)) continue;
+    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => 'connect-src ' + v + ' ' + apiOrigin) : h.value;
+  }
+  return out;
+}
 function staticServer() {
   return http.createServer((req, res) => {
     let file = decodeURIComponent(new URL(req.url, SITE).pathname);
     if (file.endsWith('/')) file += 'index.html';
     const full = path.join(ROOT, file);
     if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream' });
+    res.writeHead(200, Object.assign({ 'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream' }, productionHeaders(file, new URL(API).origin)));
     fs.createReadStream(full).pipe(res);
   });
 }
@@ -131,6 +140,7 @@ async function test(name, fn) {
     await context.close();
     const mail = await linkFor(ana);
     anaLink = mail.link;
+    console.log('      EVIDENCIA correo: asunto «' + mail.subject + '» · enlace ' + anaLink.split('#token=')[0] + '#token=' + anaLink.split('#token=')[1].slice(0, 4) + '… (' + anaLink.split('#token=')[1].length + ' caracteres)');
     assert.ok(anaLink.startsWith(SITE + '/eliminar-cuenta.html#token='), 'enlace inesperado: ' + anaLink.split('#')[0]);
   });
 
@@ -155,9 +165,15 @@ async function test(name, fn) {
   });
 
   let deletionSeen = null;
+  let confirmEvidence = null;
   await test('4, 8, 9 y 13. enlace válido: confirmación explícita, eliminación real y sin fuga del token', async () => {
     const token = anaLink.split('#token=')[1];
     const { page, context, seen } = await open(anaLink);
+    page.on('response', async r => {
+      if (r.url() !== API + '/account-deletion/confirm' || r.request().method() !== 'POST') return;
+      let body = null; try { body = await r.json(); } catch (e) { body = null; }
+      confirmEvidence = { http: r.status(), body, cacheControl: r.headers()['cache-control'] || null };
+    });
     assert.strictEqual(await page.evaluate(() => location.href), SITE + '/eliminar-cuenta.html');
     await page.waitForTimeout(1500);
     assert.strictEqual(await login(ana), 200, 'la cuenta cambió sin pulsar el botón');
@@ -178,21 +194,27 @@ async function test(name, fn) {
     assert.strictEqual(await login(ana), 401, 'la cuenta todavía puede iniciar sesión');
   });
 
-  await test('8. la eliminación termina en el Backend (estado DELETED)', async () => {
-    assert.ok(deletionSeen, 'no hubo confirmación');
-    const mail = await mailsTo(ana);
-    assert.ok(mail.length >= 1);
+  await test('8 y 9. consulta de estado: el Backend informa DELETED sin datos personales', async () => {
+    assert.ok(confirmEvidence, 'no se capturó la respuesta de /confirm');
+    console.log('      EVIDENCIA /confirm: HTTP ' + confirmEvidence.http + ' ' + JSON.stringify(confirmEvidence.body) + ' · Cache-Control: ' + confirmEvidence.cacheControl);
+    assert.ok([200, 202].includes(confirmEvidence.http), 'respuesta inesperada de /confirm');
+    const deletionId = confirmEvidence.body && confirmEvidence.body.deletionId;
+    assert.ok(deletionId, '/confirm no devolvió deletionId');
     const end = Date.now() + 10 * 60000;
-    let status = null;
+    let last = null;
     while (Date.now() < end) {
-      const r = await json('POST', API + '/auth/login', { email: ana, password });
-      assert.strictEqual(r.status, 401);
-      if (deletionSeen === 'DELETED') { status = 'DELETED'; break; }
+      last = await json('GET', API + '/account-deletion/requests/' + encodeURIComponent(deletionId));
+      if (last.status === 200 && last.data && last.data.status === 'DELETED') break;
       await sleep(15000);
-      status = 'PENDING';
     }
-    assert.ok(status, 'sin estado');
-    console.log('      resultado de la confirmación: ' + deletionSeen + ' (comprobar en la base desechable: SELECT count(*) FROM users WHERE email = ' + "'" + ana + "'" + ')');
+    console.log('      EVIDENCIA estado: HTTP ' + last.status + ' ' + JSON.stringify(last.data));
+    assert.strictEqual(last.status, 200);
+    assert.strictEqual(last.data.status, 'DELETED');
+    const text = JSON.stringify(last.data).toLowerCase();
+    assert.ok(!text.includes(ana.toLowerCase()) && !text.includes('sintetica'), 'el estado expone datos personales');
+    assert.strictEqual(await login(ana), 401);
+    console.log("      COMPROBAR en la base desechable: SELECT count(*) FROM users WHERE email = '" + ana + "';  (esperado: 0)");
+    console.log("      y: SELECT status, user_id FROM account_deletions WHERE id = '" + deletionId + "';  (esperado: sin user_id ni correo)");
   });
 
   await test('6. enlace reutilizado: pantalla de enlace no válido', async () => {

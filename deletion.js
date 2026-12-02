@@ -166,15 +166,6 @@
     });
   });
 
-  if (token === null) {
-    show('request', false);
-    return;
-  }
-  if (token === '') {
-    show('invalid');
-    return;
-  }
-
   var understood = $('#entiendo', flow);
   var confirmButton = $('#confirmar', flow);
   var confirmError = $('#confirmar-error', flow);
@@ -184,7 +175,21 @@
   understood.addEventListener('change', function () {
     confirmButton.disabled = !understood.checked || confirming || Date.now() < blockedUntil;
   });
-  show('confirm');
+
+  function enter(value) {
+    token = value;
+    if (token === null) { show('request', false); return; }
+    if (token === '') { show('invalid'); return; }
+    understood.checked = false;
+    confirmButton.disabled = true;
+    say(confirmError, '');
+    show('confirm');
+  }
+  window.addEventListener('hashchange', function () {
+    var next = readToken();
+    if (next !== null && !confirming) enter(next);
+  });
+  enter(token);
 
   confirmButton.addEventListener('click', function () {
     if (confirming || !understood.checked || Date.now() < blockedUntil) return;
