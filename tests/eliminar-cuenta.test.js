@@ -10,7 +10,7 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { chromium } = require('playwright');
-const { createMockBackend } = require('./mock-backend');
+const { createMockBackend, TOKENS, DELETION_ID } = require('./mock-backend');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = 'http://127.0.0.1:5173';
@@ -171,7 +171,7 @@ async function test(name, fn) {
     await context.close();
   });
 
-  const TOKEN = 'tok-ok-aaaaaaaaaaaaaaaaaaaa';
+  const TOKEN = TOKENS.ok;
   await test('pantalla B: el enlace con #token muestra la confirmación y limpia la URL al instante', async () => {
     const before = apiCalls('/confirm').length;
     const { page, context, seen } = await open('/eliminar-cuenta.html#token=' + TOKEN);
@@ -221,7 +221,7 @@ async function test(name, fn) {
   });
 
   await test('eliminación pendiente (202 PENDING): mensaje sin afirmar el borrado y consulta de estado acotada', async () => {
-    const { page, context } = await open('/eliminar-cuenta.html#token=tok-pend-aaaaaaaaaaaaaaaaaa', { statusChecks: [300] });
+    const { page, context } = await open('/eliminar-cuenta.html#token=' + TOKENS.pending, { statusChecks: [300] });
     await page.check('#entiendo');
     await page.click('#confirmar');
     await page.waitForFunction(() => !document.querySelector('[data-step="pending"]').hidden);
@@ -231,12 +231,12 @@ async function test(name, fn) {
     await shot(page, '06-pendiente');
     await page.waitForFunction(() => !document.querySelector('#estado').hidden);
     assert.match(await page.locator('#estado').innerText(), /se completó/);
-    assert.strictEqual(apiCalls('/requests/ref-sintetica-1').length, 1);
+    assert.strictEqual(apiCalls('/requests/' + DELETION_ID).length, 1);
     await context.close();
   });
 
   await test('enlace vencido o ya usado (400): pantalla de enlace no válido y opción de pedir uno nuevo', async () => {
-    const { page, context } = await open('/eliminar-cuenta.html#token=tok-used-aaaaaaaaaaaaaaaaaa');
+    const { page, context } = await open('/eliminar-cuenta.html#token=' + TOKENS.used);
     await page.check('#entiendo');
     await page.click('#confirmar');
     await page.waitForFunction(() => !document.querySelector('[data-step="invalid"]').hidden);
@@ -255,7 +255,7 @@ async function test(name, fn) {
   });
 
   await test('demasiados intentos (429) al confirmar: aviso, nada eliminado, botón bloqueado', async () => {
-    const { page, context } = await open('/eliminar-cuenta.html#token=tok-limit-aaaaaaaaaaaaaaaaa');
+    const { page, context } = await open('/eliminar-cuenta.html#token=' + TOKENS.limited);
     await page.check('#entiendo');
     await page.click('#confirmar');
     await page.waitForFunction(() => !document.querySelector('#confirmar-error').hidden);
@@ -264,13 +264,20 @@ async function test(name, fn) {
     await context.close();
   });
 
-  await test('error del servidor (503) al confirmar: aviso y sigue en la confirmación', async () => {
-    const { page, context } = await open('/eliminar-cuenta.html#token=tok-down-aaaaaaaaaaaaaaaaaa');
+  await test('error del servidor (503) al confirmar: aviso, sigue en la confirmación y el mismo enlace sirve para reintentar', async () => {
+    const before = apiCalls('/confirm').length;
+    const { page, context } = await open('/eliminar-cuenta.html#token=' + TOKENS.down);
     await page.check('#entiendo');
     await page.click('#confirmar');
     await page.waitForFunction(() => !document.querySelector('#confirmar-error').hidden);
     assert.strictEqual(await visibleStep(page), 'confirm');
     assert.match(await page.locator('#confirmar-error').innerText(), /No se eliminó nada/);
+    assert.strictEqual(await page.locator('#confirmar').isDisabled(), false);
+    await page.click('#confirmar');
+    await page.waitForTimeout(400);
+    const calls = apiCalls('/confirm').slice(before);
+    assert.strictEqual(calls.length, 2);
+    assert.strictEqual(calls[1].body.token, TOKENS.down);
     await context.close();
   });
 

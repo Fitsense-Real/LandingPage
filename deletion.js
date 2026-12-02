@@ -6,7 +6,7 @@
   var CONTRACT = {
     request: '/account-deletion/requests',
     confirm: '/account-deletion/confirm',
-    status: function (reference) { return '/account-deletion/requests/' + encodeURIComponent(reference); },
+    status: function (deletionId) { return '/account-deletion/requests/' + encodeURIComponent(deletionId); },
     statusChecks: [30000, 90000, 180000]
   };
 
@@ -71,7 +71,7 @@
       var rest = query.toString();
       window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : ''));
     }
-    if (found && /^[A-Za-z0-9._~-]{16,512}$/.test(found)) return found;
+    if (found && /^[A-Za-z0-9_-]{32,128}$/.test(found)) return found;
     return found === null ? null : '';
   }
 
@@ -199,9 +199,9 @@
       } else if (result.status === 202) {
         token = null;
         show('pending');
-        var reference = result.data && result.data.reference;
-        if (reference) checkStatus(reference, 0);
-      } else if (result.status === 400 || result.status === 404 || result.status === 409 || result.status === 410) {
+        var deletionId = result.data && result.data.deletionId;
+        if (deletionId) checkStatus(deletionId, 0);
+      } else if (result.status === 400) {
         token = null;
         show('invalid');
       } else if (result.status === 429) {
@@ -224,16 +224,16 @@
   });
 
   var statusLine = $('#estado', flow);
-  function checkStatus(reference, attempt) {
+  function checkStatus(deletionId, attempt) {
     if (attempt >= CONTRACT.statusChecks.length) return;
     window.setTimeout(function () {
-      api(CONTRACT.status(reference)).then(function (result) {
+      api(CONTRACT.status(deletionId)).then(function (result) {
         var status = result.data && result.data.status;
-        if (result.status === 200 && (status === 'DELETED' || status === 'COMPLETED' || status === 'COMPLETADA')) {
+        if (result.status === 200 && status === 'DELETED') {
           say(statusLine, t.statusDone);
-        } else if (result.status === 200 || result.status === 202) {
+        } else if (result.status === 200 && status === 'PENDING') {
           say(statusLine, t.statusWaiting);
-          checkStatus(reference, attempt + 1);
+          checkStatus(deletionId, attempt + 1);
         } else {
           say(statusLine, t.statusUnknown);
         }
