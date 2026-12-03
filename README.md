@@ -6,6 +6,7 @@ Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye
 index.html      página en español: estructura, contenido, iconos y datos estructurados
 en/index.html   la misma página en inglés
 privacidad.html, terminos.html, consentimiento.html     documentos legales
+eliminar-cuenta.html, en/delete-account.html            eliminación de cuenta (la URL que se declara en Google Play)
 en/privacy.html, en/terms.html, en/consent.html         los mismos en inglés
 robots.txt, sitemap.xml                                 para buscadores
 404.html                                                página de error; sus rutas empiezan por / porque se sirve en cualquier dirección
@@ -61,6 +62,7 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
 ## Pendiente antes de publicar
 
 - **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
+- **Eliminación de cuenta web.** `deletion.js` conecta `eliminar-cuenta.html` con la API del Backend (`/account-deletion/requests`, `/confirm`, `/requests/{reference}`). Mientras `API_BASE`, al inicio del archivo, esté vacío, la página solo muestra la vía de soporte por correo y no promete un borrado automático. Para configurarlo usa `node tools/configurar-api-eliminacion.js https://<host-de-la-api>`: escribe `API_BASE` y añade ese origen, y solo ese, a `connect-src` en la CSP de `vercel.json` (`--comprobar` verifica que coinciden; `--quitar` vuelve a la vía de soporte). Pruebas: `node tests/eliminar-cuenta.test.js` usa un simulador del contrato; `tests/integracion-real.test.js` es la prueba real contra un Backend aislado (PostgreSQL desechable y Mailpit; instrucciones en su cabecera). Contrato de referencia: Fitsense-Real/Backend `generation` `bea8de8`. Plantilla del enlace en el Backend: `FITSENSE_ACCOUNT_DELETION_WEB_LINK_TEMPLATE=https://koralabs.fit/eliminar-cuenta.html#token={token}`; CORS: `FITSENSE_CORS_ORIGINS=https://koralabs.fit,https://www.koralabs.fit`. `tests/` y `tools/` no se despliegan (`.vercelignore`). Cuando se fusione la PR #43 de Mobile («Participación y privacidad»), aplica `git apply tools/ruta-app-pr43.patch` para actualizar la ruta de la app, verificada en el código de esa PR: Perfil → Cuenta → Participación y privacidad → «Eliminar mi cuenta y mis datos personales».
 - **Analítica.** Pega el token de Cloudflare Web Analytics en `CLOUDFLARE_TOKEN`, al inicio de `analytics.js`. Mientras esté vacío no se carga nada ni se mide nada. Todas las páginas cargan ese archivo, así que basta con cambiarlo ahí. Si se cambia de herramienta, hay que actualizar la sección «Este sitio web» de la política de privacidad en los dos idiomas.
 - **Preguntas.** Si cambian, actualiza también el JSON-LD al final de cada página.
 
