@@ -19,11 +19,20 @@ const SCREENSHOTS = process.env.SCREENSHOTS || '';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 const VERCEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+// API_BASE de producción tal como está en deletion.js ('' si no hay API configurada).
+const API_LINE = /var API_BASE = '([^']*)';/;
+const deletionJs = fs.readFileSync(path.join(ROOT, 'deletion.js'), 'utf8');
+const PRODUCTION_API_ORIGIN = deletionJs.match(API_LINE)[1] ? new URL(deletionJs.match(API_LINE)[1]).origin : '';
+// Cabeceras de vercel.json, con el origen de la API de producción sustituido por el del simulador en connect-src
+// (o añadido, si no hay API configurada): la CSP que se prueba es la de producción apuntando al simulador.
 function productionHeaders(pathname, apiOrigin) {
   const out = {};
   for (const rule of VERCEL.headers || []) {
     if (!new RegExp('^' + rule.source + '$').test(pathname)) continue;
-    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => 'connect-src ' + v + ' ' + apiOrigin) : h.value;
+    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => {
+      const sources = v.trim().split(/\s+/).filter(x => x !== PRODUCTION_API_ORIGIN);
+      return 'connect-src ' + sources.concat(apiOrigin).join(' ');
+    }) : h.value;
   }
   return out;
 }
@@ -38,9 +47,10 @@ function staticServer() {
   });
 }
 
-const deletionJs = fs.readFileSync(path.join(ROOT, 'deletion.js'), 'utf8');
+// Variante sin API (vía de soporte) y variante apuntando al simulador, sea cual sea el API_BASE de producción.
+const unconfiguredJs = deletionJs.replace(API_LINE, "var API_BASE = '';");
 function configured(js, statusChecks) {
-  let out = js.replace("var API_BASE = '';", `var API_BASE = '${API}';`);
+  let out = js.replace(API_LINE, `var API_BASE = '${API}';`);
   if (statusChecks) out = out.replace('statusChecks: [30000, 90000, 180000]', `statusChecks: ${JSON.stringify(statusChecks)}`);
   assert.notStrictEqual(out, js, 'no se pudo configurar API_BASE en deletion.js');
   return out;
@@ -66,7 +76,7 @@ async function test(name, fn) {
     page.on('request', r => seen.requests.push({ url: r.url(), method: r.method(), referer: r.headers().referer || null, body: r.postData() }));
     page.on('console', m => seen.console.push(m.text()));
     page.on('pageerror', e => seen.errors.push(e.message));
-    await page.route('**/deletion.js', route => route.fulfill({ contentType: 'application/javascript', body: api ? configured(deletionJs, statusChecks) : deletionJs }));
+    await page.route('**/deletion.js', route => route.fulfill({ contentType: 'application/javascript', body: api ? configured(deletionJs, statusChecks) : unconfiguredJs }));
     if (offline) await page.route(API + '/**', route => route.abort('internetdisconnected'));
     await page.goto(SITE + url);
     await page.waitForTimeout(300);

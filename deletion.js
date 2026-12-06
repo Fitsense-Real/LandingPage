@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var API_BASE = '';
+  var API_BASE = 'https://api.koralabs.fit/api/v1';
 
   var CONTRACT = {
     request: '/account-deletion/requests',
