@@ -39,7 +39,7 @@ function productionHeaders(pathname, apiOrigin) {
   const out = {};
   for (const rule of VERCEL.headers || []) {
     if (!new RegExp('^' + rule.source + '$').test(pathname)) continue;
-    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => 'connect-src ' + v + ' ' + apiOrigin) : h.value;
+    for (const h of rule.headers) out[h.key] = h.key === 'Content-Security-Policy' ? h.value.replace(/connect-src ([^;]+)/, (m, v) => 'connect-src ' + v.trim().split(/\s+/).filter(x => x !== PRODUCTION_API_ORIGIN).concat(apiOrigin).join(' ')) : h.value;
   }
   return out;
 }
@@ -53,7 +53,12 @@ function staticServer() {
     fs.createReadStream(full).pipe(res);
   });
 }
-const deletionJs = fs.readFileSync(path.join(ROOT, 'deletion.js'), 'utf8').replace("var API_BASE = '';", `var API_BASE = '${API}';`);
+const API_LINE = /var API_BASE = '([^']*)';/;
+const originalJs = fs.readFileSync(path.join(ROOT, 'deletion.js'), 'utf8');
+const PRODUCTION_API_ORIGIN = originalJs.match(API_LINE)[1] ? new URL(originalJs.match(API_LINE)[1]).origin : '';
+// La página del arnés apunta SIEMPRE al Backend aislado, sea cual sea el API_BASE de producción.
+const deletionJs = originalJs.replace(API_LINE, `var API_BASE = '${API}';`);
+if (deletionJs.match(API_LINE)[1] !== API) { console.error('No se pudo apuntar deletion.js al Backend aislado.'); process.exit(2); }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function json(method, url, body) {
@@ -97,6 +102,7 @@ async function test(name, fn) {
 }
 
 (async () => {
+  const productionHits = [];
   const site = staticServer().listen(5173, 'localhost');
   const browser = await chromium.launch();
   async function open(url, viewport = { width: 1280, height: 900 }) {
@@ -106,6 +112,7 @@ async function test(name, fn) {
     page.on('request', r => seen.requests.push({ url: r.url(), referer: r.headers().referer || null, body: r.postData() || '' }));
     page.on('console', m => seen.console.push(m.text()));
     await page.route('**/deletion.js', route => route.fulfill({ contentType: 'application/javascript', body: deletionJs }));
+    if (PRODUCTION_API_ORIGIN) await page.route(PRODUCTION_API_ORIGIN + '/**', route => { productionHits.push(route.request().url()); route.abort(); });
     await page.goto(url);
     await page.waitForTimeout(300);
     return { page, context, seen };
@@ -259,6 +266,10 @@ async function test(name, fn) {
       await context.close();
     });
   }
+
+  await test('ninguna petición salió hacia la API de producción', async () => {
+    assert.deepStrictEqual(productionHits, []);
+  });
 
   await browser.close();
   site.close();
