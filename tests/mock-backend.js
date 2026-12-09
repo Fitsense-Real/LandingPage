@@ -48,7 +48,8 @@ function createMockBackend({ allowedOrigin, corsDisabled = false }) {
       if (req.method === 'GET' && req.url === '/actuator/health') return send(200, { groups: ['liveness', 'readiness'], status: 'UP' });
       if (req.method === 'POST' && req.url === '/api/v1/account-deletion/requests') {
         const email = body && body.email;
-        if (typeof email !== 'string' || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return error(400, 'El cuerpo de la solicitud no es valido.');
+        // Como el Backend real: 400 solo con correo vacío o de más de 254 caracteres; un formato inválido recibe el mismo 202 neutro.
+        if (typeof email !== 'string' || !email.trim() || email.length > 254) return error(400, 'El cuerpo de la solicitud no es valido.');
         if (email === 'limite@e2e.local') return error(429, 'Demasiadas solicitudes.', ['DEMASIADAS_SOLICITUDES'], { 'Retry-After': '120' });
         if (email === 'caida@e2e.local') return error(503, 'Servicio no disponible.');
         return send(202, { message: 'Si el correo corresponde a una cuenta, recibiras un enlace para confirmar la eliminacion.' });

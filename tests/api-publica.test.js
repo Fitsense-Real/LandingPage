@@ -108,8 +108,13 @@ async function test(name, fn) {
     assert.strictEqual(r.status, 202);
     assert.strictEqual(r.body, neutral);
   });
-  await test('validación de correo: formato inválido → 400', async () => {
+  await test('correo con formato inválido: el Backend responde el mismo 202 neutro (no revela nada; la página ya lo valida antes)', async () => {
     const r = post('/account-deletion/requests', ALLOWED[0], { email: 'esto-no-es-un-correo' });
+    assert.strictEqual(r.status, 202);
+    assert.strictEqual(r.body, neutral);
+  });
+  await test('validación de correo: vacío → 400', async () => {
+    const r = post('/account-deletion/requests', ALLOWED[0], { email: '' });
     assert.strictEqual(r.status, 400);
     return r.json ? r.json.message : r.status;
   });
