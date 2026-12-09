@@ -15,17 +15,23 @@ const TOKENS = {
 };
 const DELETION_ID = '3f0b6c2e-8d4a-4f1e-9b7c-2a5d6e8f9a01';
 
-function createMockBackend({ allowedOrigin }) {
+// allowedOrigin: un origen o una lista. Como Spring con CORS configurado: un origen no autorizado recibe 403 sin cabeceras CORS.
+// corsDisabled: true reproduce un Backend sin FITSENSE_CORS_ORIGINS (200 sin cabeceras CORS).
+function createMockBackend({ allowedOrigin, corsDisabled = false }) {
+  const allowed = [].concat(allowedOrigin);
   const log = [];
   const server = http.createServer((req, res) => {
-    const cors = {
-      'Access-Control-Allow-Origin': allowedOrigin,
+    const origin = req.headers.origin;
+    const ok = !corsDisabled && origin && allowed.includes(origin);
+    const cors = ok ? {
+      'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Accept',
       'Access-Control-Expose-Headers': 'Retry-After',
       Vary: 'Origin'
-    };
-    if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
+    } : {};
+    if (origin && !corsDisabled && !ok) { res.writeHead(403, { 'Content-Type': 'text/plain' }); res.end('Invalid CORS request'); return; }
+    if (req.method === 'OPTIONS') { res.writeHead(corsDisabled ? 200 : 204, cors); res.end(); return; }
     let raw = '';
     req.on('data', chunk => { raw += chunk; });
     req.on('end', () => {
@@ -39,6 +45,7 @@ function createMockBackend({ allowedOrigin }) {
       const error = (status, message, details, extra) => send(status, { timestamp: new Date().toISOString(), status, error: http.STATUS_CODES[status], message, details: details || [] }, extra);
       const deleted = () => ({ status: 'DELETED', deletionId: DELETION_ID, requestedAt: '2026-12-02T16:00:00Z', completedAt: '2026-12-02T16:00:01Z' });
 
+      if (req.method === 'GET' && req.url === '/actuator/health') return send(200, { groups: ['liveness', 'readiness'], status: 'UP' });
       if (req.method === 'POST' && req.url === '/api/v1/account-deletion/requests') {
         const email = body && body.email;
         if (typeof email !== 'string' || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return error(400, 'El cuerpo de la solicitud no es valido.');
