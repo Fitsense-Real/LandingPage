@@ -1,0 +1,59 @@
+{
+  "nota": "Lo mantiene tools/versiones-legales.js. No edites las huellas a mano. Una versión APROBADO necesita una referencia de aprobación real; nada aquí es una aprobación.",
+  "documentos": [
+    {
+      "tipo": "TERMS_OF_SERVICE",
+      "titulo": "Términos y condiciones",
+      "es": "terminos.html",
+      "en": "en/terms.html",
+      "versiones": [
+        {
+          "version": "T-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "huella": {
+            "es": "d75138c86948e73ffb60bd252e076b2bf3468ac0ad5aef88ee63364f3bfd5c19",
+            "en": "0f8ec074c5840af4161b583157c83ccf5a5d2c1742174ec757911eb0ac1455d7"
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "PRIVACY_POLICY",
+      "titulo": "Política de privacidad",
+      "es": "privacidad.html",
+      "en": "en/privacy.html",
+      "versiones": [
+        {
+          "version": "P-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "huella": {
+            "es": "0645ba3823e24795aa6cb20cbbba6f38275adb8346200b7ba62ee647bb4ac495",
+            "en": "e4380eb12d103d0327968b0949a44635b23206d3a8371365e853f975b41577d7"
+          }
+        }
+      ]
+    },
+    {
+      "tipo": "STUDY_PARTICIPATION",
+      "titulo": "Consentimiento informado para participar en el estudio",
+      "es": "consentimiento.html",
+      "en": "en/consent.html",
+      "versiones": [
+        {
+          "version": "C-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "huella": {
+            "es": "98958d0d0f80b3404c35ec1086347b3f5fbaa79e2aeb6e605398071a05c6d00f",
+            "en": "276a95fb523532a1ab91417f771d4d28b5510f4e9a5cd2802115c135e6cfea05"
+          }
+        }
+      ]
+    }
+  ]
+}

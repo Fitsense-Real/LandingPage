@@ -50,19 +50,18 @@ for (const p of PAIRS) for (const lang of ['es', 'en']) {
     assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}/${f}">`), 'canonical');
     assert.ok(html.includes(`hreflang="es" href="${ORIGIN}/${p.es}"`) && html.includes(`hreflang="en" href="${ORIGIN}/${p.en}"`), 'hreflang');
     assert.ok(html.includes('mailto:support@koralabs.fit'), 'contacto de soporte');
-    if (p.kind === 'legal') assert.match(html, lang === 'es' ? /Última actualización: \d{1,2} de [a-z]+ de \d{4}/ : /Last updated: [A-Z][a-z]+ \d{1,2}, \d{4}/, 'fecha de actualización visible');
+    if (p.kind === 'legal') assert.match(html, lang === 'es' ? /<p class="legal__meta" data-version="[TPC]-\d+">Versión [TPC]-\d+ · / : /<p class="legal__meta" data-version="[TPC]-\d+">Version [TPC]-\d+ · /, 'versión visible');
   });
 }
 
-for (const p of PAIRS.filter(x => x.kind === 'legal')) test(`${p.es} y ${p.en}: mismas secciones y misma fecha`, () => {
+for (const p of PAIRS.filter(x => x.kind === 'legal')) test(`${p.es} y ${p.en}: mismas secciones y misma versión`, () => {
   const es = read(p.es), en = read(p.en);
   const count = h => (h.match(/<h2\b/g) || []).length;
   assert.strictEqual(count(es), count(en), `secciones: ${count(es)} en español y ${count(en)} en inglés`);
-  const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const [, d1, m1, y1] = es.match(/Última actualización: (\d{1,2}) de ([a-z]+) de (\d{4})/);
-  const [, m2, d2, y2] = en.match(/Last updated: ([A-Z][a-z]+) (\d{1,2}), (\d{4})/);
-  assert.deepStrictEqual([+d1, months.indexOf(m1), y1], [+d2, MONTHS.indexOf(m2), y2], 'la fecha de actualización no coincide entre idiomas');
+  const version = h => (h.match(/data-version="([^"]+)"/) || [])[1];
+  assert.strictEqual(version(es), version(en), 'la versión no coincide entre idiomas');
+  const pending = h => (h.match(/data-pendiente="[^"]+"/g) || []).join(' ');
+  assert.strictEqual(pending(es), pending(en), 'las decisiones pendientes no coinciden entre idiomas');
 });
 
 test('los documentos legales enlazan la eliminación web en su idioma', () => {
