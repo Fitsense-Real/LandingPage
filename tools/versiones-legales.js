@@ -15,6 +15,8 @@
 //   node tools/versiones-legales.js --huella TIPO            vuelve a firmar un BORRADOR tras editar su texto
 //   node tools/versiones-legales.js --verificar TIPO ID --referencia "…"
 //                                                            da por hecha una verificación pendiente, con su evidencia
+//   node tools/versiones-legales.js --registrar TIPO ID --descripcion "…" --referencia "…"
+//                                                            registra un hecho verificado que no estaba pendiente
 //   node tools/versiones-legales.js --nueva-version TIPO     abre un BORRADOR nuevo a partir de una versión APROBADA
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
 //                                                            registra la aprobación real y crea las copias fijas
@@ -173,6 +175,17 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   v.pendientes.splice(i, 1);
   saveManifest(m);
   console.log(`${v.version}: ${id} verificado. Quedan ${v.pendientes.length}.`);
+} else if (cmd === '--registrar') {
+  const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
+  const desc = (arg('--descripcion') || '').trim(); const ref = (arg('--referencia') || '').trim();
+  if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO: registra el hecho en una versión nueva.`);
+  if (!id || id.startsWith('--')) fail('Falta el identificador del hecho.');
+  if (v.pendientes.some(p => p.id === id)) fail(`${id} es una verificación pendiente: ciérrala con --verificar.`);
+  if (v.resueltos.some(p => p.id === id)) fail(`${v.version} ya tiene registrado ${id}.`);
+  if (!desc || !ref) fail('Faltan --descripcion (qué se verificó) y --referencia (quién y cuándo lo verificó).');
+  v.resueltos.push({ id, descripcion: desc, referencia: ref });
+  saveManifest(m);
+  console.log(`${v.version}: ${id} registrado.`);
 } else if (cmd === '--nueva-version') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc);
   if (v.estado !== 'APROBADO') fail(`${v.version} todavía es un BORRADOR: edítalo y usa --huella ${doc.tipo}.`);
@@ -241,6 +254,6 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   }
   report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --referencia "…" | --registrar TIPO ID --descripcion "…" --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }

@@ -60,11 +60,7 @@
             },
             {
               "id": "D7-REGIONES",
-              "descripcion": "Región en la que Replicate y Firebase procesan los datos y garantías de la transferencia internacional."
-            },
-            {
-              "id": "D2-SIN-RESPALDOS",
-              "descripcion": "Constancia en Railway de que PostgreSQL de producción no tiene backups ni PITR; si se habilitan, versión nueva con su plazo de conservación."
+              "descripcion": "Región en la que Replicate y Firebase procesan los datos; otros lugares en los que Railway, Resend, Replicate y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos); garantías de la transferencia internacional."
             },
             {
               "id": "NEON-SIN-DATOS",
@@ -72,11 +68,11 @@
             },
             {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Comprobar que la eliminación de cuenta borra los registros individuales y las exportaciones del estudio, incluidos los seudonimizados."
+              "descripcion": "Procedimiento y plazo para eliminar los registros de una persona de las exportaciones ya descargadas (CSV de /admin/exports/weekly-metrics). El Backend no puede borrarlas: son archivos fuera de la base de datos, /staleness solo da recuentos y account_deletions no guarda el código P-xxx. No afirmar borrado automático sin evidencia."
             },
             {
               "id": "D7-M1-M3",
-              "descripcion": "Comprobar en producción qué datos recibe Replicate; M1 y M3 están en preparación y no se describen hasta verificar su despliegue."
+              "descripcion": "Comprobar el despliegue efectivo de M1 y M3 en producción y qué datos recibe Replicate; hasta entonces no se describen."
             },
             {
               "id": "D8-BUZON",
@@ -122,11 +118,26 @@
               "id": "D8",
               "descripcion": "Contacto del estudio: support@koralabs.fit; distribución privada por Firebase App Distribution, sin Google Play en esta etapa.",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D2-SIN-RESPALDOS",
+              "descripcion": "Constancia en Railway de que PostgreSQL de producción no tiene backups ni PITR; si se habilitan, versión nueva con su plazo de conservación.",
+              "referencia": "Verificado por el propietario, 16/12/2026: PostgreSQL de producción en Railway, región Virginia (EE. UU.), sin backups ni PITR habilitados actualmente."
+            },
+            {
+              "id": "HECHO-RAILWAY-REGION",
+              "descripcion": "PostgreSQL de producción en Railway, región Virginia (EE. UU.); el Backend está configurado en la misma región. Es la región configurada, no necesariamente el único lugar donde Railway trata información.",
+              "referencia": "Verificado por el propietario, 16/12/2026"
+            },
+            {
+              "id": "HECHO-RESEND-REGION",
+              "descripcion": "Resend configurado en la región North Virginia (EE. UU.), con el dominio koralabs.fit verificado. Es la región de envío configurada, no necesariamente el único lugar donde Resend trata información.",
+              "referencia": "Verificado por el propietario, 16/12/2026"
             }
           ],
           "huella": {
-            "es": "c7f37e42c2022694cd8b7f6567e369dcc52fbb91f0cf4ce2c9b331ab669bcf99",
-            "en": "5992b268ca8e7764497840b7150be5cc9699fa14a0c2c2ec838b912d76d5865d"
+            "es": "0b70bfc23fe00f7f81a67aa1f8b55ee414b9b6cebe35afd0075367cfc2331bb4",
+            "en": "fa743d36acffdae1962bbfc9eb2e38bc3e443b16895def359539c854f986fa30"
           }
         }
       ]
@@ -153,11 +164,11 @@
             },
             {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Comprobar que la eliminación de cuenta borra los registros individuales y las exportaciones del estudio."
+              "descripcion": "Procedimiento y plazo para eliminar los registros de una persona de las exportaciones ya descargadas (CSV de /admin/exports/weekly-metrics). El Backend no puede borrarlas: son archivos fuera de la base de datos, /staleness solo da recuentos y account_deletions no guarda el código P-xxx. No afirmar borrado automático sin evidencia."
             },
             {
               "id": "D6-RECONSENTIMIENTO",
-              "descripcion": "La app móvil solo pide el consentimiento del estudio al registrarse: una versión C-2 no se volvería a pedir. Lo corrige el equipo de Mobile."
+              "descripcion": "Volver a pedir el consentimiento del estudio ante una versión C nueva. Coordinado con Mobile y Backend el 16/12/2026: Backend rechaza aceptar STUDY_PARTICIPATION después del registro y da por válido cualquier consentimiento anterior; Mobile no lo incluye en pendingDocuments."
             },
             {
               "id": "D8-BUZON",
@@ -201,8 +212,8 @@
             }
           ],
           "huella": {
-            "es": "8b35e5fda8cfe22c2a54ecba63ad6b4465a3a1dce951a29b659a36c985086611",
-            "en": "89490ad1fb45b7da84ed4f1d9129c8b5e9c6e2175d8af958c9021b7c1c2aeaa9"
+            "es": "9710d23bd7dfcd2c5308459e0d76995b4befedf8a45f4bca4f4d1695f2688642",
+            "en": "3c74a941b199543335dfa72901e3962a373e1169a0e383c069ba8445f4fc3100"
           }
         }
       ]

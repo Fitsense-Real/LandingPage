@@ -66,10 +66,11 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
   - `--comprobar` detecta cualquier cambio de texto que no haya pasado por la herramienta, una fecha de vigencia que no existe en el calendario y cualquier cambio en una copia fija aprobada, incluidos su fecha visible y sus metadatos (`<title>`, descripción, `noindex`, canonical);
   - `--huella TIPO` vuelve a firmar un borrador después de editarlo;
   - `--verificar TIPO ID --referencia "…"` da por hecha una verificación pendiente con su evidencia real;
+  - `--registrar TIPO ID --descripcion "…" --referencia "…"` deja constancia de un hecho verificado que no figuraba como pendiente (por ejemplo, la región configurada de un proveedor);
   - `--aprobar TIPO --referencia "…" --vigente AAAA-MM-DD` registra una aprobación real (sin verificaciones ni marcas pendientes; rechaza fechas como `2027-02-30`) y crea la copia fija `terminos-T-1.html`, que no puede cambiar nunca;
   - `--nueva-version TIPO` abre el borrador siguiente;
   - `--backend` imprime las propiedades `fitsense.legal-documents.items[…]` solo de las versiones aprobadas, con la URL fija;
-  - `--publicable` exige todo aprobado, sin verificaciones pendientes y sin marcas `data-pendiente`, que señalan en los borradores las decisiones aún abiertas (hoy D4, D5 y D7);
+  - `--publicable` exige todo aprobado, sin verificaciones pendientes y sin marcas `data-pendiente`, que señalan en los borradores las decisiones aún abiertas (hoy D3, D4, D5 y D7);
   - `--comprobar-destino DIR` comprueba que un clon o un commit anterior contiene todas las copias fijas aprobadas, idénticas;
   - `--comprobar-publicado [SITIO]` comprueba por HTTP que el sitio (por defecto `https://koralabs.fit`) las sirve idénticas.
   Pruebas: `node tests/versiones-legales.test.js`. Nunca uses versiones de `STG` o `QA` aquí.

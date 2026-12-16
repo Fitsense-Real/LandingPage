@@ -70,6 +70,23 @@ test('repositorio: las marcas data-pendiente coinciden con verificaciones pendie
     }
   }
 });
+test('repositorio: los textos no afirman más de lo verificado (regiones, exportaciones, M1/M3)', () => {
+  const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
+  const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
+  for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
+  for (const id of ['D3-PROCEDIMIENTO', 'D7-M1-M3', 'D7-REGIONES']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
+  for (const id of ['D3-PROCEDIMIENTO', 'D6-RECONSENTIMIENTO']) assert.ok(c1.pendientes.some(r => r.id === id), `C-1: ${id} debe seguir pendiente`);
+  const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const [f, region, other] of [['privacidad.html', /configurados en la región de Virginia/, /No son necesariamente los únicos lugares/], ['en/privacy.html', /configured in the Virginia region/, /not necessarily the only places/]]) {
+    assert.match(txt(f), region, f); assert.match(txt(f), other, f);
+    assert.doesNotMatch(txt(f), /procesan la información en Virginia|process the information in Virginia/, `${f}: confunde región configurada con lugar de tratamiento`);
+  }
+  for (const f of ['privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html']) {
+    assert.match(txt(f), /data-pendiente="D3"/, `${f}: D3 sin marca mientras el procedimiento no esté verificado`);
+    assert.doesNotMatch(txt(f), /autom[aá]tic[^.]{0,80}export|export[^.]{0,80}autom[aá]tic/i, `${f}: afirma un borrado automático de exportaciones`);
+    assert.doesNotMatch(txt(f), /\bM1\b|\bM3\b|minimiz/i, `${f}: describe M1/M3 sin verificar su despliegue`);
+  }
+});
 test('repositorio: el Backend no recibe ninguna versión sin aprobación (--backend)', () => {
   const r = run(ROOT, '--backend'); assert.strictEqual(r.code, 0, r.out); assert.doesNotMatch(r.out, /status=PUBLISHED/);
 });
@@ -115,6 +132,15 @@ try {
   });
   test('simulación: un borrador editado se vuelve a firmar con --huella', () => {
     assert.strictEqual(run(dir, '--huella', 'TERMS_OF_SERVICE').code, 0);
+    assert.strictEqual(run(dir, '--comprobar').code, 0);
+  });
+  test('simulación: --registrar guarda un hecho verificado con su evidencia y no sustituye a --verificar', () => {
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--descripcion', 'X', '--referencia', 'Y').out, /ciérrala con --verificar/);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'X').out, /Faltan --descripcion/);
+    assert.strictEqual(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'Hecho simulado', '--referencia', 'SIMULACION').code, 0);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'X', '--referencia', 'Y').out, /ya tiene registrado HECHO-X/);
+    const v = JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[0].versiones[0];
+    assert.ok(v.resueltos.some(r => r.id === 'HECHO-X' && r.referencia === 'SIMULACION'));
     assert.strictEqual(run(dir, '--comprobar').code, 0);
   });
   test('simulación: no se aprueba con verificaciones pendientes; --verificar exige una referencia y un pendiente existente', () => {
