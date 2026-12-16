@@ -3,25 +3,33 @@
 
 // Control de versiones de los documentos legales (términos, privacidad, consentimiento).
 //
-// Cada versión tiene un identificador (T-1, P-1, C-1…), un estado (BORRADOR o APROBADO) y la huella SHA-256 del
-// contenido de <main> en español y en inglés, sin la línea de versión. Si un texto cambia sin pasar por esta
-// herramienta, la huella deja de coincidir y las pruebas fallan. Una versión APROBADA no se puede volver a firmar:
-// cualquier cambio exige una versión nueva, y su copia fija (por ejemplo, terminos-T-1.html) no puede cambiar nunca.
+// Cada versión tiene un identificador (T-1, P-1, C-1…), un estado (BORRADOR o APROBADO), la lista de verificaciones
+// que faltan y la huella SHA-256 del contenido de <main> en español y en inglés, sin la línea de versión. Si un texto
+// cambia sin pasar por esta herramienta, la huella deja de coincidir y las pruebas fallan. Una versión APROBADA no se
+// puede volver a firmar: cualquier cambio exige una versión nueva. Su copia fija (por ejemplo, terminos-T-1.html) se
+// firma entera, byte a byte, incluida la fecha visible y los metadatos de <head>, y no puede cambiar nunca.
 //
 // Uso, desde la raíz del repositorio:
 //   node tools/versiones-legales.js --comprobar              coherencia de páginas, huellas y copias fijas
-//   node tools/versiones-legales.js --publicable             además exige todo APROBADO y sin marcas data-pendiente
+//   node tools/versiones-legales.js --publicable             además exige todo APROBADO, sin verificaciones ni marcas data-pendiente
 //   node tools/versiones-legales.js --huella TIPO            vuelve a firmar un BORRADOR tras editar su texto
+//   node tools/versiones-legales.js --verificar TIPO ID --referencia "…"
+//                                                            da por hecha una verificación pendiente, con su evidencia
 //   node tools/versiones-legales.js --nueva-version TIPO     abre un BORRADOR nuevo a partir de una versión APROBADA
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
 //                                                            registra la aprobación real y crea las copias fijas
 //   node tools/versiones-legales.js --backend                propiedades del Backend para las versiones aprobadas
+//   node tools/versiones-legales.js --comprobar-destino DIR  DIR (otro clon, o el commit al que se quiere revertir
+//                                                            Vercel) contiene todas las copias fijas aprobadas, intactas
+//   node tools/versiones-legales.js --comprobar-publicado [SITIO]
+//                                                            el sitio publicado sirve todas las copias fijas, intactas
 // TIPO: TERMS_OF_SERVICE, PRIVACY_POLICY o STUDY_PARTICIPATION (los códigos del Backend).
-// --aprobar solo debe ejecutarlo quien tenga la referencia de una aprobación que exista de verdad.
+// --aprobar y --verificar solo debe ejecutarlos quien tenga la referencia de una aprobación o evidencia real.
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(process.env.KORA_RAIZ || path.join(__dirname, '..'));
 const MANIFEST = path.join(ROOT, 'tools', 'versiones-legales.json');
@@ -31,20 +39,29 @@ const META = /<p class="legal__meta"[^>]*>[^<]*<\/p>/;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = (f, root = ROOT) => fs.readFileSync(path.join(root, f), 'utf8');
 const write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const loadManifest = () => JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const saveManifest = m => fs.writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + '\n');
 const current = doc => doc.versiones[doc.versiones.length - 1];
 const copyName = (file, version) => file.replace(/\.html$/, `-${version}.html`);
+const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
 
-// Contenido de <main> sin la línea de versión y con los espacios normalizados: lo que firma la huella.
+// Fecha AAAA-MM-DD que existe en el calendario (rechaza 2027-02-30, 2027-13-01, 2027-04-31…).
+function validDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+
+// Contenido de <main> sin la línea de versión y con los espacios normalizados: lo que firma la huella del texto.
 function body(html) {
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   if (!main) throw new Error('la página no tiene <main>');
   return main.replace(META, '').replace(/\s+/g, ' ').trim();
 }
-const fingerprint = html => crypto.createHash('sha256').update(body(html)).digest('hex');
+const fingerprint = html => sha256(body(html));
 
 function metaLine(lang, v) {
   if (v.estado === 'BORRADOR') return lang === 'es'
@@ -54,6 +71,15 @@ function metaLine(lang, v) {
   return lang === 'es'
     ? `<p class="legal__meta" data-version="${v.version}">Versión ${v.version} · Vigente desde el ${d} de ${MESES[m - 1]} de ${y}</p>`
     : `<p class="legal__meta" data-version="${v.version}">Version ${v.version} · Effective from ${MONTHS[m - 1]} ${d}, ${y}</p>`;
+}
+
+// Todas las copias fijas aprobadas, con la huella completa del archivo.
+function approvedCopies(m = loadManifest()) {
+  const out = [];
+  for (const doc of m.documentos) for (const v of doc.versiones) if (v.estado === 'APROBADO') {
+    for (const lang of ['es', 'en']) out.push({ doc, v, lang, file: copyName(doc[lang], v.version), sha: (v.huellaCopia || {})[lang] });
+  }
+  return out;
 }
 
 function check({ publishable = false } = {}) {
@@ -69,20 +95,31 @@ function check({ publishable = false } = {}) {
       seen.add(v.version);
       if (!['BORRADOR', 'APROBADO'].includes(v.estado)) problems.push(`${v.version}: estado «${v.estado}» no válido`);
       if (v.estado === 'BORRADOR' && i !== doc.versiones.length - 1) problems.push(`${v.version}: solo la versión actual puede ser un borrador`);
+      if (!Array.isArray(v.pendientes) || !Array.isArray(v.resueltos)) problems.push(`${v.version}: faltan las listas «pendientes» y «resueltos»`);
       if (v.estado === 'APROBADO') {
-        if (!v.referenciaAprobacion || !/^\d{4}-\d{2}-\d{2}$/.test(v.vigenteDesde || '')) problems.push(`${v.version}: APROBADO sin referencia de aprobación o sin fecha de vigencia`);
-        for (const lang of ['es', 'en']) {
-          const copy = copyName(doc[lang], v.version);
-          if (!fs.existsSync(path.join(ROOT, copy))) { problems.push(`${copy}: falta la copia fija de la versión aprobada`); continue; }
-          if (fingerprint(read(copy)) !== v.huella[lang]) problems.push(`${copy}: la copia fija de una versión aprobada cambió`);
-        }
+        if (!v.referenciaAprobacion) problems.push(`${v.version}: APROBADO sin referencia de aprobación`);
+        if (!validDate(v.vigenteDesde)) problems.push(`${v.version}: fecha de vigencia inexistente o mal escrita («${v.vigenteDesde}»)`);
+        if ((v.pendientes || []).length) problems.push(`${v.version}: APROBADO con verificaciones pendientes`);
+      } else if (v.vigenteDesde !== null || v.referenciaAprobacion !== null) {
+        problems.push(`${v.version}: un BORRADOR no tiene fecha de vigencia ni referencia de aprobación`);
       }
     });
+    for (const c of approvedCopies({ documentos: [doc] })) {
+      if (!fs.existsSync(path.join(ROOT, c.file))) { problems.push(`${c.file}: falta la copia fija de la versión aprobada`); continue; }
+      const html = read(c.file);
+      if (!c.sha) problems.push(`${c.file}: la versión aprobada no tiene huella de la copia completa`);
+      else if (sha256(fs.readFileSync(path.join(ROOT, c.file))) !== c.sha) problems.push(`${c.file}: la copia fija de una versión aprobada cambió (texto, fecha visible o metadatos)`);
+      if (fingerprint(html) !== c.v.huella[c.lang]) problems.push(`${c.file}: el texto de la copia fija no es el que se aprobó`);
+      if (validDate(c.v.vigenteDesde) && (html.match(META) || [''])[0] !== metaLine(c.lang, c.v)) problems.push(`${c.file}: la fecha o la versión visibles no son las aprobadas`);
+      if (!html.includes('<meta name="robots" content="noindex">') || !html.includes(`<link rel="canonical" href="${ORIGIN}/${c.file}">`)) problems.push(`${c.file}: faltan noindex o el canonical de la copia fija`);
+    }
     const v = current(doc);
     for (const lang of ['es', 'en']) {
       const html = read(doc[lang]);
       const line = (html.match(META) || [''])[0];
-      if (line !== metaLine(lang, v)) problems.push(`${doc[lang]}: la línea de versión no corresponde a ${v.version} (${v.estado})`);
+      if (v.estado === 'BORRADOR' || validDate(v.vigenteDesde)) {
+        if (line !== metaLine(lang, v)) problems.push(`${doc[lang]}: la línea de versión no corresponde a ${v.version} (${v.estado})`);
+      }
       if (fingerprint(html) !== v.huella[lang]) problems.push(`${doc[lang]}: el texto cambió sin actualizar la versión ${v.version} (${v.estado === 'APROBADO' ? 'abre una versión nueva con --nueva-version' : 'vuelve a firmarla con --huella'})`);
       if (publishable) {
         if (v.estado !== 'APROBADO') problems.push(`${doc[lang]}: ${v.version} sigue en BORRADOR`);
@@ -90,6 +127,7 @@ function check({ publishable = false } = {}) {
         if (pending) problems.push(`${doc[lang]}: ${pending} marcas de decisión pendiente (data-pendiente)`);
       }
     }
+    if (publishable && (v.pendientes || []).length) problems.push(`${v.version}: ${v.pendientes.length} verificaciones pendientes (${v.pendientes.map(p => p.id).join(', ')})`);
   }
   return problems;
 }
@@ -109,22 +147,36 @@ function setMeta(doc, v) {
 }
 function sign(doc, v) { v.huella = { es: fingerprint(read(doc.es)), en: fingerprint(read(doc.en)) }; }
 function arg(name) { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; }
+function report(problems, okMessage) {
+  if (problems.length) { console.error(problems.map(p => '- ' + p).join('\n')); process.exit(1); }
+  console.log(okMessage);
+}
 
 const cmd = process.argv[2];
 if (cmd === '--comprobar' || cmd === '--publicable') {
-  const problems = check({ publishable: cmd === '--publicable' });
-  if (problems.length) { console.error(problems.map(p => '- ' + p).join('\n')); process.exit(1); }
   const m = loadManifest();
-  console.log((cmd === '--publicable' ? 'Publicable: ' : 'Coherente: ') + m.documentos.map(d => `${current(d).version} ${current(d).estado}`).join(' · '));
+  report(check({ publishable: cmd === '--publicable' }),
+    (cmd === '--publicable' ? 'Publicable: ' : 'Coherente: ') + m.documentos.map(d => `${current(d).version} ${current(d).estado}`).join(' · '));
 } else if (cmd === '--huella') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc);
   if (v.estado !== 'BORRADOR') fail(`${v.version} está APROBADO y no se puede volver a firmar. Para cambiar el texto: --nueva-version ${doc.tipo}`);
   setMeta(doc, v); sign(doc, v); saveManifest(m);
   console.log(`${v.version} (BORRADOR) firmado de nuevo.`);
+} else if (cmd === '--verificar') {
+  const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
+  const ref = (arg('--referencia') || '').trim();
+  if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
+  const i = (v.pendientes || []).findIndex(p => p.id === id);
+  if (i < 0) fail(`${v.version} no tiene la verificación pendiente «${id}».`);
+  if (!ref) fail('Falta --referencia: la evidencia real de la verificación.');
+  v.resueltos.push({ ...v.pendientes[i], referencia: ref });
+  v.pendientes.splice(i, 1);
+  saveManifest(m);
+  console.log(`${v.version}: ${id} verificado. Quedan ${v.pendientes.length}.`);
 } else if (cmd === '--nueva-version') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc);
   if (v.estado !== 'APROBADO') fail(`${v.version} todavía es un BORRADOR: edítalo y usa --huella ${doc.tipo}.`);
-  const next = { version: `${PREFIX[doc.tipo]}-${Number(v.version.split('-')[1]) + 1}`, estado: 'BORRADOR', vigenteDesde: null, referenciaAprobacion: null, huella: {} };
+  const next = { version: `${PREFIX[doc.tipo]}-${Number(v.version.split('-')[1]) + 1}`, estado: 'BORRADOR', vigenteDesde: null, referenciaAprobacion: null, pendientes: [], resueltos: [], huella: {} };
   doc.versiones.push(next); setMeta(doc, next); sign(doc, next); saveManifest(m);
   console.log(`Nuevo borrador ${next.version}. La copia fija de ${v.version} no cambia.`);
 } else if (cmd === '--aprobar') {
@@ -132,19 +184,22 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   const ref = (arg('--referencia') || '').trim(); const from = arg('--vigente') || '';
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
   if (!ref) fail('Falta --referencia: la referencia real de la aprobación (acta, resolución o correo).');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || isNaN(Date.parse(from))) fail('Falta --vigente AAAA-MM-DD.');
+  if (!validDate(from)) fail(`--vigente debe ser una fecha AAAA-MM-DD que exista («${from}» no lo es).`);
+  if (v.pendientes.length) fail(`${v.version} tiene verificaciones pendientes: ${v.pendientes.map(p => p.id).join(', ')}. Resuélvelas con --verificar.`);
   const before = check().filter(p => p.includes(doc.es) || p.includes(doc.en) || p.startsWith(v.version));
   if (before.length) fail('Antes de aprobar, corrige:\n' + before.map(p => '- ' + p).join('\n'));
   for (const lang of ['es', 'en']) if (/data-pendiente=/.test(read(doc[lang]))) fail(`${doc[lang]} tiene marcas de decisión pendiente: resuélvelas, firma con --huella y vuelve a aprobar.`);
+  for (const lang of ['es', 'en']) if (fs.existsSync(path.join(ROOT, copyName(doc[lang], v.version)))) fail(`${copyName(doc[lang], v.version)} ya existe: una copia fija no se sobrescribe.`);
   Object.assign(v, { estado: 'APROBADO', vigenteDesde: from, referenciaAprobacion: ref });
   setMeta(doc, v); sign(doc, v);
+  v.huellaCopia = {};
   for (const lang of ['es', 'en']) {
     const copy = copyName(doc[lang], v.version);
-    if (fs.existsSync(path.join(ROOT, copy))) fail(`${copy} ya existe: una copia fija no se sobrescribe.`);
     const html = read(doc[lang])
       .replace(`<link rel="canonical" href="${ORIGIN}/${doc[lang]}">`, `<link rel="canonical" href="${ORIGIN}/${copy}">`)
       .replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
     write(copy, html);
+    v.huellaCopia[lang] = sha256(fs.readFileSync(path.join(ROOT, copy)));
   }
   saveManifest(m);
   console.log(`${v.version} APROBADO (vigente desde ${from}). Copias fijas: ${copyName(doc.es, v.version)} y ${copyName(doc.en, v.version)}.`);
@@ -160,7 +215,32 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
       `${p}.status=PUBLISHED`, `${p}.effective-from=${v.vigenteDesde}`, `${p}.approval-reference=${v.referenciaAprobacion}`);
   }
   console.log(lines.join('\n'));
+} else if (cmd === '--comprobar-destino') {
+  // Antes de revertir Vercel a un despliegue anterior, o de trasladar a otro clon: ese contenido debe incluir todas
+  // las copias fijas que el Backend ya puede haber publicado y que los usuarios pueden haber aceptado.
+  const dir = process.argv[3] && path.resolve(process.argv[3]);
+  if (!dir || !fs.existsSync(dir)) fail('Indica el directorio que se quiere comprobar.');
+  const copies = approvedCopies(); const problems = [];
+  for (const c of copies) {
+    const p = path.join(dir, c.file);
+    if (!fs.existsSync(p)) problems.push(`${c.file}: no existe en el destino; quedaría inaccesible la versión ${c.v.version}`);
+    else if (sha256(fs.readFileSync(p)) !== c.sha) problems.push(`${c.file}: en el destino no es la copia aprobada`);
+  }
+  report(problems, `Destino seguro: contiene las ${copies.length} copias fijas aprobadas, intactas.`);
+} else if (cmd === '--comprobar-publicado') {
+  const site = (process.argv[3] || ORIGIN).replace(/\/$/, '');
+  const copies = approvedCopies(); const problems = [];
+  for (const c of copies) {
+    try {
+      const out = execFileSync('curl', ['-sS', '--max-time', '20', '--noproxy', '127.0.0.1,localhost', '-o', '-', '-w', '\n%{http_code}', `${site}/${c.file}`], { maxBuffer: 1 << 24 });
+      const status = out.slice(out.lastIndexOf('\n') + 1).toString();
+      const data = out.slice(0, out.lastIndexOf('\n'));
+      if (status !== '200') problems.push(`${site}/${c.file}: HTTP ${status}`);
+      else if (sha256(data) !== c.sha) problems.push(`${site}/${c.file}: el contenido publicado no es la copia aprobada`);
+    } catch (e) { problems.push(`${site}/${c.file}: ${String(e.message).split('\n')[0]}`); }
+  }
+  report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --huella TIPO | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend');
+  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }
