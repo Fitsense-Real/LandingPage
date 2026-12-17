@@ -15,29 +15,41 @@
           "pendientes": [
             {
               "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado)."
+              "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
             }
           ],
           "resueltos": [
             {
               "id": "D1",
               "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D4",
               "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D6",
               "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
             }
           ],
           "huella": {
-            "es": "1acfef8000a80ca161c382189f1d99b4094961a5a4f6a7407c9ac93451fef6f3",
-            "en": "6f1bf857ca5f700758545ad63b8400df4e514e977cb168cd1daa69f2ca8d9a05"
+            "es": "c364c3c009a2dc92e13be0d479c11f7573d3ac9c510c9e9fdcc5817acb8eeb4a",
+            "en": "87b4b2c7f71f86d82282ff2ca066a5059e69e5c05886a3a05f89d63ce27f1f49"
           }
         }
       ]
@@ -55,89 +67,153 @@
           "referenciaAprobacion": null,
           "pendientes": [
             {
-              "id": "D4-RESPONSABLE",
-              "descripcion": "Confirmación formal del responsable del tratamiento, su documento de identidad y domicilio, y el registro del banco de datos ante la ANPD."
+              "id": "D4-IDENTIFICACION",
+              "descripcion": "Documento de identidad y domicilio del responsable del tratamiento, para la política.",
+              "exige": [
+                "CONFIRMACION_PROPIETARIO",
+                "APROBACION_FORMAL"
+              ]
+            },
+            {
+              "id": "D4-ANPD",
+              "descripcion": "Inscripción del banco de datos ante la Autoridad Nacional de Protección de Datos Personales, o constancia de la asesoría legal sobre si procede.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
             },
             {
               "id": "D7-REGIONES",
-              "descripcion": "Región en la que Replicate y Firebase procesan los datos; otros lugares en los que Railway, Resend, Replicate y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos); garantías de la transferencia internacional."
+              "descripcion": "Región en la que Replicate y Firebase procesan los datos; otros lugares en los que Railway, Resend, Replicate y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos); garantías de la transferencia internacional.",
+              "exige": [
+                "EVIDENCIA_TECNICA",
+                "CONFIRMACION_PROPIETARIO"
+              ]
             },
             {
               "id": "NEON-SIN-DATOS",
-              "descripcion": "Confirmar que Neon no guarda datos reales de usuarios (la política ya no lo menciona)."
+              "descripcion": "Confirmar que Neon no guarda datos reales de usuarios (la política ya no lo menciona).",
+              "exige": [
+                "EVIDENCIA_TECNICA",
+                "CONFIRMACION_PROPIETARIO"
+              ]
             },
             {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Procedimiento y plazo para eliminar los registros de una persona de las exportaciones ya descargadas (CSV de /admin/exports/weekly-metrics). El Backend no puede borrarlas: son archivos fuera de la base de datos, /staleness solo da recuentos y account_deletions no guarda el código P-xxx. No afirmar borrado automático sin evidencia."
+              "descripcion": "Definir el plazo, la persona responsable y la evidencia de destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. Procedimiento documentado por Backend: destruir y exportar de nuevo. No es automático.",
+              "exige": [
+                "DECISION"
+              ]
             },
             {
               "id": "D7-M1-M3",
-              "descripcion": "Comprobar el despliegue efectivo de M1 y M3 en producción y qué datos recibe Replicate; hasta entonces no se describen."
-            },
-            {
-              "id": "D8-BUZON",
-              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo."
+              "descripcion": "Comprobar el despliegue efectivo de M1 y M3 en producción y qué datos recibe Replicate; hasta entonces no se describen.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
             },
             {
               "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda."
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
             }
           ],
           "resueltos": [
             {
               "id": "D1",
               "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D2",
               "descripcion": "PostgreSQL de producción en Railway (Virginia, EE. UU.), hoy sin backups ni PITR; sin plazos de conservación inventados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D3",
               "descripcion": "Retirada del estudio distinta de eliminación de cuenta; la eliminación borra registros individuales y exportaciones y solo conserva resultados irreversiblemente anonimizados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D4",
               "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D6",
               "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D7",
               "descripcion": "Railway y Resend procesan en Virginia (EE. UU.); dominio de Resend verificado.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D8",
               "descripcion": "Contacto del estudio: support@koralabs.fit; distribución privada por Firebase App Distribution, sin Google Play en esta etapa.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D2-SIN-RESPALDOS",
               "descripcion": "Constancia en Railway de que PostgreSQL de producción no tiene backups ni PITR; si se habilitan, versión nueva con su plazo de conservación.",
+              "clase": "CONFIRMACION_PROPIETARIO",
               "referencia": "Verificado por el propietario, 16/12/2026: PostgreSQL de producción en Railway, región Virginia (EE. UU.), sin backups ni PITR habilitados actualmente."
             },
             {
               "id": "HECHO-RAILWAY-REGION",
               "descripcion": "PostgreSQL de producción en Railway, región Virginia (EE. UU.); el Backend está configurado en la misma región. Es la región configurada, no necesariamente el único lugar donde Railway trata información.",
+              "clase": "CONFIRMACION_PROPIETARIO",
               "referencia": "Verificado por el propietario, 16/12/2026"
             },
             {
               "id": "HECHO-RESEND-REGION",
               "descripcion": "Resend configurado en la región North Virginia (EE. UU.), con el dominio koralabs.fit verificado. Es la región de envío configurada, no necesariamente el único lugar donde Resend trata información.",
+              "clase": "CONFIRMACION_PROPIETARIO",
               "referencia": "Verificado por el propietario, 16/12/2026"
+            },
+            {
+              "id": "CONF-RESPONSABLE",
+              "descripcion": "Juan Alejandro Cuadros Rodríguez asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
+              "clase": "DECISION",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
+            },
+            {
+              "id": "D8-BUZON",
+              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto): el buzón support@koralabs.fit funciona correctamente. No hay una prueba técnica de envío y recepción hecha desde esta sesión."
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO-DOCUMENTADO",
+              "descripcion": "Procedimiento documentado: si hubo eliminaciones después de una exportación, se destruye el archivo y se exporta de nuevo; no se depuran filas porque account_deletions no guarda el código P-xxx. Es un documento, no prueba que el procedimiento se aplique.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Fitsense-Real/Backend generation 7de5076, docs/FitSense/integracion_final_estudio/10_RETIRADA_PRIVACIDAD_ELIMINACION_WEB.md §2, leído el 17/12/2026"
+            },
+            {
+              "id": "D3-TEXTO-EXPORTACIONES",
+              "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
+              "clase": "DECISION",
+              "referencia": "Autorizado por el propietario, 17/12/2026"
             }
           ],
           "huella": {
-            "es": "0b70bfc23fe00f7f81a67aa1f8b55ee414b9b6cebe35afd0075367cfc2331bb4",
-            "en": "fa743d36acffdae1962bbfc9eb2e38bc3e443b16895def359539c854f986fa30"
+            "es": "9cf6a0e0a8c5d019b1b81f14dea078b7b1df16d8cfcef2e33ef87497bafa5017",
+            "en": "a7737fa11b7aa77ff10c7fe4941af64d29b4d8877f23ed87b8bb2921a86d4d4c"
           }
         }
       ]
@@ -156,64 +232,112 @@
           "pendientes": [
             {
               "id": "D5-APROBACION",
-              "descripcion": "Referencia de la aprobación del proyecto de tesis en la UPC."
+              "descripcion": "Referencia documental (resolución, acta o constancia) de la aprobación del proyecto de tesis por la UPC. La confirmación del propietario no la sustituye.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
             },
             {
               "id": "D5-ETICA",
-              "descripcion": "Constancia de revisión por un comité de ética; sin ella, el texto no la menciona."
+              "descripcion": "Constancia de revisión por un comité de ética, o decisión documentada de no mencionarla. Sin constancia, el texto no atribuye ninguna aprobación a un comité.",
+              "exige": [
+                "APROBACION_FORMAL",
+                "DECISION"
+              ]
             },
             {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Procedimiento y plazo para eliminar los registros de una persona de las exportaciones ya descargadas (CSV de /admin/exports/weekly-metrics). El Backend no puede borrarlas: son archivos fuera de la base de datos, /staleness solo da recuentos y account_deletions no guarda el código P-xxx. No afirmar borrado automático sin evidencia."
+              "descripcion": "Definir el plazo, la persona responsable y la evidencia de destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. Procedimiento documentado por Backend: destruir y exportar de nuevo. No es automático.",
+              "exige": [
+                "DECISION"
+              ]
             },
             {
               "id": "D6-RECONSENTIMIENTO",
-              "descripcion": "Volver a pedir el consentimiento del estudio ante una versión C nueva. Coordinado con Mobile y Backend el 16/12/2026: Backend rechaza aceptar STUDY_PARTICIPATION después del registro y da por válido cualquier consentimiento anterior; Mobile no lo incluye en pendingDocuments."
-            },
-            {
-              "id": "D8-BUZON",
-              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo."
+              "descripcion": "Volver a pedir el consentimiento del estudio ante una versión C nueva. Coordinado con Mobile y Backend el 16/12/2026: Backend rechaza aceptar STUDY_PARTICIPATION después del registro y da por válido cualquier consentimiento anterior; Mobile no lo incluye en pendingDocuments.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
             },
             {
               "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda."
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
             }
           ],
           "resueltos": [
             {
               "id": "D1",
               "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D3",
               "descripcion": "Retirada del estudio distinta de eliminación de cuenta; la eliminación borra registros individuales y exportaciones y solo conserva resultados irreversiblemente anonimizados.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D4",
               "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D5",
               "descripcion": "Investigadores: Juan Alejandro Cuadros Rodríguez y Daniel Jhared Chávarri Zarzosa, con la asesoría de Alfredo Barrientos (UPC); proyecto de tesis aprobado.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D6",
               "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D8",
               "descripcion": "Contacto del estudio: support@koralabs.fit; distribución privada por Firebase App Distribution, sin Google Play en esta etapa.",
+              "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D8-BUZON",
+              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto): el buzón support@koralabs.fit funciona correctamente. No hay una prueba técnica de envío y recepción hecha desde esta sesión."
+            },
+            {
+              "id": "CONF-APROBACION-TESIS",
+              "descripcion": "El proyecto de tesis cuenta con aprobación de la UPC. No hay referencia documental (D5-APROBACION sigue pendiente) y no implica ninguna revisión de un comité de ética (D5-ETICA sigue pendiente).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO-DOCUMENTADO",
+              "descripcion": "Procedimiento documentado: si hubo eliminaciones después de una exportación, se destruye el archivo y se exporta de nuevo; no se depuran filas porque account_deletions no guarda el código P-xxx. Es un documento, no prueba que el procedimiento se aplique.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Fitsense-Real/Backend generation 7de5076, docs/FitSense/integracion_final_estudio/10_RETIRADA_PRIVACIDAD_ELIMINACION_WEB.md §2, leído el 17/12/2026"
+            },
+            {
+              "id": "D3-TEXTO-EXPORTACIONES",
+              "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
+              "clase": "DECISION",
+              "referencia": "Autorizado por el propietario, 17/12/2026"
             }
           ],
           "huella": {
-            "es": "9710d23bd7dfcd2c5308459e0d76995b4befedf8a45f4bca4f4d1695f2688642",
-            "en": "3c74a941b199543335dfa72901e3962a373e1169a0e383c069ba8445f4fc3100"
+            "es": "3c20586612e3fa67d0e354dd85b50832970c40ec108eabcd85247998e929918d",
+            "en": "6d43ca43d0fa91484c224284db6f32c4be6723e9c86b82a2a1940b1dafbbaccc"
           }
         }
       ]

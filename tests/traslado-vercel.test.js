@@ -50,7 +50,7 @@ function approveAll(dir) {
   const m = JSON.parse(fs.readFileSync(path.join(dir, 'tools', 'versiones-legales.json'), 'utf8'));
   for (const d of m.documentos) {
     const v = d.versiones[d.versiones.length - 1];
-    for (const p of v.pendientes) assert.strictEqual(node(dir, tool, '--verificar', d.tipo, p.id, '--referencia', 'SIMULACION').code, 0);
+    for (const p of v.pendientes) assert.strictEqual(node(dir, tool, '--verificar', d.tipo, p.id, '--clase', p.exige[0], '--referencia', 'SIMULACION').code, 0);
     for (const f of [d.es, d.en]) {
       const p = path.join(dir, f);
       fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/<span class="legal__pendiente" data-pendiente="[^"]+">([^<]*)<\/span>/g, '$1'));

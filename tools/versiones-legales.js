@@ -13,9 +13,9 @@
 //   node tools/versiones-legales.js --comprobar              coherencia de páginas, huellas y copias fijas
 //   node tools/versiones-legales.js --publicable             además exige todo APROBADO, sin verificaciones ni marcas data-pendiente
 //   node tools/versiones-legales.js --huella TIPO            vuelve a firmar un BORRADOR tras editar su texto
-//   node tools/versiones-legales.js --verificar TIPO ID --referencia "…"
+//   node tools/versiones-legales.js --verificar TIPO ID --clase CLASE --referencia "…"
 //                                                            da por hecha una verificación pendiente, con su evidencia
-//   node tools/versiones-legales.js --registrar TIPO ID --descripcion "…" --referencia "…"
+//   node tools/versiones-legales.js --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…"
 //                                                            registra un hecho verificado que no estaba pendiente
 //   node tools/versiones-legales.js --nueva-version TIPO     abre un BORRADOR nuevo a partir de una versión APROBADA
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
@@ -27,6 +27,14 @@
 //                                                            el sitio publicado sirve todas las copias fijas, intactas
 // TIPO: TERMS_OF_SERVICE, PRIVACY_POLICY o STUDY_PARTICIPATION (los códigos del Backend).
 // --aprobar y --verificar solo debe ejecutarlos quien tenga la referencia de una aprobación o evidencia real.
+//
+// CLASE distingue el origen de cada registro, que nunca se confunden entre sí:
+//   DECISION                  decisión del equipo investigador o del propietario sobre qué se hace o qué dice el texto
+//   CONFIRMACION_PROPIETARIO  el propietario afirma un hecho; no hay una prueba técnica ni un documento adjunto
+//   EVIDENCIA_TECNICA         comprobado en código, configuración, sistema o documento técnico con referencia verificable
+//   APROBACION_FORMAL         acta, resolución, inscripción o constancia de un órgano (UPC, comité, asesoría legal, ANPD)
+// Cada verificación pendiente dice en «exige» qué clases pueden cerrarla: una confirmación no cierra lo que exige una
+// aprobación formal, y ninguna aprobación del comité de ética se registra sin su constancia.
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -37,6 +45,7 @@ const ROOT = path.resolve(process.env.KORA_RAIZ || path.join(__dirname, '..'));
 const MANIFEST = path.join(ROOT, 'tools', 'versiones-legales.json');
 const ORIGIN = 'https://koralabs.fit';
 const PREFIX = { TERMS_OF_SERVICE: 'T', PRIVACY_POLICY: 'P', STUDY_PARTICIPATION: 'C' };
+const CLASES = ['DECISION', 'CONFIRMACION_PROPIETARIO', 'EVIDENCIA_TECNICA', 'APROBACION_FORMAL'];
 const META = /<p class="legal__meta"[^>]*>[^<]*<\/p>/;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -98,6 +107,14 @@ function check({ publishable = false } = {}) {
       if (!['BORRADOR', 'APROBADO'].includes(v.estado)) problems.push(`${v.version}: estado «${v.estado}» no válido`);
       if (v.estado === 'BORRADOR' && i !== doc.versiones.length - 1) problems.push(`${v.version}: solo la versión actual puede ser un borrador`);
       if (!Array.isArray(v.pendientes) || !Array.isArray(v.resueltos)) problems.push(`${v.version}: faltan las listas «pendientes» y «resueltos»`);
+      for (const p of v.pendientes || []) {
+        if (!p.id || !p.descripcion) problems.push(`${v.version}: verificación pendiente sin id o descripción`);
+        if (!Array.isArray(p.exige) || !p.exige.length || p.exige.some(c => !CLASES.includes(c))) problems.push(`${v.version}: ${p.id} no dice qué clase de registro puede cerrarla («exige»)`);
+      }
+      for (const r of v.resueltos || []) {
+        if (!CLASES.includes(r.clase)) problems.push(`${v.version}: ${r.id} registrado sin clase válida (${CLASES.join(', ')})`);
+        if (!r.referencia) problems.push(`${v.version}: ${r.id} registrado sin referencia`);
+      }
       if (v.estado === 'APROBADO') {
         if (!v.referenciaAprobacion) problems.push(`${v.version}: APROBADO sin referencia de aprobación`);
         if (!validDate(v.vigenteDesde)) problems.push(`${v.version}: fecha de vigencia inexistente o mal escrita («${v.vigenteDesde}»)`);
@@ -166,24 +183,27 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   console.log(`${v.version} (BORRADOR) firmado de nuevo.`);
 } else if (cmd === '--verificar') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
-  const ref = (arg('--referencia') || '').trim();
+  const ref = (arg('--referencia') || '').trim(); const clase = arg('--clase');
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
   const i = (v.pendientes || []).findIndex(p => p.id === id);
   if (i < 0) fail(`${v.version} no tiene la verificación pendiente «${id}».`);
+  const p = v.pendientes[i];
+  if (!p.exige.includes(clase)) fail(`${id} solo se cierra con ${p.exige.join(' o ')} (--clase ${clase || 'ausente'}).`);
   if (!ref) fail('Falta --referencia: la evidencia real de la verificación.');
-  v.resueltos.push({ ...v.pendientes[i], referencia: ref });
+  v.resueltos.push({ id: p.id, descripcion: p.descripcion, clase, referencia: ref });
   v.pendientes.splice(i, 1);
   saveManifest(m);
   console.log(`${v.version}: ${id} verificado. Quedan ${v.pendientes.length}.`);
 } else if (cmd === '--registrar') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
-  const desc = (arg('--descripcion') || '').trim(); const ref = (arg('--referencia') || '').trim();
+  const desc = (arg('--descripcion') || '').trim(); const ref = (arg('--referencia') || '').trim(); const clase = arg('--clase');
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO: registra el hecho en una versión nueva.`);
+  if (!CLASES.includes(clase)) fail(`Falta --clase: ${CLASES.join(', ')}.`);
   if (!id || id.startsWith('--')) fail('Falta el identificador del hecho.');
   if (v.pendientes.some(p => p.id === id)) fail(`${id} es una verificación pendiente: ciérrala con --verificar.`);
   if (v.resueltos.some(p => p.id === id)) fail(`${v.version} ya tiene registrado ${id}.`);
   if (!desc || !ref) fail('Faltan --descripcion (qué se verificó) y --referencia (quién y cuándo lo verificó).');
-  v.resueltos.push({ id, descripcion: desc, referencia: ref });
+  v.resueltos.push({ id, descripcion: desc, clase, referencia: ref });
   saveManifest(m);
   console.log(`${v.version}: ${id} registrado.`);
 } else if (cmd === '--nueva-version') {
@@ -254,6 +274,6 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   }
   report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --referencia "…" | --registrar TIPO ID --descripcion "…" --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }

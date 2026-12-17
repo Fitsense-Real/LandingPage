@@ -34,7 +34,7 @@ const readF = (dir, f) => fs.readFileSync(path.join(dir, f), 'utf8');
 const verifyAll = (dir, tipo) => {
   const m = JSON.parse(readF(dir, 'tools/versiones-legales.json'));
   const v = m.documentos.find(d => d.tipo === tipo).versiones.slice(-1)[0];
-  for (const p of v.pendientes) assert.strictEqual(run(dir, '--verificar', tipo, p.id, '--referencia', 'SIMULACION-NO-ES-UNA-VERIFICACION').code, 0);
+  for (const p of v.pendientes) assert.strictEqual(run(dir, '--verificar', tipo, p.id, '--clase', p.exige[0], '--referencia', 'SIMULACION-NO-ES-UNA-VERIFICACION').code, 0);
 };
 const clearPending = (dir, f) => { const p = path.join(dir, f); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/<span class="legal__pendiente" data-pendiente="[^"]+">([^<]*)<\/span>/g, '$1')); };
 
@@ -83,9 +83,34 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   }
   for (const f of ['privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html']) {
     assert.match(txt(f), /data-pendiente="D3"/, `${f}: D3 sin marca mientras el procedimiento no esté verificado`);
-    assert.doesNotMatch(txt(f), /autom[aá]tic[^.]{0,80}export|export[^.]{0,80}autom[aá]tic/i, `${f}: afirma un borrado automático de exportaciones`);
+    assert.match(txt(f), /destruyen los archivos afectados y sus copias derivadas|destroy the affected files and any derived copies/, `${f}: no describe el procedimiento documentado (destruir y exportar de nuevo)`);
+    assert.match(txt(f), /no es automático|is not automatic/, `${f}: no aclara que el proceso no es automático`);
+    const plain = txt(f).replace(/<[^>]+>/g, ' ');
+    for (const frase of plain.split(/(?<=[.:;])\s+/)) {
+      if (/autom[aá]tic/i.test(frase) && /export|archivo|\bfiles?\b|copias derivadas|derived cop|destru|destroy/i.test(frase) && !/no es autom[aá]tico|not automatic/i.test(frase)) assert.fail(`${f}: «${frase.trim().slice(0, 120)}» afirma un proceso automático sobre exportaciones`);
+    }
     assert.doesNotMatch(txt(f), /\bM1\b|\bM3\b|minimiz/i, `${f}: describe M1/M3 sin verificar su despliegue`);
   }
+});
+test('repositorio: confirmaciones del propietario, evidencias y aprobaciones formales no se confunden', () => {
+  const all = manifest.documentos.flatMap(d => d.versiones.slice(-1)[0].resueltos.map(r => ({ ...r, v: d.versiones.slice(-1)[0].version })));
+  const get = (v, id) => all.find(r => r.v === v && r.id === id);
+  assert.strictEqual(get('P-1', 'CONF-RESPONSABLE').clase, 'DECISION');
+  assert.strictEqual(get('P-1', 'D8-BUZON').clase, 'CONFIRMACION_PROPIETARIO');
+  assert.strictEqual(get('C-1', 'D8-BUZON').clase, 'CONFIRMACION_PROPIETARIO');
+  assert.strictEqual(get('C-1', 'CONF-APROBACION-TESIS').clase, 'CONFIRMACION_PROPIETARIO');
+  for (const v of ['T-1', 'P-1', 'C-1']) assert.strictEqual(get(v, 'CONF-DISTRIBUCION').clase, 'DECISION');
+  assert.strictEqual(get('P-1', 'D3-PROCEDIMIENTO-DOCUMENTADO').clase, 'EVIDENCIA_TECNICA');
+  assert.deepStrictEqual(all.filter(r => r.clase === 'APROBACION_FORMAL'), [], 'hoy no existe ninguna aprobación formal registrada');
+  const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
+  for (const [v, id, exige] of [['C-1', 'D5-APROBACION', ['APROBACION_FORMAL']], ['C-1', 'D5-ETICA', null], ['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
+    ['P-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D6-RECONSENTIMIENTO', ['EVIDENCIA_TECNICA']], ['P-1', 'D7-M1-M3', ['EVIDENCIA_TECNICA']]]) {
+    const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
+    if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
+    assert.ok(!p.exige.includes('CONFIRMACION_PROPIETARIO') || !/APROBACION|ETICA|ANPD/.test(id), `${id}: una confirmación no puede cerrarla`);
+  }
+  const outside = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
+  for (const f of DOCS) assert.doesNotMatch(outside(f), /comit[ée] de [ée]tica|ethics committee/i, `${f}: menciona un comité de ética sin constancia`);
 });
 test('repositorio: el Backend no recibe ninguna versión sin aprobación (--backend)', () => {
   const r = run(ROOT, '--backend'); assert.strictEqual(r.code, 0, r.out); assert.doesNotMatch(r.out, /status=PUBLISHED/);
@@ -134,19 +159,32 @@ try {
     assert.strictEqual(run(dir, '--huella', 'TERMS_OF_SERVICE').code, 0);
     assert.strictEqual(run(dir, '--comprobar').code, 0);
   });
-  test('simulación: --registrar guarda un hecho verificado con su evidencia y no sustituye a --verificar', () => {
-    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--descripcion', 'X', '--referencia', 'Y').out, /ciérrala con --verificar/);
-    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'X').out, /Faltan --descripcion/);
-    assert.strictEqual(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'Hecho simulado', '--referencia', 'SIMULACION').code, 0);
-    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'X', '--referencia', 'Y').out, /ya tiene registrado HECHO-X/);
+  test('simulación: --registrar guarda un hecho con su clase y evidencia, y no sustituye a --verificar', () => {
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'DECISION', '--descripcion', 'X', '--referencia', 'Y').out, /ciérrala con --verificar/);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--descripcion', 'X', '--referencia', 'Y').out, /Falta --clase/);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--clase', 'RUMOR', '--descripcion', 'X', '--referencia', 'Y').out, /Falta --clase/);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--clase', 'DECISION', '--descripcion', 'X').out, /Faltan --descripcion/);
+    assert.strictEqual(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--clase', 'CONFIRMACION_PROPIETARIO', '--descripcion', 'Hecho simulado', '--referencia', 'SIMULACION').code, 0);
+    assert.match(run(dir, '--registrar', 'TERMS_OF_SERVICE', 'HECHO-X', '--clase', 'DECISION', '--descripcion', 'X', '--referencia', 'Y').out, /ya tiene registrado HECHO-X/);
     const v = JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[0].versiones[0];
-    assert.ok(v.resueltos.some(r => r.id === 'HECHO-X' && r.referencia === 'SIMULACION'));
+    assert.ok(v.resueltos.some(r => r.id === 'HECHO-X' && r.clase === 'CONFIRMACION_PROPIETARIO' && r.referencia === 'SIMULACION'));
+    assert.strictEqual(run(dir, '--comprobar').code, 0);
+  });
+  test('simulación: una confirmación del propietario no cierra lo que exige una aprobación formal', () => {
+    assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D5-APROBACION', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con APROBACION_FORMAL/);
+    assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D5-ETICA', '--referencia', 'X').out, /--clase ausente/);
+    assert.match(run(dir, '--verificar', 'PRIVACY_POLICY', 'D7-M1-M3', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
+    const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
+    let m = JSON.parse(before); delete m.documentos[1].versiones[0].resueltos[0].clase; delete m.documentos[2].versiones[0].pendientes[0].exige; fs.writeFileSync(mf, JSON.stringify(m));
+    const out = run(dir, '--comprobar').out;
+    assert.match(out, /registrado sin clase válida/); assert.match(out, /no dice qué clase de registro puede cerrarla/);
+    fs.writeFileSync(mf, before);
     assert.strictEqual(run(dir, '--comprobar').code, 0);
   });
   test('simulación: no se aprueba con verificaciones pendientes; --verificar exige una referencia y un pendiente existente', () => {
     assert.match(run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'X', '--vigente', '2027-01-15').out, /verificaciones pendientes: REVISION-LEGAL/);
-    assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL').out, /Falta --referencia/);
-    assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'NO-EXISTE', '--referencia', 'X').out, /no tiene la verificación pendiente/);
+    assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'APROBACION_FORMAL').out, /Falta --referencia/);
+    assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'NO-EXISTE', '--clase', 'DECISION', '--referencia', 'X').out, /no tiene la verificación pendiente/);
     verifyAll(dir, 'TERMS_OF_SERVICE');
     const v = JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[0].versiones[0];
     assert.deepStrictEqual(v.pendientes, []); assert.ok(v.resueltos.some(r => r.id === 'REVISION-LEGAL' && r.referencia));
