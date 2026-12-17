@@ -1,6 +1,7 @@
 'use strict';
 
-// Rutas públicas que usan la app (Mobile, `--dart-define`), Google Play y el Backend (enlace del correo de eliminación).
+// Rutas públicas que usan la app (Mobile, `--dart-define`) y el Backend (enlace del correo de eliminación), y lo que la
+// portada dice sobre el acceso: estudio cerrado, solo por invitación y sin tiendas de aplicaciones.
 // Uso, desde la raíz del repositorio:
 //   node tests/rutas-publicas.test.js              comprueba los archivos de esta rama (sin red)
 //   node tests/rutas-publicas.test.js --publicado  además compara cada ruta con el sitio publicado (solo GET)
@@ -93,6 +94,24 @@ test('ninguna página publicada apunta a localhost ni a un Backend que no sea el
     assert.ok(!/localhost|127\.0\.0\.1|10\.0\.2\.2|onrender\.com|railway\.app/.test(t), `${f} contiene una dirección local o de otro entorno`);
     for (const m of t.match(/https:\/\/api\.[a-z0-9.-]+/g) || []) assert.strictEqual(m, 'https://api.koralabs.fit', `${f}: ${m}`);
   }
+});
+
+test('portada: estudio por invitación, sin tiendas ni promoción de descarga (ES y EN)', () => {
+  for (const [f, words] of [['index.html', ['Solo por invitación', 'Firebase App Distribution', 'UPC', 'consentimiento.html', 'support@koralabs.fit']],
+    ['en/index.html', ['By invitation only', 'Firebase App Distribution', 'UPC', 'consent.html', 'support@koralabs.fit']]]) {
+    const t = read(f);
+    assert.doesNotMatch(t, /App Store|Google Play|Play Store/, `${f}: nombra una tienda de aplicaciones`);
+    assert.doesNotMatch(t, /data-store|class="stores?"|id="descargar"|Próximamente|Coming soon|Descargar|Download|iOS y Android|iOS and Android/i, `${f}: queda promoción de descarga`);
+    for (const w of words) assert.ok(t.includes(w), `${f}: falta «${w}»`);
+    assert.match(t, /<section class="closing" id="participar"/, `${f}: el cierre no es la sección de participación`);
+    const faq = [...t.matchAll(/<details class="faq__item"><summary>([^<]+)<svg/g)].map(m => m[1]);
+    const ld = JSON.parse(t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).mainEntity.map(q => q.name);
+    assert.deepStrictEqual(ld, faq, `${f}: el JSON-LD no coincide con las preguntas visibles`);
+  }
+  const count = f => (read(f).match(/class="study__item"/g) || []).length;
+  assert.strictEqual(count('index.html'), count('en/index.html'));
+  assert.doesNotMatch(read('script.js'), /STORE_LINKS|data-store|#descargar/, 'script.js conserva la lógica de las tiendas');
+  assert.doesNotMatch(read('styles.css'), /\.stores?\b/, 'styles.css conserva estilos de tiendas sin uso');
 });
 
 if (LIVE) {

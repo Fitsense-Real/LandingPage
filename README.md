@@ -1,12 +1,12 @@
 # Kora — landing page
 
-Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye una demo interactiva de la semana que se puede probar antes de descargar.
+Landing de Kora, la app de entrenamiento que adapta el plan a tu semana. Incluye una demo interactiva de la semana. Kora forma parte de un estudio académico cerrado: se accede solo por invitación y no está en las tiendas de aplicaciones.
 
 ```
 index.html      página en español: estructura, contenido, iconos y datos estructurados
 en/index.html   la misma página en inglés
 privacidad.html, terminos.html, consentimiento.html     documentos legales
-eliminar-cuenta.html, en/delete-account.html            eliminación de cuenta (la URL que se declara en Google Play)
+eliminar-cuenta.html, en/delete-account.html            eliminación de cuenta (la URL que enlaza la app)
 en/privacy.html, en/terms.html, en/consent.html         los mismos en inglés
 robots.txt, sitemap.xml                                 para buscadores
 404.html                                                página de error; sus rutas empiezan por / porque se sirve en cualquier dirección
@@ -31,7 +31,7 @@ Las direcciones públicas son `https://koralabs.fit/` y `https://koralabs.fit/en
 4. **Descubre** (`#descubre`): tres tarjetas fotográficas que se amplían.
 5. **Foto a sangre**: «Menos “debería”. Más “lo hice”.»
 6. **Preguntas** (`#preguntas`): desplegables nativos.
-7. **Cierre** (`#descargar`): tiendas y acceso a la demo.
+7. **Cierre** (`#participar`): participación por invitación en el estudio, instalación privada con Firebase App Distribution, consentimiento informado y contacto.
 
 ## Idiomas
 
@@ -61,7 +61,7 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
 
 ## Pendiente antes de publicar
 
-- **Enlaces de App Store y Google Play.** Se ponen en `STORE_LINKS`, al inicio de `script.js`. Mientras estén vacíos, las tiendas muestran «Próximamente» y no son clicables, y los botones llevan a la demo. Con enlaces, las tiendas pasan a «Descargar gratis» y el botón del menú a «Descargar».
+- **Sin enlaces a tiendas.** La portada no enlaza a App Store ni a Google Play: Kora se instala por invitación con Firebase App Distribution. Si algún día se publica en una tienda, habrá que cambiar la frase bajo el titular, la pregunta «¿Cómo puedo usar Kora?» (también en el JSON-LD), el cierre `#participar` y los documentos legales.
 - **Versiones de los documentos legales.** Términos (`T-n`), privacidad (`P-n`) y consentimiento (`C-n`) muestran su versión al inicio, con el mismo identificador que publica el Backend en `GET /api/v1/legal-documents`. `tools/versiones-legales.json` guarda, por versión, el estado (`BORRADOR` o `APROBADO`), la fecha de vigencia, la referencia de aprobación, las verificaciones `pendientes` y `resueltos` (cada resuelto con su evidencia), la huella SHA-256 del texto en español e inglés y, una vez aprobada, la huella completa de cada copia fija (`huellaCopia`). Con `tools/versiones-legales.js`:
   - `--comprobar` detecta cualquier cambio de texto que no haya pasado por la herramienta, una fecha de vigencia que no existe en el calendario y cualquier cambio en una copia fija aprobada, incluidos su fecha visible y sus metadatos (`<title>`, descripción, `noindex`, canonical);
   - `--huella TIPO` vuelve a firmar un borrador después de editarlo;
@@ -77,7 +77,7 @@ El pie de todas las páginas enlaza la Política de privacidad, los Términos y 
   Pruebas: `node tests/versiones-legales.test.js`. Nunca uses versiones de `STG` o `QA` aquí.
 - **Reversión sin perder versiones aceptadas.** Una copia fija aprobada no se borra nunca: los usuarios pueden haber aceptado esa versión y el Backend apunta a su URL. Antes de un *Instant Rollback* de Vercel a un despliegue anterior, saca ese commit (`git worktree add /tmp/rev <commit>`) y ejecuta `node tools/versiones-legales.js --comprobar-destino /tmp/rev`; si falla, no reviertas así: corrige hacia adelante con `git revert` en `FitSense-2-0/landingpage`, conservando las copias fijas. Tras cualquier despliegue o reversión, `--comprobar-publicado`. El Backend solo debe publicar una URL fija después de que `--comprobar-publicado` pase con ella.
 - **Traslado a Vercel.** El sitio se publica desde `FitSense-2-0/landingpage` `main`. `node tools/traslado-vercel.js <clon>` copia esta rama a un clon limpio de ese repositorio, sin hacer commit ni push, y solo si `--publicable` pasa; al terminar ejecuta `--comprobar-destino` sobre el clon. Se niega si el clon tiene alguna copia fija (`*-T-1.html`…) que esta rama no tiene o tiene distinta. `--simular` hace una copia de verificación que no debe publicarse. Conserva su README, su `.gitignore`, sus archivos propios y su `en/index.html` sin el script de redirección. Pruebas: `node tests/traslado-vercel.test.js` (repositorios temporales, sin red).
-- **Distribución.** En esta etapa la app se distribuye de forma privada con Firebase App Distribution, sin publicación en Google Play; la portada mantiene «Google Play — Próximamente».
+- **Distribución.** En esta etapa Kora es un estudio académico cerrado: se distribuye solo por invitación y de forma privada con Firebase App Distribution, sin publicación en tiendas de aplicaciones y sin finalidad comercial. La portada lo explica (frase bajo el titular, pregunta «¿Cómo puedo usar Kora?» y cierre `#participar`) y no enlaza a ninguna tienda.
 - **Eliminación de cuenta web.** `deletion.js` conecta `eliminar-cuenta.html` con la API del Backend (`/account-deletion/requests`, `/confirm`, `/requests/{reference}`). Mientras `API_BASE`, al inicio del archivo, esté vacío, la página solo muestra la vía de soporte por correo y no promete un borrado automático. Para configurarlo usa `node tools/configurar-api-eliminacion.js https://<host-de-la-api>`: escribe `API_BASE` y añade ese origen, y solo ese, a `connect-src` en la CSP de `vercel.json` (`--comprobar` verifica que coinciden; `--quitar` vuelve a la vía de soporte). Pruebas: `node tests/eliminar-cuenta.test.js` usa un simulador del contrato; `tests/integracion-real.test.js` es la prueba real contra un Backend aislado (PostgreSQL desechable y Mailpit; instrucciones en su cabecera). Contrato de referencia: Fitsense-Real/Backend `generation` `bea8de8`. Plantilla del enlace en el Backend: `FITSENSE_ACCOUNT_DELETION_WEB_LINK_TEMPLATE=https://koralabs.fit/eliminar-cuenta.html#token={token}`; CORS: `FITSENSE_CORS_ORIGINS=https://koralabs.fit,https://www.koralabs.fit`. Comprobación no destructiva de la API pública (CORS de los dos dominios, orígenes no autorizados, endpoints con datos inventados y navegador con la CSP de producción): `node tests/api-publica.test.js`. Rutas públicas que usan Mobile, una futura ficha de Google Play y el correo del Backend (archivos, sitemap, canonical, estructura que lee la app, coherencia entre idiomas y ausencia de direcciones locales): `node tests/rutas-publicas.test.js`; con `--publicado` compara además cada ruta con el sitio publicado (solo GET), útil tras un despliegue. `tests/` y `tools/` no se despliegan (`.vercelignore`). La ruta de la app ya está actualizada con `tools/ruta-app-pr43.patch` (Mobile #43 fusionada en `generation`, verificada en `1a5d850`): Perfil → Cuenta → Participación y privacidad → «Eliminar mi cuenta y mis datos personales».
 - **API pública configurada.** `API_BASE` apunta a `https://api.koralabs.fit/api/v1` y `connect-src` permite solo ese origen. Antes de publicar, el Backend debe responder a `koralabs.fit` y `www.koralabs.fit` con `Access-Control-Allow-Origin` (`FITSENSE_CORS_ORIGINS`); sin eso, el navegador bloquea las peticiones y la página muestra el error de conexión.
 - **Analítica.** Pega el token de Cloudflare Web Analytics en `CLOUDFLARE_TOKEN`, al inicio de `analytics.js`. Mientras esté vacío no se carga nada ni se mide nada. Todas las páginas cargan ese archivo, así que basta con cambiarlo ahí. Si se cambia de herramienta, hay que actualizar la sección «Este sitio web» de la política de privacidad en los dos idiomas.

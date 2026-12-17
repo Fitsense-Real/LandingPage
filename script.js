@@ -1,15 +1,10 @@
 (function () {
   'use strict';
 
-  var STORE_LINKS = { ios: '', android: '' };
-
   var STRINGS = {
     es: {
       day: 'día para ti',
       days: 'días para ti',
-      storeReady: 'Descargar gratis',
-      closingReady: 'Gratis para iOS y Android.',
-      download: 'Descargar ',
       messages: [
         ['Volver también cuenta.', 'Sin días marcados. Tu siguiente paso empieza cuando tú quieras.'],
         ['Ya diste un paso.', 'Un momento para ti. Y eso también cuenta.'],
@@ -24,9 +19,6 @@
     en: {
       day: 'day for you',
       days: 'days for you',
-      storeReady: 'Download for free',
-      closingReady: 'Free for iOS and Android.',
-      download: 'Download ',
       messages: [
         ['Coming back counts too.', 'No days marked. Your next step starts whenever you want.'],
         ['You took a step.', 'One moment for you. And that counts too.'],
@@ -164,22 +156,6 @@
     navLinks.forEach(function (link) { var target = $(link.hash); if (target) spy.observe(target); });
   }
 
-  var storeCount = 0;
-  $$('[data-store]').forEach(function (store) {
-    var url = STORE_LINKS[store.dataset.store];
-    if (!url) return;
-    storeCount++;
-    store.href = url;
-    store.rel = 'noopener';
-    $('small', store).textContent = t.storeReady;
-  });
-  if (storeCount) {
-    $('#closing-note').textContent = t.closingReady;
-    $$('[data-cta]').forEach(function (cta) {
-      cta.href = '#descargar';
-      cta.firstChild.textContent = t.download;
-    });
-  }
   $('#year').textContent = new Date().getFullYear();
 
   var sheet = $('#sheet');

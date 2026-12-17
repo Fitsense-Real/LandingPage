@@ -297,14 +297,10 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 .closing h2 em { display: inline; }
 .closing__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px 48px; flex-wrap: wrap; margin-top: clamp(40px, 6vw, 72px); padding-top: 32px; border-top: 1px solid var(--line); }
 .closing .lede { color: var(--ink); }
-.stores { display: flex; flex-wrap: wrap; gap: 12px; }
-.store { display: flex; flex-direction: column; justify-content: center; min-width: 176px; min-height: 64px; padding: 10px 22px; border: 1px solid var(--ink); border-radius: var(--r-md); color: var(--ink); text-decoration: none; transition: background-color .2s, color .2s, transform .2s var(--ease); }
-.store__name { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-.store small { font-size: .875rem; color: var(--text-soft); transition: color .2s; }
-.store:not([href]) { border-color: rgba(15, 46, 37, .3); cursor: default; }
-.store[href]:hover { background: var(--ink); color: var(--on-ink); }
-.store[href]:hover small { color: var(--on-ink-soft); }
-.store[href]:active { transform: scale(.98); }
+.study { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.study__item { display: flex; flex-direction: column; justify-content: center; min-width: 176px; min-height: 64px; padding: 10px 22px; border: 1px solid rgba(15, 46, 37, .3); border-radius: var(--r-md); color: var(--ink); }
+.study__name { font-size: 1.125rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.study__item small { font-size: .875rem; color: var(--text-soft); }
 .closing__note { margin-top: 14px; font-size: .9375rem; color: var(--text-soft); }
 
 .foot { padding-block: 56px calc(40px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--on-ink); }
@@ -453,7 +449,7 @@ details[open] > :not(summary) { animation: rise .4s var(--ease) both; }
 
   .freedom__copy .btn { width: 100%; }
 
-  .store { flex: 1 1 140px; min-width: 0; }
+  .study__item { flex: 1 1 140px; min-width: 0; }
   .closing::before { inset-inline-start: 30%; opacity: .25; }
 }
 
