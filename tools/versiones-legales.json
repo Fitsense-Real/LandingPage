@@ -14,13 +14,6 @@
           "referenciaAprobacion": null,
           "pendientes": [
             {
-              "id": "D6-ACEPTACION-APP",
-              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop (0644469, comprobado en el repositorio) calcula pendingDocuments para términos y privacidad; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas (AUDITORIA_PRODUCCION.md, 15/12), ninguna en dispositivo ni en producción, y no se ha distribuido ningún APK. La comprobación está prevista en PROTOCOLO_ANDROID_FISICO.md (bloques F y G2), tras fusionar develop en main (3a4e26d) y antes de distribuir.",
-              "exige": [
-                "EVIDENCIA_TECNICA"
-              ]
-            },
-            {
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
               "exige": [
@@ -63,7 +56,16 @@
           "huella": {
             "es": "fa9bb05bc6cbdd5db082abcac284c878e72575562f86a1339cade23d894a8113",
             "en": "c51860bb9386adba8cdad3956c08a0869d7abc36045c901a634bf9e0140e2cb6"
-          }
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -132,15 +134,15 @@
               ]
             },
             {
-              "id": "D7-M1-M3",
-              "descripcion": "M1/M3 están implementados en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegados: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción y, entonces, retirar de la sección 5 la frase sobre los textos libres.",
+              "id": "D7-MODELO",
+              "descripcion": "La sección 5 describe la configuración prevista para el inicio del estudio: GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate), modelo por defecto en Backend generation 9bbc1454 (PR #127), sin desplegar. Producción (main 27800dc) tiene configurado por defecto gpt-5-mini, que según Backend el proveedor retiró. No se ha comprobado qué modelo responde en producción ni el valor de FITSENSE_AI_ENABLED (Backend prevé empezar con la IA apagada: HECHO-REGLAS-RESPALDO). Comprobar en producción el commit desplegado y el modelo configurado; si es otro, cambiar la sección 5 antes de aprobar. Flujo Kora → Replicate → OpenAI inferido por Backend (D7-REGIONES). Lectura de código: Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
             },
             {
-              "id": "D6-ACEPTACION-APP",
-              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop (0644469, comprobado en el repositorio) calcula pendingDocuments para términos y privacidad; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas (AUDITORIA_PRODUCCION.md, 15/12), ninguna en dispositivo ni en producción, y no se ha distribuido ningún APK. La comprobación está prevista en PROTOCOLO_ANDROID_FISICO.md (bloques F y G2), tras fusionar develop en main (3a4e26d) y antes de distribuir.",
+              "id": "D7-M1-M3",
+              "descripcion": "La sección 5 ya describe la configuración prevista, sin textos libres. M1/M3 está implementado en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegado: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción; si no se despliega, la sección 5 debe volver a decir que esos textos se envían.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -251,12 +253,6 @@
               "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
             },
             {
-              "id": "HECHO-MODELO-LUNA",
-              "descripcion": "El modelo por defecto en Backend generation es openai/gpt-5.6-luna en Replicate (PR #127); gpt-5-mini fue retirado por el proveedor. Producción (main 27800dc) no contiene el cambio y sigue con gpt-5-mini por defecto. Flujo Kora → Replicate → OpenAI: inferido por Backend, no confirmado (ver D7-REGIONES).",
-              "clase": "EVIDENCIA_TECNICA",
-              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
-            },
-            {
               "id": "HECHO-DATOS-IA",
               "descripcion": "Datos que recibe el modelo según el código: edad, sexo biológico, estatura, peso y peso objetivo, nivel, tipo de objetivo, equipamiento, disponibilidad, lugar, resumen de la semana anterior y ejercicios elegibles; sin nombre, correo ni identificador. En producción (main) también goal_text y health_notes; generation (M1/M3, PR #119) los retira.",
               "clase": "EVIDENCIA_TECNICA",
@@ -264,9 +260,18 @@
             }
           ],
           "huella": {
-            "es": "d0c4c06932e43e5f87dee3e13922ad553815292cd260a502285723cd11eeb15b",
-            "en": "1740aea75e5698dec3aaa398ced78e424b14c2be2d5e9e6db9d45d1332374237"
-          }
+            "es": "2c9fe92b3a49b9f7ee3d9064528c7fd0cbd3ee566e20cf5d389f19bb9604ef4b",
+            "en": "52bf5b3fb83def97792835d3c56c7b8af4dd2608b8ecdf4ed0b2172c4b2c238f"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -302,13 +307,6 @@
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "exige": [
                 "DECISION"
-              ]
-            },
-            {
-              "id": "D6-RECONSENTIMIENTO",
-              "descripcion": "Estado al 19/12/2026. Backend: reconsentimiento implementado (PR #126, merge f645d936 en generation 9bbc1454), apagado por defecto y sin desplegar (main 27800dc). Mobile: pantalla propia /consentimiento-del-estudio implementada en develop (PR #57, 0644469, comprobado en el repositorio), decidida por studyReconsent=PENDING y desactivada en compilación (STUDY_RECONSENT_ENABLED, falso por defecto); no está en main (3a4e26d) ni en ningún APK distribuido; según Mobile, solo tiene pruebas de CI (R-01 a R-08) y ninguna en dispositivo. Faltan el despliegue de Backend, la fusión y distribución de Mobile con la pantalla activada, su comprobación en dispositivo y las decisiones D6-a, b, c, d y g. Backend considera que D6 no bloquea publicar C-1 (cierre_tecnico_integral/00 §6.4): decisión del propietario.",
-              "exige": [
-                "EVIDENCIA_TECNICA"
               ]
             },
             {
@@ -387,12 +385,6 @@
               "referencia": "Autorizado por el propietario, 17/12/2026"
             },
             {
-              "id": "HECHO-MODELO-LUNA",
-              "descripcion": "El modelo por defecto en Backend generation es openai/gpt-5.6-luna en Replicate (PR #127); gpt-5-mini fue retirado por el proveedor. Producción (main 27800dc) no contiene el cambio y sigue con gpt-5-mini por defecto. Flujo Kora → Replicate → OpenAI: inferido por Backend, no confirmado (ver D7-REGIONES).",
-              "clase": "EVIDENCIA_TECNICA",
-              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
-            },
-            {
               "id": "D6-IMPLEMENTACION-BACKEND",
               "descripcion": "Backend generation incluye reconsent-required por versión de STUDY_PARTICIPATION (exige PUBLISHED con approval-reference), studyReconsent en GET /api/v1/consents y la evidencia BOTON_RECONSENTIR; apagado por defecto y sin desplegar. No acredita que funcione en producción.",
               "clase": "EVIDENCIA_TECNICA",
@@ -403,12 +395,33 @@
               "descripcion": "El consentimiento distingue cambios editoriales (nueva versión sin volver a aceptar) y sustanciales (aceptación expresa en una pantalla propia), coherente con reconsent-required del Backend y con la postura de Mobile (pantalla propia; decide Backend con studyReconsent). La herramienta exige clasificar cada versión C nueva como EDITORIAL o SUSTANCIAL.",
               "clase": "DECISION",
               "referencia": "Orden del propietario de cierre integral, 19/12/2026 (punto 4)"
+            },
+            {
+              "id": "HECHO-PROVEEDOR-IA",
+              "descripcion": "C-1 no nombra el modelo concreto: dice que la información puede enviarse a un modelo de inteligencia artificial desarrollado por OpenAI que se ejecuta a través de Replicate. Es cierto en producción (main 27800dc, gpt-5-mini por defecto) y en la configuración prevista (generation 9bbc1454, openai/gpt-5.6-luna). El modelo concreto y su despliegue se tratan en P-1 (D7-MODELO).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
+            },
+            {
+              "id": "D6-ALCANCE-C1",
+              "descripcion": "C-1 es la versión inicial del consentimiento: se acepta al registrarse y se evalúa con independencia del reconsentimiento, que solo se aplica a versiones sustanciales posteriores. La sección 10 se compromete a no publicar una versión sustancial mientras la app no pueda pedir aceptarla y no estén definidos sus efectos; la herramienta lo exige con D6-ACTIVACION en toda C-n SUSTANCIAL. Estado del mecanismo al 19/12/2026: Backend PR #126 en generation 9bbc1454, apagado y sin desplegar; Mobile develop 0644469 (PR #57) con la pantalla desactivada en compilación, sin fusionar en main ni distribuir; decisiones D6-a a D6-d y D6-g pendientes.",
+              "clase": "DECISION",
+              "referencia": "Orden del propietario de cierre definitivo, 19/12/2026 (evaluar C-1 independientemente del reconsentimiento)"
             }
           ],
           "huella": {
-            "es": "548b0ddc4534b9a0e435596e403774970efe9638849dd1eba82dd20377ec0be5",
-            "en": "83ca6a744d6ac5b88b431af42fd90b4fc4aa59f7eb2a52be48d521f30e349013"
-          }
+            "es": "bc49ed60aad395e2ac9a5b38e2db4ca8fe475924494cea5af6b71874ec7b8b1c",
+            "en": "fec2757d6504875a02614f8a5ff44705bd6c8c160480264153ca5aaa3c687821"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
         }
       ]
     }

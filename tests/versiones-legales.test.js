@@ -75,7 +75,10 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
   for (const id of ['D3-PROCEDIMIENTO', 'D7-M1-M3', 'D7-REGIONES']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
-  for (const id of ['D3-PROCEDIMIENTO', 'D6-RECONSENTIMIENTO']) assert.ok(c1.pendientes.some(r => r.id === id), `C-1: ${id} debe seguir pendiente`);
+  assert.ok(c1.pendientes.some(r => r.id === 'D3-PROCEDIMIENTO'), 'C-1: D3-PROCEDIMIENTO debe seguir pendiente');
+  // C-1 es la versión inicial: se evalúa sin el reconsentimiento, que solo exige D6-ACTIVACION en una C-n SUSTANCIAL.
+  assert.ok(!c1.pendientes.some(r => r.id === 'D6-RECONSENTIMIENTO'), 'C-1 no depende del reconsentimiento de versiones futuras');
+  assert.strictEqual((c1.resueltos.find(r => r.id === 'D6-ALCANCE-C1') || {}).clase, 'DECISION', 'C-1: falta la decisión que separa C-1 del reconsentimiento');
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   for (const [f, region, other] of [['privacidad.html', /configurados en la región de Virginia/, /No son necesariamente los únicos lugares/], ['en/privacy.html', /configured in the Virginia region/, /not necessarily the only places/]]) {
     assert.match(txt(f), region, f); assert.match(txt(f), other, f);
@@ -104,7 +107,7 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   assert.deepStrictEqual(all.filter(r => r.clase === 'APROBACION_FORMAL'), [], 'hoy no existe ninguna aprobación formal registrada');
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
   for (const [v, id, exige] of [['C-1', 'D5-APROBACION', ['APROBACION_FORMAL']], ['C-1', 'D5-ETICA', null], ['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
-    ['P-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D6-RECONSENTIMIENTO', ['EVIDENCIA_TECNICA']], ['P-1', 'D7-M1-M3', ['EVIDENCIA_TECNICA']]]) {
+    ['P-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D3-PROCEDIMIENTO', null], ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']], ['P-1', 'D7-M1-M3', ['EVIDENCIA_TECNICA']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
     if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
     assert.ok(!p.exige.includes('CONFIRMACION_PROPIETARIO') || !/APROBACION|ETICA|ANPD/.test(id), `${id}: una confirmación no puede cerrarla`);
@@ -135,24 +138,47 @@ test('ningún documento aprobado sin referencia real: hoy no hay ninguno aprobad
   }
 });
 
-test('repositorio: IA descrita según el estado real (Luna vía Replicate, motor de reglas, textos libres aún enviados en producción)', () => {
+test('repositorio: IA: la configuración prevista (Luna, sin textos libres) no se presenta como desplegada en producción', () => {
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-  for (const [f, re] of [
-    ['privacidad.html', [/GPT-5\.6 Luna, desarrollado por OpenAI, que se ejecuta a través de Replicate/, /motor de reglas/, /No le enviamos tu nombre, tu correo electrónico ni el identificador de tu cuenta/, /En la versión actual del servidor también se envían los textos que escribes libremente/]],
-    ['en/privacy.html', [/GPT-5\.6 Luna, developed by OpenAI and run through Replicate/, /rules engine/, /We do not send it your name, your email address or your account identifier/, /In the current version of the server, the texts you write freely/]],
-    ['terminos.html', [/motor de reglas/]], ['en/terms.html', [/rules engine/]],
-    ['consentimiento.html', [/GPT-5\.6 Luna/, /fuera del Perú/]], ['en/consent.html', [/GPT-5\.6 Luna/, /outside Peru/]],
-  ]) for (const r of re) assert.match(txt(f), r, `${f}: ${r}`);
-  for (const f of DOCS) assert.doesNotMatch(txt(f), /gpt-5-mini|GPT-5 mini/i, `${f}: nombra el modelo retirado`);
+  const outside = f => txt(f).replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
+  for (const [f, model, noFree, marker] of [
+    ['privacidad.html', /desarrollado por OpenAI, que se ejecuta a través de Replicate \(sección 7\): GPT-5\.6 Luna/, /No le enviamos tu nombre, tu correo electrónico, el identificador de tu cuenta ni los textos que escribes libremente/, /configuración prevista para el inicio del estudio, que todavía no está desplegada en producción.*gpt-5-mini.*no puede aprobarse/],
+    ['en/privacy.html', /developed by OpenAI and run through Replicate \(section 7\): GPT-5\.6 Luna/, /We do not send it your name, your email address, your account identifier or the texts you write freely/, /configuration planned for the start of the study, which is not yet deployed to production.*gpt-5-mini.*cannot be approved/],
+  ]) {
+    assert.match(txt(f), model, f); assert.match(txt(f), noFree, f); assert.match(txt(f), /motor de reglas|rules engine/, f);
+    // La frase que describe la configuración prevista va en el mismo párrafo que la marca D7 que dice que no está desplegada.
+    const para = txt(f).split('</p>').find(x => noFree.test(x));
+    assert.match(para, /data-pendiente="D7"/, `${f}: la configuración prevista sin su marca D7`); assert.match(para, marker, f);
+    assert.doesNotMatch(outside(f), /gpt-5-mini|GPT-5 mini/i, `${f}: nombra el modelo retirado fuera de la marca`);
+  }
+  for (const f of ['terminos.html', 'en/terms.html']) assert.match(txt(f), /motor de reglas|rules engine/, f);
+  // El consentimiento no nombra el modelo: es cierto con la configuración actual y con la prevista.
+  for (const [f, re] of [['consentimiento.html', /un modelo de inteligencia artificial desarrollado por OpenAI, que se ejecuta a través de Replicate/], ['en/consent.html', /an artificial intelligence model developed by OpenAI, which runs through Replicate/]]) {
+    assert.match(txt(f), re, f); assert.doesNotMatch(txt(f), /Luna|gpt-5/i, `${f}: el consentimiento depende del despliegue del modelo`);
+  }
   const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
-  for (const id of ['HECHO-MODELO-LUNA', 'HECHO-DATOS-IA', 'HECHO-REGLAS-RESPALDO']) assert.strictEqual((p1.resueltos.find(r => r.id === id) || {}).clase, 'EVIDENCIA_TECNICA', id);
-  assert.match(p1.pendientes.find(p => p.id === 'D7-M1-M3').descripcion, /no desplegados/);
+  const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
+  for (const id of ['HECHO-DATOS-IA', 'HECHO-REGLAS-RESPALDO']) assert.strictEqual((p1.resueltos.find(r => r.id === id) || {}).clase, 'EVIDENCIA_TECNICA', id);
+  for (const v of [p1, c1]) assert.ok(!v.resueltos.some(r => r.id === 'HECHO-MODELO-LUNA'), `${v.version}: da por hecho un modelo sin desplegar`);
+  assert.strictEqual((c1.resueltos.find(r => r.id === 'HECHO-PROVEEDOR-IA') || {}).clase, 'EVIDENCIA_TECNICA');
+  assert.match(p1.pendientes.find(p => p.id === 'D7-MODELO').descripcion, /sin desplegar.*gpt-5-mini/);
+  assert.match(p1.pendientes.find(p => p.id === 'D7-M1-M3').descripcion, /no desplegado/);
 });
 test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir datos sensibles ni dar nada por cerrado', () => {
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['P-1', 'D2-RESPALDO-MANUAL', ['DECISION']], ['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']], ['T-1', 'D6-ACEPTACION-APP', ['EVIDENCIA_TECNICA']], ['P-1', 'D6-ACEPTACION-APP', ['EVIDENCIA_TECNICA']]]) {
+  for (const [v, id, exige] of [['P-1', 'D2-RESPALDO-MANUAL', ['DECISION']], ['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: falta ${id}`); assert.deepStrictEqual(p.exige, exige, id);
+  }
+  // La prueba de aceptación necesita los documentos aprobados y publicados: va antes de distribuir, no antes de aprobar,
+  // y se acredita con el APK release firmado en un Android de prueba, sin que la app se haya distribuido.
+  for (const d of manifest.documentos) {
+    const v = d.versiones.slice(-1)[0];
+    assert.ok(!v.pendientes.some(x => x.id === 'D6-ACEPTACION-APP'), `${v.version}: la prueba de aceptación bloquearía la aprobación que necesita`);
+    const p = (v.antesDeDistribuir || []).find(x => x.id === 'D6-ACEPTACION-APP'); assert.ok(p, `${v.version}: falta D6-ACEPTACION-APP antes de distribuir`);
+    assert.deepStrictEqual(p.exige, ['EVIDENCIA_TECNICA']);
+    assert.match(p.descripcion, /APK release firmado/); assert.match(p.descripcion, /Android de prueba/); assert.match(p.descripcion, /No requiere que la app se haya distribuido/);
+    assert.match(p.descripcion, /no valen un build debug, un emulador ni staging/);
   }
   assert.match(pend['P-1'].find(p => p.id === 'D4-ANPD').descripcion, /no basta para darlo por cerrado/);
   for (const f of ['privacidad.html', 'en/privacy.html']) {
@@ -161,7 +187,8 @@ test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir dato
     assert.doesNotMatch(txt(f), /documento de identidad|DNI|identity document/i, `${f}: pide publicar el documento de identidad`);
   }
   for (const f of ['consentimiento.html', 'en/consent.html']) {
-    assert.match(txt(f), /data-pendiente="D6"/, `${f}: D6 sin marca`);
+    assert.doesNotMatch(txt(f), /data-pendiente="D6"/, `${f}: C-1 no debe depender del reconsentimiento`);
+    assert.match(txt(f), /No publicaremos una versión sustancial de este consentimiento mientras la aplicación no pueda pedirte que la aceptes|We will not publish a substantial version of this consent until the app can ask you to accept it/, f);
     assert.match(txt(f), /Cambios editoriales|Editorial changes/); assert.match(txt(f), /Cambios sustanciales|Substantial changes/);
     assert.match(txt(f), /<h2>11\. (Declaración de consentimiento|Statement of consent)<\/h2>/);
     const plain = txt(f).replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
@@ -238,6 +265,7 @@ try {
   test('simulación: aprobar muestra la fecha de vigencia, crea copias fijas sin indexar y firma cada copia completa', () => {
     const r = run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', '2028-02-29');
     assert.strictEqual(r.code, 0, r.out);
+    assert.match(r.out, /Antes de distribuir la app a participantes faltan: D6-ACEPTACION-APP/, 'la aprobación no cierra la prueba con el APK release');
     assert.ok(readF(dir, 'terminos.html').includes('Versión T-1 · Vigente desde el 29 de febrero de 2028'));
     assert.ok(readF(dir, 'en/terms.html').includes('Version T-1 · Effective from February 29, 2028'));
     const copy = readF(dir, 'terminos-T-1.html');
@@ -396,6 +424,29 @@ try {
     assert.doesNotMatch(out, /reconsent-grace-days/, 'el plazo (D6-b) no lo decide la herramienta');
     const ed = run(dir, '--nueva-version', 'STUDY_PARTICIPATION', '--cambio', 'EDITORIAL'); assert.strictEqual(ed.code, 0, ed.out);
     assert.deepStrictEqual(JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[2].versiones[2].pendientes.map(p => p.id), ['REVISION-LEGAL']);
+  });
+  test('distribución: --distribuible exige, además de todo aprobado, la prueba con el APK release, que se cierra después de aprobar sin tocar las copias fijas', () => {
+    const d2 = sandbox(); extra.push(d2);
+    const mf = path.join(d2, 'tools/versiones-legales.json');
+    const docs = JSON.parse(readF(d2, 'tools/versiones-legales.json')).documentos;
+    docs.forEach((doc, k) => {
+      verifyAll(d2, doc.tipo); clearPending(d2, doc.es); clearPending(d2, doc.en);
+      assert.strictEqual(run(d2, '--huella', doc.tipo).code, 0);
+      const r = run(d2, '--aprobar', doc.tipo, '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', `2028-0${k + 1}-01`); assert.strictEqual(r.code, 0, r.out);
+    });
+    assert.strictEqual(run(d2, '--publicable').code, 0, run(d2, '--publicable').out);
+    let r = run(d2, '--distribuible'); assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /T-1: 1 verificaciones antes de distribuir \(D6-ACEPTACION-APP\)/); assert.match(r.out, /C-1: 1 verificaciones antes de distribuir/);
+    const copies = docs.flatMap(doc => [doc.es, doc.en].map(f => f.replace(/\.html$/, `-${doc.versiones[0].version}.html`)));
+    const before = copies.map(f => readF(d2, f));
+    assert.match(run(d2, '--verificar', 'TERMS_OF_SERVICE', 'D6-ACEPTACION-APP', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
+    assert.match(run(d2, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'APROBACION_FORMAL', '--referencia', 'X').out, /ya está APROBADO|no tiene la verificación pendiente/);
+    for (const doc of docs) { r = run(d2, '--verificar', doc.tipo, 'D6-ACEPTACION-APP', '--clase', 'EVIDENCIA_TECNICA', '--referencia', 'SIMULACION-NO-ES-UNA-PRUEBA-EN-DISPOSITIVO'); assert.strictEqual(r.code, 0, r.out); }
+    r = run(d2, '--distribuible'); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /comprueba también --comprobar-api/);
+    assert.deepStrictEqual(copies.map(f => readF(d2, f)), before, 'cerrar la prueba no cambia las copias fijas');
+    assert.strictEqual(run(d2, '--comprobar').code, 0);
+    const m = JSON.parse(fs.readFileSync(mf, 'utf8')); m.documentos[0].versiones[0].antesDeDistribuir = [{ id: 'X', descripcion: 'Y' }]; fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(d2, '--comprobar').out, /X no dice qué clase de registro puede cerrarla/);
   });
 } finally {
   for (const d of [dir, ...extra]) fs.rmSync(d, { recursive: true, force: true });

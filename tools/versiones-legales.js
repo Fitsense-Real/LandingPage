@@ -24,6 +24,10 @@
 //                                                            añade la verificación D6-ACTIVACION; EDITORIAL no pide nada
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
 //                                                            registra la aprobación real y crea las copias fijas
+//   node tools/versiones-legales.js --distribuible           además de --publicable, exige cerradas las verificaciones
+//                                                            «antesDeDistribuir» (pruebas con el APK release firmado en
+//                                                            un Android de prueba, que solo pueden hacerse con los
+//                                                            documentos ya aprobados y publicados por el Backend)
 //   node tools/versiones-legales.js --backend                propiedades del Backend: TODAS las versiones aprobadas
 //                                                            (la línea temporal que usa el reconsentimiento), cada una con
 //                                                            la URL de su copia fija en koralabs.fit
@@ -43,6 +47,9 @@
 //   CONFIRMACION_PROPIETARIO  el propietario afirma un hecho; no hay una prueba técnica ni un documento adjunto
 //   EVIDENCIA_TECNICA         comprobado en código, configuración, sistema o documento técnico con referencia verificable
 //   APROBACION_FORMAL         acta, resolución, inscripción o constancia de un órgano (UPC, comité, asesoría legal, ANPD)
+// Hay dos momentos de verificación. «pendientes» bloquea la aprobación del texto. «antesDeDistribuir» no bloquea la
+// aprobación, sino la distribución a participantes: son pruebas que necesitan el documento ya aprobado y publicado
+// (por ejemplo, que el APK release firmado pide aceptarlo en un Android de prueba). Se cierran con --verificar igual.
 // Cada verificación pendiente dice en «exige» qué clases pueden cerrarla: una confirmación no cierra lo que exige una
 // aprobación formal, y ninguna aprobación del comité de ética se registra sin su constancia.
 
@@ -61,7 +68,7 @@ const API = 'https://api.koralabs.fit';
 // Lo que exige activar el reconsentimiento antes de aprobar una versión SUSTANCIAL del consentimiento (D6).
 const D6_ACTIVACION = {
   id: 'D6-ACTIVACION',
-  descripcion: 'Cambio sustancial: el reconsentimiento debe funcionar de punta a punta en producción (Backend con reconsent-required desplegado y la pantalla de Mobile distribuida) y deben constar las decisiones D6-a a D6-d (qué es sustancial, plazo, efecto sobre los planes y uso de los datos mientras no se acepte).',
+  descripcion: 'Cambio sustancial: antes de aprobarlo, el reconsentimiento debe estar desplegado y activado en el Backend y en un APK release firmado, comprobado de punta a punta en un Android de prueba con una cuenta sintética, sin participantes (Mobile, PROTOCOLO_ANDROID_FISICO.md bloque G2), y deben constar las decisiones D6-a a D6-d y D6-g (qué es sustancial, plazo, efecto sobre los planes y uso de los datos mientras no se acepte). No exige que la app se haya distribuido.',
   exige: ['EVIDENCIA_TECNICA'],
 };
 const REVISION = { id: 'REVISION-LEGAL', descripcion: 'Revisión y aprobación del texto por quien corresponda.', exige: ['APROBACION_FORMAL'] };
@@ -112,7 +119,8 @@ function approvedCopies(m = loadManifest()) {
   return out;
 }
 
-function check({ publishable = false } = {}) {
+function check({ publishable = false, distributable = false } = {}) {
+  if (distributable) publishable = true;
   const m = loadManifest();
   const problems = [];
   const seen = new Set();
@@ -134,6 +142,12 @@ function check({ publishable = false } = {}) {
       for (const p of v.pendientes || []) {
         if (!p.id || !p.descripcion) problems.push(`${v.version}: verificación pendiente sin id o descripción`);
         if (!Array.isArray(p.exige) || !p.exige.length || p.exige.some(c => !CLASES.includes(c))) problems.push(`${v.version}: ${p.id} no dice qué clase de registro puede cerrarla («exige»)`);
+      }
+      if (v.antesDeDistribuir !== undefined && !Array.isArray(v.antesDeDistribuir)) problems.push(`${v.version}: «antesDeDistribuir» debe ser una lista`);
+      for (const p of v.antesDeDistribuir || []) {
+        if (!p.id || !p.descripcion) problems.push(`${v.version}: verificación antes de distribuir sin id o descripción`);
+        if (!Array.isArray(p.exige) || !p.exige.length || p.exige.some(c => !CLASES.includes(c))) problems.push(`${v.version}: ${p.id} no dice qué clase de registro puede cerrarla («exige»)`);
+        if ((v.pendientes || []).some(x => x.id === p.id)) problems.push(`${v.version}: ${p.id} está a la vez pendiente y antes de distribuir`);
       }
       for (const r of v.resueltos || []) {
         if (!CLASES.includes(r.clase)) problems.push(`${v.version}: ${r.id} registrado sin clase válida (${CLASES.join(', ')})`);
@@ -174,6 +188,7 @@ function check({ publishable = false } = {}) {
       }
     }
     if (publishable && (v.pendientes || []).length) problems.push(`${v.version}: ${v.pendientes.length} verificaciones pendientes (${v.pendientes.map(p => p.id).join(', ')})`);
+    if (distributable && (v.antesDeDistribuir || []).length) problems.push(`${v.version}: ${v.antesDeDistribuir.length} verificaciones antes de distribuir (${v.antesDeDistribuir.map(p => p.id).join(', ')})`);
   }
   return problems;
 }
@@ -199,10 +214,10 @@ function report(problems, okMessage) {
 }
 
 const cmd = process.argv[2];
-if (cmd === '--comprobar' || cmd === '--publicable') {
+if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible') {
   const m = loadManifest();
-  report(check({ publishable: cmd === '--publicable' }),
-    (cmd === '--publicable' ? 'Publicable: ' : 'Coherente: ') + m.documentos.map(d => `${current(d).version} ${current(d).estado}`).join(' · '));
+  report(check({ publishable: cmd === '--publicable', distributable: cmd === '--distribuible' }),
+    ({ '--publicable': 'Publicable: ', '--distribuible': 'Distribuible (comprueba también --comprobar-api): ' }[cmd] || 'Coherente: ') + m.documentos.map(d => `${current(d).version} ${current(d).estado}`).join(' · '));
 } else if (cmd === '--huella') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc);
   if (v.estado !== 'BORRADOR') fail(`${v.version} está APROBADO y no se puede volver a firmar. Para cambiar el texto: --nueva-version ${doc.tipo}`);
@@ -211,23 +226,24 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
 } else if (cmd === '--verificar') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
   const ref = (arg('--referencia') || '').trim(); const clase = arg('--clase');
-  if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
-  const i = (v.pendientes || []).findIndex(p => p.id === id);
+  const list = (v.antesDeDistribuir || []).some(p => p.id === id) ? v.antesDeDistribuir : v.pendientes;
+  if (list === v.pendientes && v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
+  const i = (list || []).findIndex(p => p.id === id);
   if (i < 0) fail(`${v.version} no tiene la verificación pendiente «${id}».`);
-  const p = v.pendientes[i];
+  const p = list[i];
   if (!p.exige.includes(clase)) fail(`${id} solo se cierra con ${p.exige.join(' o ')} (--clase ${clase || 'ausente'}).`);
   if (!ref) fail('Falta --referencia: la evidencia real de la verificación.');
   v.resueltos.push({ id: p.id, descripcion: p.descripcion, clase, referencia: ref });
-  v.pendientes.splice(i, 1);
+  list.splice(i, 1);
   saveManifest(m);
-  console.log(`${v.version}: ${id} verificado. Quedan ${v.pendientes.length}.`);
+  console.log(`${v.version}: ${id} verificado. Quedan ${list.length}${list === v.pendientes ? '' : ' antes de distribuir'}.`);
 } else if (cmd === '--registrar') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc); const id = process.argv[4];
   const desc = (arg('--descripcion') || '').trim(); const ref = (arg('--referencia') || '').trim(); const clase = arg('--clase');
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO: registra el hecho en una versión nueva.`);
   if (!CLASES.includes(clase)) fail(`Falta --clase: ${CLASES.join(', ')}.`);
   if (!id || id.startsWith('--')) fail('Falta el identificador del hecho.');
-  if (v.pendientes.some(p => p.id === id)) fail(`${id} es una verificación pendiente: ciérrala con --verificar.`);
+  if ([...v.pendientes, ...(v.antesDeDistribuir || [])].some(p => p.id === id)) fail(`${id} es una verificación pendiente: ciérrala con --verificar.`);
   if (v.resueltos.some(p => p.id === id)) fail(`${v.version} ya tiene registrado ${id}.`);
   if (!desc || !ref) fail('Faltan --descripcion (qué se verificó) y --referencia (quién y cuándo lo verificó).');
   v.resueltos.push({ id, descripcion: desc, clase, referencia: ref });
@@ -269,6 +285,7 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   }
   saveManifest(m);
   console.log(`${v.version} APROBADO (vigente desde ${from}). Copias fijas: ${copyName(doc.es, v.version)} y ${copyName(doc.en, v.version)}.`);
+  if ((v.antesDeDistribuir || []).length) console.log(`Antes de distribuir la app a participantes faltan: ${v.antesDeDistribuir.map(p => p.id).join(', ')} (--distribuible).`);
 } else if (cmd === '--backend') {
   const problems = check();
   if (problems.length) fail('El control de versiones no es coherente:\n' + problems.map(p => '- ' + p).join('\n'));
@@ -345,6 +362,6 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   }
   report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --distribuible | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }
