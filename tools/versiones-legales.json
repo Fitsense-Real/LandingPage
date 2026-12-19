@@ -15,7 +15,7 @@
           "pendientes": [
             {
               "id": "D6-ACEPTACION-APP",
-              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop calcula pendingDocuments para términos y privacidad, pero no consta en qué versión distribuida ni contra qué Backend se ha comprobado.",
+              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop (0644469, comprobado en el repositorio) calcula pendingDocuments para términos y privacidad; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas (AUDITORIA_PRODUCCION.md, 15/12), ninguna en dispositivo ni en producción, y no se ha distribuido ningún APK. La comprobación está prevista en PROTOCOLO_ANDROID_FISICO.md (bloques F y G2), tras fusionar develop en main (3a4e26d) y antes de distribuir.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -140,7 +140,7 @@
             },
             {
               "id": "D6-ACEPTACION-APP",
-              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop calcula pendingDocuments para términos y privacidad, pero no consta en qué versión distribuida ni contra qué Backend se ha comprobado.",
+              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop (0644469, comprobado en el repositorio) calcula pendingDocuments para términos y privacidad; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas (AUDITORIA_PRODUCCION.md, 15/12), ninguna en dispositivo ni en producción, y no se ha distribuido ningún APK. La comprobación está prevista en PROTOCOLO_ANDROID_FISICO.md (bloques F y G2), tras fusionar develop en main (3a4e26d) y antes de distribuir.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -306,7 +306,7 @@
             },
             {
               "id": "D6-RECONSENTIMIENTO",
-              "descripcion": "Estado al 19/12/2026. Backend: reconsentimiento implementado (PR #126, merge f645d936 en generation 9bbc1454), apagado por defecto y sin desplegar (main 27800dc). Mobile: sin pantalla de reconsentimiento (D6_RECONSENTIMIENTO.md §9.3; la PR #56 solo añade salidas sin aceptar). Faltan el despliegue de Backend, la pantalla de Mobile distribuida y las decisiones D6-a, b, c, d y g. Backend considera que D6 no bloquea publicar C-1 (cierre_tecnico_integral/00 §6.4): decisión del propietario.",
+              "descripcion": "Estado al 19/12/2026. Backend: reconsentimiento implementado (PR #126, merge f645d936 en generation 9bbc1454), apagado por defecto y sin desplegar (main 27800dc). Mobile: pantalla propia /consentimiento-del-estudio implementada en develop (PR #57, 0644469, comprobado en el repositorio), decidida por studyReconsent=PENDING y desactivada en compilación (STUDY_RECONSENT_ENABLED, falso por defecto); no está en main (3a4e26d) ni en ningún APK distribuido; según Mobile, solo tiene pruebas de CI (R-01 a R-08) y ninguna en dispositivo. Faltan el despliegue de Backend, la fusión y distribución de Mobile con la pantalla activada, su comprobación en dispositivo y las decisiones D6-a, b, c, d y g. Backend considera que D6 no bloquea publicar C-1 (cierre_tecnico_integral/00 §6.4): decisión del propietario.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
