@@ -71,6 +71,9 @@ const D6_ACTIVACION = {
   descripcion: 'Cambio sustancial: antes de aprobarlo, el reconsentimiento debe estar desplegado y activado en el Backend y en un APK release firmado, comprobado de punta a punta en un Android de prueba con una cuenta sintética, sin participantes (Mobile, PROTOCOLO_ANDROID_FISICO.md bloque G2), y deben constar las decisiones D6-a a D6-d y D6-g (qué es sustancial, plazo, efecto sobre los planes y uso de los datos mientras no se acepte). No exige que la app se haya distribuido.',
   exige: ['EVIDENCIA_TECNICA'],
 };
+// Lo mismo que rechaza el Backend al arrancar en producción (DocumentosLegales.java, generation b08c0385): una referencia
+// de aprobación con marcas de plantilla o de pruebas. No sustituye a una aprobación real; solo evita las evidentes.
+const REFERENCIA_NO_REAL = /[<>]|staging|\.invalid|placeholder|sint[eé]tic|synthetic|xxx|(^|[^\p{L}\p{N}_])(tbd|test|demo)(?![\p{L}\p{N}_])/iu;
 const REVISION = { id: 'REVISION-LEGAL', descripcion: 'Revisión y aprobación del texto por quien corresponda.', exige: ['APROBACION_FORMAL'] };
 const META = /<p class="legal__meta"[^>]*>[^<]*<\/p>/;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -128,7 +131,7 @@ function check({ publishable = false, distributable = false } = {}) {
     const prefix = PREFIX[doc.tipo];
     if (!prefix) { problems.push(`${doc.tipo}: tipo desconocido para el Backend`); continue; }
     doc.versiones.forEach((v, i) => {
-      if (!new RegExp(`^${prefix}-\\d+$`).test(v.version)) problems.push(`${doc.tipo}: versión «${v.version}» con formato no válido (se espera ${prefix}-n, sin STG, QA ni otros entornos)`);
+      if (!new RegExp(`^${prefix}-[1-9]\\d{0,5}$`).test(v.version)) problems.push(`${doc.tipo}: versión «${v.version}» con formato no válido (se espera ${prefix}-n, n de 1 a 999999 sin ceros a la izquierda, sin STG, QA ni otros entornos)`);
       if (v.version.length > 20) problems.push(`${v.version}: más de 20 caracteres (el Backend guarda la versión en users.consent_version)`);
       if (seen.has(v.version)) problems.push(`${v.version}: versión repetida`);
       if (doc.tipo === 'STUDY_PARTICIPATION' && i > 0) {
@@ -155,6 +158,7 @@ function check({ publishable = false, distributable = false } = {}) {
       }
       if (v.estado === 'APROBADO') {
         if (!v.referenciaAprobacion) problems.push(`${v.version}: APROBADO sin referencia de aprobación`);
+        else if (REFERENCIA_NO_REAL.test(v.referenciaAprobacion)) problems.push(`${v.version}: la referencia de aprobación parece de plantilla o de pruebas; el Backend de producción no arrancaría`);
         if (!validDate(v.vigenteDesde)) problems.push(`${v.version}: fecha de vigencia inexistente o mal escrita («${v.vigenteDesde}»)`);
         if ((v.pendientes || []).length) problems.push(`${v.version}: APROBADO con verificaciones pendientes`);
       } else if (v.vigenteDesde !== null || v.referenciaAprobacion !== null) {
@@ -264,6 +268,7 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
   const ref = (arg('--referencia') || '').trim(); const from = arg('--vigente') || '';
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
   if (!ref) fail('Falta --referencia: la referencia real de la aprobación (acta, resolución o correo).');
+  if (REFERENCIA_NO_REAL.test(ref)) fail(`--referencia «${ref}» parece de plantilla o de pruebas (<, >, staging, placeholder, tbd, test, demo…): el Backend de producción no arrancaría con ella.`);
   if (!validDate(from)) fail(`--vigente debe ser una fecha AAAA-MM-DD que exista («${from}» no lo es).`);
   const prev = doc.versiones.filter(x => x.estado === 'APROBADO').map(x => x.vigenteDesde).sort().pop();
   if (prev && from <= prev) fail(`--vigente debe ser posterior a ${prev}, la vigencia de la versión aprobada anterior: el Backend elige la vigente por fecha.`);

@@ -262,6 +262,20 @@ try {
     }
     assert.match(readF(dir, 'terminos.html'), /Borrador pendiente de aprobación/);
   });
+  test('Backend: la herramienta rechaza lo mismo que el Backend de producción al arrancar (versión sin ceros a la izquierda, referencia de plantilla o de pruebas)', () => {
+    for (const bad of ['<referencia de la aprobación>', 'Aprobado en staging', 'placeholder', 'TBD', 'Acta de test', 'demo', 'cuenta sintética', 'x.invalid', 'XXX']) {
+      const r = run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', bad, '--vigente', '2027-01-15');
+      assert.strictEqual(r.code, 1, bad); assert.match(r.out, /parece de plantilla o de pruebas/, bad);
+    }
+    const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
+    for (const bad of ['T-01', 'T-0', 'T-1234567']) {
+      const m = JSON.parse(before); m.documentos[0].versiones[0].version = bad; fs.writeFileSync(mf, JSON.stringify(m));
+      assert.match(run(dir, '--comprobar').out, /formato no válido/, bad);
+    }
+    const m = JSON.parse(before); Object.assign(m.documentos[0].versiones[0], { estado: 'APROBADO', vigenteDesde: '2027-01-15', referenciaAprobacion: 'Acta TBD', pendientes: [] }); fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(dir, '--comprobar').out, /T-1: la referencia de aprobación parece de plantilla o de pruebas/);
+    fs.writeFileSync(mf, before); assert.strictEqual(run(dir, '--comprobar').code, 0);
+  });
   test('simulación: aprobar muestra la fecha de vigencia, crea copias fijas sin indexar y firma cada copia completa', () => {
     const r = run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', '2028-02-29');
     assert.strictEqual(r.code, 0, r.out);
