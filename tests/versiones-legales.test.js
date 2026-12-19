@@ -272,6 +272,8 @@ try {
       const m = JSON.parse(before); m.documentos[0].versiones[0].version = bad; fs.writeFileSync(mf, JSON.stringify(m));
       assert.match(run(dir, '--comprobar').out, /formato no válido/, bad);
     }
+    { const m = JSON.parse(before); m.documentos[2].versiones.push({ ...m.documentos[2].versiones[0] }); m.documentos[2].versiones[0] = { ...m.documentos[2].versiones[0], version: 'C-2', cambio: 'EDITORIAL' }; fs.writeFileSync(mf, JSON.stringify(m));
+      assert.match(run(dir, '--comprobar').out, /las versiones deben ir seguidas y en orden \(C-2 y C-1\)/, 'el número y la fecha irían en orden distinto'); }
     const m = JSON.parse(before); Object.assign(m.documentos[0].versiones[0], { estado: 'APROBADO', vigenteDesde: '2027-01-15', referenciaAprobacion: 'Acta TBD', pendientes: [] }); fs.writeFileSync(mf, JSON.stringify(m));
     assert.match(run(dir, '--comprobar').out, /T-1: la referencia de aprobación parece de plantilla o de pruebas/);
     fs.writeFileSync(mf, before); assert.strictEqual(run(dir, '--comprobar').code, 0);

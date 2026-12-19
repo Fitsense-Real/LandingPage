@@ -166,6 +166,10 @@ function check({ publishable = false, distributable = false } = {}) {
       }
     });
     // El Backend toma como vigente la PUBLISHED de effective-from más reciente: dos con la misma fecha empatan.
+    // El Backend no comprueba que el número y la fecha vayan en el mismo orden (C-2 con fecha anterior a C-1): lo garantiza
+    // esta herramienta, con las versiones en orden de número dentro del manifiesto y las fechas crecientes en ese orden.
+    const nums = doc.versiones.map(x => Number((x.version.match(/-(\d+)$/) || [])[1]));
+    for (let k = 1; k < nums.length; k++) if (!(nums[k] === nums[k - 1] + 1)) problems.push(`${doc.tipo}: las versiones deben ir seguidas y en orden (${doc.versiones[k - 1].version} y ${doc.versiones[k].version})`);
     const dates = doc.versiones.filter(x => x.estado === 'APROBADO' && validDate(x.vigenteDesde)).map(x => x.vigenteDesde);
     for (let k = 1; k < dates.length; k++) if (dates[k] <= dates[k - 1]) problems.push(`${doc.tipo}: las versiones aprobadas deben tener fechas de vigencia crecientes (${dates[k - 1]} y ${dates[k]}); el Backend no puede elegir la vigente`);
     for (const c of approvedCopies({ documentos: [doc] })) {
