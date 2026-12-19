@@ -17,10 +17,20 @@
 //                                                            da por hecha una verificación pendiente, con su evidencia
 //   node tools/versiones-legales.js --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…"
 //                                                            registra un hecho verificado que no estaba pendiente
-//   node tools/versiones-legales.js --nueva-version TIPO     abre un BORRADOR nuevo a partir de una versión APROBADA
+//   node tools/versiones-legales.js --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL]
+//                                                            abre un BORRADOR nuevo a partir de una versión APROBADA.
+//                                                            En STUDY_PARTICIPATION, --cambio es obligatorio: SUSTANCIAL
+//                                                            pide volver a aceptar (reconsent-required en el Backend) y
+//                                                            añade la verificación D6-ACTIVACION; EDITORIAL no pide nada
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
 //                                                            registra la aprobación real y crea las copias fijas
-//   node tools/versiones-legales.js --backend                propiedades del Backend para las versiones aprobadas
+//   node tools/versiones-legales.js --backend                propiedades del Backend: TODAS las versiones aprobadas
+//                                                            (la línea temporal que usa el reconsentimiento), cada una con
+//                                                            la URL de su copia fija en koralabs.fit
+//   node tools/versiones-legales.js --comprobar-api [API] [--sitio SITIO]
+//                                                            lo que publica GET /api/v1/legal-documents (solo lectura)
+//                                                            coincide con versiones APROBADAS, sus copias fijas y su fecha;
+//                                                            rechaza borradores, STG, otros dominios y copias alteradas
 //   node tools/versiones-legales.js --comprobar-destino DIR  DIR (otro clon, o el commit al que se quiere revertir
 //                                                            Vercel) contiene todas las copias fijas aprobadas, intactas
 //   node tools/versiones-legales.js --comprobar-publicado [SITIO]
@@ -46,6 +56,15 @@ const MANIFEST = path.join(ROOT, 'tools', 'versiones-legales.json');
 const ORIGIN = 'https://koralabs.fit';
 const PREFIX = { TERMS_OF_SERVICE: 'T', PRIVACY_POLICY: 'P', STUDY_PARTICIPATION: 'C' };
 const CLASES = ['DECISION', 'CONFIRMACION_PROPIETARIO', 'EVIDENCIA_TECNICA', 'APROBACION_FORMAL'];
+const CAMBIOS = ['EDITORIAL', 'SUSTANCIAL'];
+const API = 'https://api.koralabs.fit';
+// Lo que exige activar el reconsentimiento antes de aprobar una versión SUSTANCIAL del consentimiento (D6).
+const D6_ACTIVACION = {
+  id: 'D6-ACTIVACION',
+  descripcion: 'Cambio sustancial: el reconsentimiento debe funcionar de punta a punta en producción (Backend con reconsent-required desplegado y la pantalla de Mobile distribuida) y deben constar las decisiones D6-a a D6-d (qué es sustancial, plazo, efecto sobre los planes y uso de los datos mientras no se acepte).',
+  exige: ['EVIDENCIA_TECNICA'],
+};
+const REVISION = { id: 'REVISION-LEGAL', descripcion: 'Revisión y aprobación del texto por quien corresponda.', exige: ['APROBACION_FORMAL'] };
 const META = /<p class="legal__meta"[^>]*>[^<]*<\/p>/;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -102,7 +121,12 @@ function check({ publishable = false } = {}) {
     if (!prefix) { problems.push(`${doc.tipo}: tipo desconocido para el Backend`); continue; }
     doc.versiones.forEach((v, i) => {
       if (!new RegExp(`^${prefix}-\\d+$`).test(v.version)) problems.push(`${doc.tipo}: versión «${v.version}» con formato no válido (se espera ${prefix}-n, sin STG, QA ni otros entornos)`);
+      if (v.version.length > 20) problems.push(`${v.version}: más de 20 caracteres (el Backend guarda la versión en users.consent_version)`);
       if (seen.has(v.version)) problems.push(`${v.version}: versión repetida`);
+      if (doc.tipo === 'STUDY_PARTICIPATION' && i > 0) {
+        if (!CAMBIOS.includes(v.cambio)) problems.push(`${v.version}: falta «cambio» (EDITORIAL o SUSTANCIAL): decide si exige volver a aceptar el consentimiento`);
+        if (v.cambio === 'SUSTANCIAL' && ![...(v.pendientes || []), ...(v.resueltos || [])].some(x => x.id === D6_ACTIVACION.id)) problems.push(`${v.version}: un cambio SUSTANCIAL necesita la verificación ${D6_ACTIVACION.id}`);
+      } else if (v.cambio !== undefined) problems.push(`${v.version}: «cambio» solo se aplica a versiones nuevas del consentimiento (C-2 en adelante)`);
       seen.add(v.version);
       if (!['BORRADOR', 'APROBADO'].includes(v.estado)) problems.push(`${v.version}: estado «${v.estado}» no válido`);
       if (v.estado === 'BORRADOR' && i !== doc.versiones.length - 1) problems.push(`${v.version}: solo la versión actual puede ser un borrador`);
@@ -208,8 +232,12 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   console.log(`${v.version}: ${id} registrado.`);
 } else if (cmd === '--nueva-version') {
   const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const v = current(doc);
+  const cambio = arg('--cambio');
+  if (doc.tipo === 'STUDY_PARTICIPATION' && !CAMBIOS.includes(cambio)) fail('Falta --cambio EDITORIAL o SUSTANCIAL: un cambio sustancial del consentimiento exige volver a aceptarlo (D6).');
+  if (doc.tipo !== 'STUDY_PARTICIPATION' && cambio) fail('--cambio solo se aplica al consentimiento: una versión nueva de términos o privacidad siempre se vuelve a aceptar.');
   if (v.estado !== 'APROBADO') fail(`${v.version} todavía es un BORRADOR: edítalo y usa --huella ${doc.tipo}.`);
-  const next = { version: `${PREFIX[doc.tipo]}-${Number(v.version.split('-')[1]) + 1}`, estado: 'BORRADOR', vigenteDesde: null, referenciaAprobacion: null, pendientes: [], resueltos: [], huella: {} };
+  const next = { version: `${PREFIX[doc.tipo]}-${Number(v.version.split('-')[1]) + 1}`, estado: 'BORRADOR', vigenteDesde: null, referenciaAprobacion: null, pendientes: [{ ...REVISION }], resueltos: [], huella: {} };
+  if (cambio) { next.cambio = cambio; if (cambio === 'SUSTANCIAL') next.pendientes.push({ ...D6_ACTIVACION }); }
   doc.versiones.push(next); setMeta(doc, next); sign(doc, next); saveManifest(m);
   console.log(`Nuevo borrador ${next.version}. La copia fija de ${v.version} no cambia.`);
 } else if (cmd === '--aprobar') {
@@ -241,13 +269,51 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   if (problems.length) fail('El control de versiones no es coherente:\n' + problems.map(p => '- ' + p).join('\n'));
   const m = loadManifest(); const lines = []; let i = 0;
   for (const doc of m.documentos) {
-    const v = [...doc.versiones].reverse().find(x => x.estado === 'APROBADO');
-    if (!v) { console.error(`${doc.tipo}: sin versión aprobada; no se publica en el Backend.`); continue; }
-    const p = `fitsense.legal-documents.items[${i++}]`;
-    lines.push(`${p}.type=${doc.tipo}`, `${p}.version=${v.version}`, `${p}.title=${doc.titulo}`, `${p}.url=${ORIGIN}/${copyName(doc.es, v.version)}`,
-      `${p}.status=PUBLISHED`, `${p}.effective-from=${v.vigenteDesde}`, `${p}.approval-reference=${v.referenciaAprobacion}`);
+    // Todas las aprobadas, de la más antigua a la más reciente: el Backend calcula la vigente por fecha y necesita las
+    // anteriores para el historial de aceptaciones y para saber qué versión marcada falta por aceptar (D6).
+    const approved = doc.versiones.filter(x => x.estado === 'APROBADO');
+    if (!approved.length) { console.error(`${doc.tipo}: sin versión aprobada; no se publica en el Backend.`); continue; }
+    for (const v of approved) {
+      const p = `fitsense.legal-documents.items[${i++}]`;
+      lines.push(`${p}.type=${doc.tipo}`, `${p}.version=${v.version}`, `${p}.title=${doc.titulo}`, `${p}.url=${ORIGIN}/${copyName(doc.es, v.version)}`,
+        `${p}.status=PUBLISHED`, `${p}.effective-from=${v.vigenteDesde}`, `${p}.approval-reference=${v.referenciaAprobacion}`);
+      if (v.cambio === 'SUSTANCIAL') lines.push(`${p}.reconsent-required=true`);
+    }
   }
   console.log(lines.join('\n'));
+} else if (cmd === '--comprobar-api') {
+  // Solo lectura: GET público, sin autenticación ni datos de nadie.
+  const api = (process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : API).replace(/\/$/, '');
+  // --sitio: de dónde descargar las copias para compararlas (por omisión, la URL publicada; una réplica local en las
+  // pruebas). La URL que publica el Backend tiene que ser siempre la de koralabs.fit.
+  const site = (arg('--sitio') || ORIGIN).replace(/\/$/, '');
+  const m = loadManifest(); const problems = []; let data;
+  try {
+    const out = execFileSync('curl', ['-sS', '--max-time', '30', '--noproxy', '127.0.0.1,localhost', '-H', 'Accept: application/json', `${api}/api/v1/legal-documents`], { maxBuffer: 1 << 24 });
+    data = JSON.parse(out.toString());
+  } catch (e) { fail(`${api}/api/v1/legal-documents: no se pudo leer (${String(e.message).split('\n')[0]})`); }
+  const docs = Array.isArray(data && data.documents) ? data.documents : fail('Respuesta sin «documents».');
+  for (const d of docs) {
+    const doc = m.documentos.find(x => x.tipo === d.type);
+    const v = doc && doc.versiones.find(x => x.version === d.version);
+    const where = `${d.type} ${d.version}`;
+    if (!doc) { problems.push(`${where}: tipo desconocido`); continue; }
+    if (!v) { problems.push(`${where}: versión que no está en el manifiesto (¿staging o prueba?)`); continue; }
+    if (v.estado !== 'APROBADO') { problems.push(`${where}: el Backend publica un BORRADOR`); continue; }
+    const url = `${ORIGIN}/${copyName(doc.es, v.version)}`;
+    if (d.url !== url) problems.push(`${where}: URL «${d.url}»; debe ser la copia fija ${url}`);
+    if (d.effectiveFrom !== v.vigenteDesde) problems.push(`${where}: vigente desde ${d.effectiveFrom} en el Backend y ${v.vigenteDesde} en el manifiesto`);
+    if (d.status !== 'PUBLISHED') problems.push(`${where}: estado ${d.status}`);
+    try {
+      const copy = `${site}/${copyName(doc.es, v.version)}`;
+      const body = execFileSync('curl', ['-sS', '--fail', '--max-time', '20', '--noproxy', '127.0.0.1,localhost', copy], { maxBuffer: 1 << 24 });
+      if (sha256(body) !== (v.huellaCopia || {}).es) problems.push(`${where}: ${copy} no sirve la copia aprobada`);
+    } catch (e) { problems.push(`${where}: la copia fija no responde (${String(e.message).split('\n')[0]})`); }
+  }
+  const missing = m.documentos.filter(doc => !docs.some(d => d.type === doc.tipo) && doc.versiones.some(x => x.estado === 'APROBADO'));
+  for (const doc of missing) console.log(`Aviso: ${doc.tipo} tiene una versión aprobada que el Backend todavía no publica.`);
+  report(problems, docs.length ? `${api}: ${docs.length} documentos publicados, todos aprobados, con su copia fija intacta.`
+    : `${api}: el Backend no publica todavía ningún documento legal (lista vacía).`);
 } else if (cmd === '--comprobar-destino') {
   // Antes de revertir Vercel a un despliegue anterior, o de trasladar a otro clon: ese contenido debe incluir todas
   // las copias fijas que el Backend ya puede haber publicado y que los usuarios pueden haber aceptado.
@@ -274,6 +340,6 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   }
   report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }

@@ -80,13 +80,14 @@ try {
     const r = transfer(draft, dst); assert.strictEqual(r.code, 1); assert.match(r.out, /no están aprobados/);
     assert.strictEqual(git(dst, 'status', '--porcelain').trim(), '');
   });
-  test('la simulación copia el sitio, conserva lo propio del destino y no copia tests/ ni tools/', () => {
+  test('la simulación copia el sitio, conserva lo propio del destino y no copia tests/, tools/ ni docs/', () => {
     const dst = target();
     const r = transfer(draft, dst, '--simular'); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /SIMULACIÓN/);
     assert.ok(fs.existsSync(path.join(dst, 'eliminar-cuenta.html')));
     assert.strictEqual(fs.readFileSync(path.join(dst, 'README.md'), 'utf8'), 'Vercel\n');
     assert.ok(fs.existsSync(path.join(dst, 'kora.css')));
-    assert.ok(!fs.existsSync(path.join(dst, 'tests')) && !fs.existsSync(path.join(dst, 'tools')));
+    assert.ok(!fs.existsSync(path.join(dst, 'tests')) && !fs.existsSync(path.join(dst, 'tools')) && !fs.existsSync(path.join(dst, 'docs')));
+    assert.ok(fs.existsSync(path.join(draft, 'docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md')), 'el procedimiento D3 está en la rama');
   });
   test('no falla si el destino no tiene en/index.html', () => {
     const dst = target({ 'en/index.html': null });
@@ -113,6 +114,35 @@ try {
       assert.ok(fs.readFileSync(path.join(published, f)).equals(fs.readFileSync(path.join(approved, f))), f);
     }
     git(published, 'add', '-A'); git(published, 'commit', '-qm', 'publicación simulada');
+  });
+  test('versión nueva: T-2 aprobada se publica y T-1 sigue servida e intacta', () => {
+    const tool = path.join(approved, 'tools', 'versiones-legales.js');
+    assert.strictEqual(node(approved, tool, '--nueva-version', 'TERMS_OF_SERVICE').code, 0);
+    for (const [f, a, b] of [['terminos.html', 'El uso de Kora es gratuito.', 'El uso de Kora es gratuito durante el estudio.'], ['en/terms.html', 'Kora is free to use.', 'Kora is free to use during the study.']]) {
+      const p = path.join(approved, f); const s = fs.readFileSync(p, 'utf8'); assert.ok(s.includes(a), `${f}: no contiene «${a}»`); fs.writeFileSync(p, s.replace(a, b));
+    }
+    assert.strictEqual(node(approved, tool, '--huella', 'TERMS_OF_SERVICE').code, 0);
+    assert.strictEqual(node(approved, tool, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'APROBACION_FORMAL', '--referencia', 'SIMULACION').code, 0);
+    const a = node(approved, tool, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', '2027-06-01'); assert.strictEqual(a.code, 0, a.out);
+    git(approved, 'add', '-A'); git(approved, 'commit', '-qm', 'T-2 ficticia');
+    const t1 = fs.readFileSync(path.join(published, 'terminos-T-1.html'));
+    const r = transfer(approved, published); assert.strictEqual(r.code, 0, r.out);
+    assert.match(r.out, /contiene las 8 copias fijas aprobadas/);
+    assert.ok(fs.readFileSync(path.join(published, 'terminos-T-1.html')).equals(t1), 'T-1 cambió al publicar T-2');
+    assert.match(fs.readFileSync(path.join(published, 'terminos.html'), 'utf8'), /data-version="T-2"/);
+    git(published, 'add', '-A'); git(published, 'commit', '-qm', 'publicación T-2 simulada');
+    const backend = node(approved, tool, '--backend').out;
+    assert.match(backend, /version=T-1/); assert.match(backend, /version=T-2/);
+  });
+  test('reversión: volver al commit anterior perdería T-2 y se detecta; restaurar las copias fijas lo deja seguro', () => {
+    const tool = path.join(approved, 'tools', 'versiones-legales.js');
+    git(published, 'revert', '--no-edit', 'HEAD');
+    let r = node(approved, tool, '--comprobar-destino', published); assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /terminos-T-2\.html: no existe en el destino; quedaría inaccesible la versión T-2/);
+    git(published, 'checkout', 'HEAD~1', '--', 'terminos-T-2.html', 'en/terms-T-2.html');
+    r = node(approved, tool, '--comprobar-destino', published); assert.strictEqual(r.code, 0, r.out);
+    assert.match(fs.readFileSync(path.join(published, 'terminos.html'), 'utf8'), /data-version="T-1"/, 'la página vigente vuelve a T-1');
+    git(published, 'add', '-A'); git(published, 'commit', '-qm', 'reversión segura simulada');
   });
   test('se niega si la rama perdió o alteró una copia fija ya publicada', () => {
     fs.rmSync(path.join(approved, 'en/privacy-P-1.html'));

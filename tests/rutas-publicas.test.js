@@ -96,6 +96,16 @@ test('ninguna página publicada apunta a localhost ni a un Backend que no sea el
   }
 });
 
+test('eliminación: describe lo mismo que la política (exportaciones destruidas a mano, sin «excepciones legales» que no existen)', () => {
+  for (const [f, manual] of [['eliminar-cuenta.html', /destruyen esos archivos y generan una nueva que no te incluye; este proceso no es automático/], ['en/delete-account.html', /destroy those files and generate a new one that does not include you; this process is not automatic/]]) {
+    const s = read(f);
+    assert.match(s, manual, f);
+    assert.doesNotMatch(s, /excepciones legales|legal exceptions/i, `${f}: alude a excepciones legales que la política no describe`);
+    assert.doesNotMatch(s, /no quedan copias|no copies remain/i, `${f}: afirma que no quedan copias (D2 sigue pendiente)`);
+    assert.match(s, /<form[^>]*>/, `${f}: el formulario de eliminación por correo debe seguir ahí`);
+    assert.doesNotMatch(s, /type="password"/, `${f}: el formulario web no pide contraseña`);
+  }
+});
 test('portada: estudio por invitación, sin tiendas ni promoción de descarga (ES y EN)', () => {
   for (const [f, words] of [['index.html', ['Solo por invitación', 'Firebase App Distribution', 'UPC', 'consentimiento.html', 'support@koralabs.fit']],
     ['en/index.html', ['By invitation only', 'Firebase App Distribution', 'UPC', 'consent.html', 'support@koralabs.fit']]]) {

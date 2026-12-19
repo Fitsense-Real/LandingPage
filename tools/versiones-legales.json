@@ -14,6 +14,13 @@
           "referenciaAprobacion": null,
           "pendientes": [
             {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop calcula pendingDocuments para términos y privacidad, pero no consta en qué versión distribuida ni contra qué Backend se ha comprobado.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            },
+            {
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
               "exige": [
@@ -45,11 +52,17 @@
               "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
               "clase": "DECISION",
               "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "HECHO-REGLAS-RESPALDO",
+              "descripcion": "Los planes se generan con IA o, si la IA está apagada, falla o el borrador no supera los validadores, con el motor de reglas (generation_source RULE_ENGINE). Backend prevé producción con FITSENSE_AI_ENABLED=false mientras no se resuelvan D6, D7 y la brecha QINS.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
             }
           ],
           "huella": {
-            "es": "c364c3c009a2dc92e13be0d479c11f7573d3ac9c510c9e9fdcc5817acb8eeb4a",
-            "en": "87b4b2c7f71f86d82282ff2ca066a5059e69e5c05886a3a05f89d63ce27f1f49"
+            "es": "fa9bb05bc6cbdd5db082abcac284c878e72575562f86a1339cade23d894a8113",
+            "en": "c51860bb9386adba8cdad3956c08a0869d7abc36045c901a634bf9e0140e2cb6"
           }
         }
       ]
@@ -68,7 +81,7 @@
           "pendientes": [
             {
               "id": "D4-IDENTIFICACION",
-              "descripcion": "Documento de identidad y domicilio del responsable del tratamiento, para la política.",
+              "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
               "exige": [
                 "CONFIRMACION_PROPIETARIO",
                 "APROBACION_FORMAL"
@@ -76,17 +89,24 @@
             },
             {
               "id": "D4-ANPD",
-              "descripcion": "Inscripción del banco de datos ante la Autoridad Nacional de Protección de Datos Personales, o constancia de la asesoría legal sobre si procede.",
+              "descripcion": "Inscripción del banco de datos en el Registro Nacional de Protección de Datos Personales (trámite gratuito y en línea; según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos) o constancia de la asesoría legal de que no procede. El carácter académico o no comercial del estudio no basta para darlo por cerrado.",
               "exige": [
                 "APROBACION_FORMAL"
               ]
             },
             {
               "id": "D7-REGIONES",
-              "descripcion": "Región en la que Replicate y Firebase procesan los datos; otros lugares en los que Railway, Resend, Replicate y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos); garantías de la transferencia internacional.",
+              "descripcion": "Lugar en el que Replicate, OpenAI y Firebase procesan los datos y cuánto tiempo los conservan; si Replicate traslada las solicitudes a OpenAI (hoy solo inferido por Backend); otros lugares en los que Railway, Resend, Replicate, OpenAI y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos).",
               "exige": [
                 "EVIDENCIA_TECNICA",
                 "CONFIRMACION_PROPIETARIO"
+              ]
+            },
+            {
+              "id": "D7-GARANTIAS",
+              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio.",
+              "exige": [
+                "APROBACION_FORMAL"
               ]
             },
             {
@@ -98,15 +118,29 @@
               ]
             },
             {
+              "id": "D2-RESPALDO-MANUAL",
+              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8.",
+              "exige": [
+                "DECISION"
+              ]
+            },
+            {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Definir el plazo, la persona responsable y la evidencia de destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. Procedimiento documentado por Backend: destruir y exportar de nuevo. No es automático.",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "exige": [
                 "DECISION"
               ]
             },
             {
               "id": "D7-M1-M3",
-              "descripcion": "Comprobar el despliegue efectivo de M1 y M3 en producción y qué datos recibe Replicate; hasta entonces no se describen.",
+              "descripcion": "M1/M3 están implementados en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegados: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción y, entonces, retirar de la sección 5 la frase sobre los textos libres.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            },
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Comprobar, con la versión de la app distribuida por Firebase App Distribution y el Backend de producción, que una versión nueva publicada de términos o privacidad se pide aceptar de forma expresa y queda registrada (sección 12). Mobile develop calcula pendingDocuments para términos y privacidad, pero no consta en qué versión distribuida ni contra qué Backend se ha comprobado.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -209,11 +243,29 @@
               "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
               "clase": "DECISION",
               "referencia": "Autorizado por el propietario, 17/12/2026"
+            },
+            {
+              "id": "HECHO-REGLAS-RESPALDO",
+              "descripcion": "Los planes se generan con IA o, si la IA está apagada, falla o el borrador no supera los validadores, con el motor de reglas (generation_source RULE_ENGINE). Backend prevé producción con FITSENSE_AI_ENABLED=false mientras no se resuelvan D6, D7 y la brecha QINS.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
+            },
+            {
+              "id": "HECHO-MODELO-LUNA",
+              "descripcion": "El modelo por defecto en Backend generation es openai/gpt-5.6-luna en Replicate (PR #127); gpt-5-mini fue retirado por el proveedor. Producción (main 27800dc) no contiene el cambio y sigue con gpt-5-mini por defecto. Flujo Kora → Replicate → OpenAI: inferido por Backend, no confirmado (ver D7-REGIONES).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
+            },
+            {
+              "id": "HECHO-DATOS-IA",
+              "descripcion": "Datos que recibe el modelo según el código: edad, sexo biológico, estatura, peso y peso objetivo, nivel, tipo de objetivo, equipamiento, disponibilidad, lugar, resumen de la semana anterior y ejercicios elegibles; sin nombre, correo ni identificador. En producción (main) también goal_text y health_notes; generation (M1/M3, PR #119) los retira.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanInputSnapshot.java (GEN-IN-1.13); generation 9bbc1454 docs/FitSense/minimizacion/M1_M3_CONTEXTO_IA_SIN_TEXTO_LIBRE.md (GEN-IN-1.14); leído el 19/12/2026"
             }
           ],
           "huella": {
-            "es": "9cf6a0e0a8c5d019b1b81f14dea078b7b1df16d8cfcef2e33ef87497bafa5017",
-            "en": "a7737fa11b7aa77ff10c7fe4941af64d29b4d8877f23ed87b8bb2921a86d4d4c"
+            "es": "d0c4c06932e43e5f87dee3e13922ad553815292cd260a502285723cd11eeb15b",
+            "en": "1740aea75e5698dec3aaa398ced78e424b14c2be2d5e9e6db9d45d1332374237"
           }
         }
       ]
@@ -247,14 +299,14 @@
             },
             {
               "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Definir el plazo, la persona responsable y la evidencia de destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. Procedimiento documentado por Backend: destruir y exportar de nuevo. No es automático.",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "exige": [
                 "DECISION"
               ]
             },
             {
               "id": "D6-RECONSENTIMIENTO",
-              "descripcion": "Volver a pedir el consentimiento del estudio ante una versión C nueva. Coordinado con Mobile y Backend el 16/12/2026: Backend rechaza aceptar STUDY_PARTICIPATION después del registro y da por válido cualquier consentimiento anterior; Mobile no lo incluye en pendingDocuments.",
+              "descripcion": "Estado al 19/12/2026. Backend: reconsentimiento implementado (PR #126, merge f645d936 en generation 9bbc1454), apagado por defecto y sin desplegar (main 27800dc). Mobile: sin pantalla de reconsentimiento (D6_RECONSENTIMIENTO.md §9.3; la PR #56 solo añade salidas sin aceptar). Faltan el despliegue de Backend, la pantalla de Mobile distribuida y las decisiones D6-a, b, c, d y g. Backend considera que D6 no bloquea publicar C-1 (cierre_tecnico_integral/00 §6.4): decisión del propietario.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -333,11 +385,29 @@
               "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
               "clase": "DECISION",
               "referencia": "Autorizado por el propietario, 17/12/2026"
+            },
+            {
+              "id": "HECHO-MODELO-LUNA",
+              "descripcion": "El modelo por defecto en Backend generation es openai/gpt-5.6-luna en Replicate (PR #127); gpt-5-mini fue retirado por el proveedor. Producción (main 27800dc) no contiene el cambio y sigue con gpt-5-mini por defecto. Flujo Kora → Replicate → OpenAI: inferido por Backend, no confirmado (ver D7-REGIONES).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
+            },
+            {
+              "id": "D6-IMPLEMENTACION-BACKEND",
+              "descripcion": "Backend generation incluye reconsent-required por versión de STUDY_PARTICIPATION (exige PUBLISHED con approval-reference), studyReconsent en GET /api/v1/consents y la evidencia BOTON_RECONSENTIR; apagado por defecto y sin desplegar. No acredita que funcione en producción.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend PR #126 (merge f645d936), DocumentosLegales.java y ConsentimientoService.java en generation 9bbc1454; leído el 19/12/2026"
+            },
+            {
+              "id": "D6-TEXTO-EDITORIAL-SUSTANCIAL",
+              "descripcion": "El consentimiento distingue cambios editoriales (nueva versión sin volver a aceptar) y sustanciales (aceptación expresa en una pantalla propia), coherente con reconsent-required del Backend y con la postura de Mobile (pantalla propia; decide Backend con studyReconsent). La herramienta exige clasificar cada versión C nueva como EDITORIAL o SUSTANCIAL.",
+              "clase": "DECISION",
+              "referencia": "Orden del propietario de cierre integral, 19/12/2026 (punto 4)"
             }
           ],
           "huella": {
-            "es": "3c20586612e3fa67d0e354dd85b50832970c40ec108eabcd85247998e929918d",
-            "en": "6d43ca43d0fa91484c224284db6f32c4be6723e9c86b82a2a1940b1dafbbaccc"
+            "es": "548b0ddc4534b9a0e435596e403774970efe9638849dd1eba82dd20377ec0be5",
+            "en": "83ca6a744d6ac5b88b431af42fd90b4fc4aa59f7eb2a52be48d521f30e349013"
           }
         }
       ]

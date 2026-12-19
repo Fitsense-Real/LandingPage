@@ -41,7 +41,7 @@ const clearPending = (dir, f) => { const p = path.join(dir, f); fs.writeFileSync
 const results = [];
 function test(name, fn) {
   try { fn(); results.push('ok'); console.log('ok    ' + name); }
-  catch (e) { results.push('FALLO'); console.log('FALLO ' + name + '\n      ' + e.message.split('\n')[0]); }
+  catch (e) { results.push('FALLO'); console.log('FALLO ' + name + '\n      ' + (process.env.DETALLE ? e.message : e.message.split('\n')[0])); }
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'versiones-legales.json'), 'utf8'));
@@ -135,6 +135,40 @@ test('ningún documento aprobado sin referencia real: hoy no hay ninguno aprobad
   }
 });
 
+test('repositorio: IA descrita según el estado real (Luna vía Replicate, motor de reglas, textos libres aún enviados en producción)', () => {
+  const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const [f, re] of [
+    ['privacidad.html', [/GPT-5\.6 Luna, desarrollado por OpenAI, que se ejecuta a través de Replicate/, /motor de reglas/, /No le enviamos tu nombre, tu correo electrónico ni el identificador de tu cuenta/, /En la versión actual del servidor también se envían los textos que escribes libremente/]],
+    ['en/privacy.html', [/GPT-5\.6 Luna, developed by OpenAI and run through Replicate/, /rules engine/, /We do not send it your name, your email address or your account identifier/, /In the current version of the server, the texts you write freely/]],
+    ['terminos.html', [/motor de reglas/]], ['en/terms.html', [/rules engine/]],
+    ['consentimiento.html', [/GPT-5\.6 Luna/, /fuera del Perú/]], ['en/consent.html', [/GPT-5\.6 Luna/, /outside Peru/]],
+  ]) for (const r of re) assert.match(txt(f), r, `${f}: ${r}`);
+  for (const f of DOCS) assert.doesNotMatch(txt(f), /gpt-5-mini|GPT-5 mini/i, `${f}: nombra el modelo retirado`);
+  const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
+  for (const id of ['HECHO-MODELO-LUNA', 'HECHO-DATOS-IA', 'HECHO-REGLAS-RESPALDO']) assert.strictEqual((p1.resueltos.find(r => r.id === id) || {}).clase, 'EVIDENCIA_TECNICA', id);
+  assert.match(p1.pendientes.find(p => p.id === 'D7-M1-M3').descripcion, /no desplegados/);
+});
+test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir datos sensibles ni dar nada por cerrado', () => {
+  const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
+  for (const [v, id, exige] of [['P-1', 'D2-RESPALDO-MANUAL', ['DECISION']], ['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']], ['T-1', 'D6-ACEPTACION-APP', ['EVIDENCIA_TECNICA']], ['P-1', 'D6-ACEPTACION-APP', ['EVIDENCIA_TECNICA']]]) {
+    const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: falta ${id}`); assert.deepStrictEqual(p.exige, exige, id);
+  }
+  assert.match(pend['P-1'].find(p => p.id === 'D4-ANPD').descripcion, /no basta para darlo por cerrado/);
+  for (const f of ['privacidad.html', 'en/privacy.html']) {
+    assert.match(txt(f), /data-pendiente="D2"/, `${f}: falta D2 (respaldo manual previsto antes de actualizar el servidor)`);
+    assert.doesNotMatch(txt(f), /no quedan copias de la base de datos|no database copies with your data remain/, `${f}: afirma que no quedan copias pese al respaldo manual previsto`);
+    assert.doesNotMatch(txt(f), /documento de identidad|DNI|identity document/i, `${f}: pide publicar el documento de identidad`);
+  }
+  for (const f of ['consentimiento.html', 'en/consent.html']) {
+    assert.match(txt(f), /data-pendiente="D6"/, `${f}: D6 sin marca`);
+    assert.match(txt(f), /Cambios editoriales|Editorial changes/); assert.match(txt(f), /Cambios sustanciales|Substantial changes/);
+    assert.match(txt(f), /<h2>11\. (Declaración de consentimiento|Statement of consent)<\/h2>/);
+    const plain = txt(f).replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
+    assert.doesNotMatch(plain, /reconsentimiento (está|ya) activ|reconsent(ing)? is (now )?active/i, `${f}: afirma que el reconsentimiento está activo`);
+  }
+});
+
 
 // Servidor estático mínimo para --comprobar-publicado; responde 404 a lo que no existe.
 function serve(dir) {
@@ -182,7 +216,7 @@ try {
     assert.strictEqual(run(dir, '--comprobar').code, 0);
   });
   test('simulación: no se aprueba con verificaciones pendientes; --verificar exige una referencia y un pendiente existente', () => {
-    assert.match(run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'X', '--vigente', '2027-01-15').out, /verificaciones pendientes: REVISION-LEGAL/);
+    assert.match(run(dir, '--aprobar', 'TERMS_OF_SERVICE', '--referencia', 'X', '--vigente', '2027-01-15').out, /verificaciones pendientes: .*REVISION-LEGAL/);
     assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'APROBACION_FORMAL').out, /Falta --referencia/);
     assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'NO-EXISTE', '--clase', 'DECISION', '--referencia', 'X').out, /no tiene la verificación pendiente/);
     verifyAll(dir, 'TERMS_OF_SERVICE');
@@ -222,6 +256,28 @@ try {
     assert.match(out, /items\[0\]\.status=PUBLISHED/);
     assert.match(out, /items\[0\]\.effective-from=2028-02-29/);
     assert.doesNotMatch(out, /type=(PRIVACY_POLICY|STUDY_PARTICIPATION)/);
+  });
+  test('API: --comprobar-api acepta solo versiones aprobadas con su copia fija de koralabs.fit (staging, borradores y copias alteradas se rechazan)', () => {
+    const site = fs.mkdtempSync(path.join(os.tmpdir(), 'kora-api-')); extra.push(site);
+    fs.cpSync(dir, site, { recursive: true });
+    fs.mkdirSync(path.join(site, 'api/v1'), { recursive: true });
+    const doc = o => ({ type: 'TERMS_OF_SERVICE', version: 'T-1', title: 'Términos y condiciones', url: 'https://koralabs.fit/terminos-T-1.html', status: 'PUBLISHED', effectiveFrom: '2028-02-29', requiredForSignup: false, ...o });
+    const put = docs => fs.writeFileSync(path.join(site, 'api/v1/legal-documents'), JSON.stringify({ enforcedOnSignup: false, privacyRecord: 'ACEPTACION', documents: docs }));
+    const s = serve(site);
+    try {
+      const api = (...a) => run(dir, '--comprobar-api', s.url, '--sitio', s.url, ...a);
+      put([]); let r = api(); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /no publica todavía ningún documento/); assert.match(r.out, /TERMS_OF_SERVICE tiene una versión aprobada que el Backend todavía no publica/);
+      put([doc()]); r = api(); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /1 documentos publicados, todos aprobados/);
+      for (const [o, msg] of [
+        [{ version: 'T-1-STG' }, /no está en el manifiesto/],
+        [{ url: 'https://staging.koralabs.fit/terminos-T-1.html' }, /debe ser la copia fija https:\/\/koralabs\.fit\/terminos-T-1\.html/],
+        [{ url: 'https://koralabs.fit/terminos.html' }, /debe ser la copia fija/],
+        [{ effectiveFrom: '2028-03-01' }, /vigente desde 2028-03-01 en el Backend/],
+        [{ type: 'PRIVACY_POLICY', version: 'P-1', url: 'https://koralabs.fit/privacidad-P-1.html' }, /publica un BORRADOR/],
+      ]) { put([doc(o)]); r = api(); assert.strictEqual(r.code, 1, JSON.stringify(o)); assert.match(r.out, msg); }
+      put([doc()]); edit(site, 'terminos-T-1.html', 'Vigente desde el 29', 'Vigente desde el 28');
+      r = api(); assert.strictEqual(r.code, 1); assert.match(r.out, /no sirve la copia aprobada/);
+    } finally { s.child.kill(); }
   });
   test('simulación: cambiar la fecha visible de una copia fija se detecta', () => {
     const before = readF(dir, 'terminos-T-1.html');
@@ -293,9 +349,50 @@ try {
     assert.ok(readF(dir, 'terminos.html').includes('data-version="T-2"'));
     assert.strictEqual(run(dir, '--comprobar').code, 0);
     assert.match(run(dir, '--backend').out, /version=T-1/);
+    assert.deepStrictEqual(JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[0].versiones[1].pendientes.map(p => p.id), ['REVISION-LEGAL'], 'una versión nueva empieza con la revisión legal pendiente');
     assert.strictEqual(run(dir, '--comprobar-destino', dir).code, 0);
+    const intact = readF(dir, 'terminos-T-1.html');
     edit(dir, 'terminos-T-1.html', 'El uso de Kora es gratuito por ahora.', 'Texto alterado.');
     assert.match(run(dir, '--comprobar').out, /terminos-T-1\.html: la copia fija de una versión aprobada cambió/);
+    fs.writeFileSync(path.join(dir, 'terminos-T-1.html'), intact);
+    assert.strictEqual(run(dir, '--comprobar').code, 0);
+  });
+  test('D6: una versión nueva del consentimiento exige decidir si el cambio es EDITORIAL o SUSTANCIAL', () => {
+    for (const f of ['consentimiento.html', 'en/consent.html']) clearPending(dir, f);
+    assert.strictEqual(run(dir, '--huella', 'STUDY_PARTICIPATION').code, 0);
+    verifyAll(dir, 'STUDY_PARTICIPATION');
+    let r = run(dir, '--aprobar', 'STUDY_PARTICIPATION', '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', '2028-03-01'); assert.strictEqual(r.code, 0, r.out);
+    assert.match(run(dir, '--nueva-version', 'STUDY_PARTICIPATION').out, /Falta --cambio EDITORIAL o SUSTANCIAL/);
+    assert.match(run(dir, '--nueva-version', 'STUDY_PARTICIPATION', '--cambio', 'MENOR').out, /Falta --cambio/);
+    assert.match(run(dir, '--nueva-version', 'TERMS_OF_SERVICE', '--cambio', 'EDITORIAL').out, /solo se aplica al consentimiento/);
+    r = run(dir, '--nueva-version', 'STUDY_PARTICIPATION', '--cambio', 'SUSTANCIAL'); assert.strictEqual(r.code, 0, r.out);
+    const c2 = JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[2].versiones[1];
+    assert.strictEqual(c2.cambio, 'SUSTANCIAL'); assert.deepStrictEqual(c2.pendientes.map(p => p.id), ['REVISION-LEGAL', 'D6-ACTIVACION']);
+    assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D6-ACTIVACION', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
+    assert.match(run(dir, '--aprobar', 'STUDY_PARTICIPATION', '--referencia', 'X', '--vigente', '2028-06-01').out, /D6-ACTIVACION/);
+    const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
+    let m = JSON.parse(before); delete m.documentos[2].versiones[1].cambio; fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(dir, '--comprobar').out, /C-2: falta «cambio»/);
+    m = JSON.parse(before); m.documentos[2].versiones[1].pendientes = m.documentos[2].versiones[1].pendientes.filter(p => p.id !== 'D6-ACTIVACION'); fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(dir, '--comprobar').out, /SUSTANCIAL necesita la verificación D6-ACTIVACION/);
+    m = JSON.parse(before); m.documentos[0].versiones[0].cambio = 'EDITORIAL'; fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(dir, '--comprobar').out, /«cambio» solo se aplica a versiones nuevas del consentimiento/);
+    fs.writeFileSync(mf, before);
+    assert.strictEqual(run(dir, '--comprobar').code, 0);
+  });
+  test('D6: el Backend recibe todas las versiones aprobadas y reconsent-required solo en un cambio SUSTANCIAL aprobado', () => {
+    verifyAll(dir, 'STUDY_PARTICIPATION');
+    const r = run(dir, '--aprobar', 'STUDY_PARTICIPATION', '--referencia', 'SIMULACION-NO-ES-UNA-APROBACION', '--vigente', '2028-06-01'); assert.strictEqual(r.code, 0, r.out);
+    const out = run(dir, '--backend').out;
+    const items = {}; for (const [, i, k, v] of out.matchAll(/items\[(\d+)\]\.([a-z-]+)=(.*)/g)) (items[i] = items[i] || {})[k] = v;
+    const cs = Object.values(items).filter(x => x.type === 'STUDY_PARTICIPATION');
+    assert.deepStrictEqual(cs.map(x => x.version), ['C-1', 'C-2']);
+    assert.deepStrictEqual(cs.map(x => x['reconsent-required']), [undefined, 'true']);
+    assert.deepStrictEqual(cs.map(x => x.url), ['https://koralabs.fit/consentimiento-C-1.html', 'https://koralabs.fit/consentimiento-C-2.html']);
+    assert.ok(Object.values(items).every(x => x.status === 'PUBLISHED' && x['approval-reference'] && /^[TPC]-\d+$/.test(x.version)));
+    assert.doesNotMatch(out, /reconsent-grace-days/, 'el plazo (D6-b) no lo decide la herramienta');
+    const ed = run(dir, '--nueva-version', 'STUDY_PARTICIPATION', '--cambio', 'EDITORIAL'); assert.strictEqual(ed.code, 0, ed.out);
+    assert.deepStrictEqual(JSON.parse(readF(dir, 'tools/versiones-legales.json')).documentos[2].versiones[2].pendientes.map(p => p.id), ['REVISION-LEGAL']);
   });
 } finally {
   for (const d of [dir, ...extra]) fs.rmSync(d, { recursive: true, force: true });

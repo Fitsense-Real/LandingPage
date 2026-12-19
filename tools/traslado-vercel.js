@@ -11,7 +11,7 @@
 // `tools/versiones-legales.js --publicable` pase: documentos aprobados y sin decisiones pendientes.
 // Conserva lo propio del repositorio de Vercel: su README, su .gitignore, los archivos que solo existen allí
 // y la ausencia del script de redirección /en → /en/ en en/index.html.
-// No se copian tests/, tools/ ni .vercelignore: no forman parte del sitio.
+// No se copian tests/, tools/, docs/ ni .vercelignore: no forman parte del sitio.
 // Las copias fijas de versiones aprobadas (terminos-T-1.html…) solo se añaden: si el destino tiene alguna que falte o
 // sea distinta aquí, el traslado se detiene, porque publicarlo dejaría sin texto una versión que los usuarios aceptaron.
 // Después de copiar comprueba con `versiones-legales.js --comprobar-destino` que el clon las contiene todas, intactas.
@@ -51,7 +51,7 @@ const lost = git(target, 'ls-files').split('\n').filter(f => FIXED_COPY.test(f))
 if (lost.length) fail('No se traslada: el destino publica copias fijas de versiones legales que esta rama no tiene o tiene distintas:\n'
   + lost.map(f => '  ' + f).join('\n') + '\nRecupéralas en esta rama tal como están publicadas: los usuarios pueden haberlas aceptado.');
 
-const files = git(ROOT, 'ls-files').split('\n').filter(f => f && !f.startsWith('tests/') && !f.startsWith('tools/') && !KEEP_TARGET.has(f));
+const files = git(ROOT, 'ls-files').split('\n').filter(f => f && !f.startsWith('tests/') && !f.startsWith('tools/') && !f.startsWith('docs/') && !KEEP_TARGET.has(f));
 const changed = [];
 for (const f of files) {
   let data = fs.readFileSync(path.join(ROOT, f));
