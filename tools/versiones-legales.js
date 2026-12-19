@@ -147,6 +147,9 @@ function check({ publishable = false } = {}) {
         problems.push(`${v.version}: un BORRADOR no tiene fecha de vigencia ni referencia de aprobación`);
       }
     });
+    // El Backend toma como vigente la PUBLISHED de effective-from más reciente: dos con la misma fecha empatan.
+    const dates = doc.versiones.filter(x => x.estado === 'APROBADO' && validDate(x.vigenteDesde)).map(x => x.vigenteDesde);
+    for (let k = 1; k < dates.length; k++) if (dates[k] <= dates[k - 1]) problems.push(`${doc.tipo}: las versiones aprobadas deben tener fechas de vigencia crecientes (${dates[k - 1]} y ${dates[k]}); el Backend no puede elegir la vigente`);
     for (const c of approvedCopies({ documentos: [doc] })) {
       if (!fs.existsSync(path.join(ROOT, c.file))) { problems.push(`${c.file}: falta la copia fija de la versión aprobada`); continue; }
       const html = read(c.file);
@@ -246,6 +249,8 @@ if (cmd === '--comprobar' || cmd === '--publicable') {
   if (v.estado !== 'BORRADOR') fail(`${v.version} ya está APROBADO.`);
   if (!ref) fail('Falta --referencia: la referencia real de la aprobación (acta, resolución o correo).');
   if (!validDate(from)) fail(`--vigente debe ser una fecha AAAA-MM-DD que exista («${from}» no lo es).`);
+  const prev = doc.versiones.filter(x => x.estado === 'APROBADO').map(x => x.vigenteDesde).sort().pop();
+  if (prev && from <= prev) fail(`--vigente debe ser posterior a ${prev}, la vigencia de la versión aprobada anterior: el Backend elige la vigente por fecha.`);
   if (v.pendientes.length) fail(`${v.version} tiene verificaciones pendientes: ${v.pendientes.map(p => p.id).join(', ')}. Resuélvelas con --verificar.`);
   const before = check().filter(p => p.includes(doc.es) || p.includes(doc.en) || p.startsWith(v.version));
   if (before.length) fail('Antes de aprobar, corrige:\n' + before.map(p => '- ' + p).join('\n'));

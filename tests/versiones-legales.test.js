@@ -370,11 +370,14 @@ try {
     assert.strictEqual(c2.cambio, 'SUSTANCIAL'); assert.deepStrictEqual(c2.pendientes.map(p => p.id), ['REVISION-LEGAL', 'D6-ACTIVACION']);
     assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D6-ACTIVACION', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
     assert.match(run(dir, '--aprobar', 'STUDY_PARTICIPATION', '--referencia', 'X', '--vigente', '2028-06-01').out, /D6-ACTIVACION/);
+    assert.match(run(dir, '--aprobar', 'STUDY_PARTICIPATION', '--referencia', 'X', '--vigente', '2028-03-01').out, /posterior a 2028-03-01/, 'misma fecha que C-1: el Backend no sabría cuál es la vigente');
     const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
     let m = JSON.parse(before); delete m.documentos[2].versiones[1].cambio; fs.writeFileSync(mf, JSON.stringify(m));
     assert.match(run(dir, '--comprobar').out, /C-2: falta «cambio»/);
     m = JSON.parse(before); m.documentos[2].versiones[1].pendientes = m.documentos[2].versiones[1].pendientes.filter(p => p.id !== 'D6-ACTIVACION'); fs.writeFileSync(mf, JSON.stringify(m));
     assert.match(run(dir, '--comprobar').out, /SUSTANCIAL necesita la verificación D6-ACTIVACION/);
+    m = JSON.parse(before); Object.assign(m.documentos[2].versiones[1], { estado: 'APROBADO', vigenteDesde: '2028-03-01', referenciaAprobacion: 'X', pendientes: [] }); fs.writeFileSync(mf, JSON.stringify(m));
+    assert.match(run(dir, '--comprobar').out, /fechas de vigencia crecientes \(2028-03-01 y 2028-03-01\)/);
     m = JSON.parse(before); m.documentos[0].versiones[0].cambio = 'EDITORIAL'; fs.writeFileSync(mf, JSON.stringify(m));
     assert.match(run(dir, '--comprobar').out, /«cambio» solo se aplica a versiones nuevas del consentimiento/);
     fs.writeFileSync(mf, before);
