@@ -51,6 +51,36 @@
               "descripcion": "Los planes se generan con IA o, si la IA está apagada, falla o el borrador no supera los validadores, con el motor de reglas (generation_source RULE_ENGINE). Backend prevé producción con FITSENSE_AI_ENABLED=false mientras no se resuelvan D6, D7 y la brecha QINS.",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
             }
           ],
           "huella": {
@@ -257,6 +287,48 @@
               "descripcion": "Datos que recibe el modelo según el código: edad, sexo biológico, estatura, peso y peso objetivo, nivel, tipo de objetivo, equipamiento, disponibilidad, lugar, resumen de la semana anterior y ejercicios elegibles; sin nombre, correo ni identificador. En producción (main) también goal_text y health_notes; generation (M1/M3, PR #119) los retira.",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "Backend main 27800dc PlanInputSnapshot.java (GEN-IN-1.13); generation 9bbc1454 docs/FitSense/minimizacion/M1_M3_CONTEXTO_IA_SIN_TEXTO_LIBRE.md (GEN-IN-1.14); leído el 19/12/2026"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-DATOS",
+              "descripcion": "Datos que se recopilan: nombres, apellidos, correo y fecha de nacimiento; sexo biológico, estatura y peso; objetivos, disponibilidad y hábitos; restricciones físicas, molestias y reportes de dolor; ejercicios realizados, esfuerzo percibido y adherencia. Finalidades: personalizar los entrenamientos, aplicar medidas de seguridad y evaluar el estudio.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-SEGURIDAD",
+              "descripcion": "La información viaja cifrada entre la app y el servidor, y el acceso a la base de datos está limitado al equipo. A la pregunta, que cubría las dos afirmaciones, el propietario respondió «sí, es cierto, la información va cifrada», y no objetó la precisión posterior sobre el acceso. Es una confirmación, no una auditoría de seguridad.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:33–04:35 UTC"
             }
           ],
           "huella": {
@@ -292,14 +364,6 @@
               "descripcion": "Referencia documental (resolución, acta o constancia) de la aprobación del proyecto de tesis por la UPC. La confirmación del propietario no la sustituye.",
               "exige": [
                 "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "D5-ETICA",
-              "descripcion": "Constancia de revisión por un comité de ética, o decisión documentada de no mencionarla. Sin constancia, el texto no atribuye ninguna aprobación a un comité.",
-              "exige": [
-                "APROBACION_FORMAL",
-                "DECISION"
               ]
             },
             {
@@ -407,11 +471,53 @@
               "descripcion": "C-1 es la versión inicial del consentimiento: se acepta al registrarse y se evalúa con independencia del reconsentimiento, que solo se aplica a versiones sustanciales posteriores. La sección 10 se compromete a no publicar una versión sustancial mientras la app no pueda pedir aceptarla y no estén definidos sus efectos; la herramienta lo exige con D6-ACTIVACION en toda C-n SUSTANCIAL. Estado del mecanismo al 19/12/2026: Backend PR #126 en generation 9bbc1454, apagado y sin desplegar; Mobile develop 0644469 (PR #57) con la pantalla desactivada en compilación, sin fusionar en main ni distribuir; decisiones D6-a a D6-d y D6-g pendientes.",
               "clase": "DECISION",
               "referencia": "Orden del propietario de cierre definitivo, 19/12/2026 (evaluar C-1 independientemente del reconsentimiento)"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-DATOS",
+              "descripcion": "Datos que se recopilan: nombres, apellidos, correo y fecha de nacimiento; sexo biológico, estatura y peso; objetivos, disponibilidad y hábitos; restricciones físicas, molestias y reportes de dolor; ejercicios realizados, esfuerzo percibido y adherencia. Finalidades: personalizar los entrenamientos, aplicar medidas de seguridad y evaluar el estudio.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D5-ETICA",
+              "descripcion": "Constancia de revisión por un comité de ética, o decisión documentada de no mencionarla. Sin constancia, el texto no atribuye ninguna aprobación a un comité.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC: «No presentar a la UPC como responsable de la aplicación ni inventar obligaciones o intervenciones institucionales que no existen». Decisión de no mencionar una revisión ética sin constancia: no afirma ni niega que exista"
             }
           ],
           "huella": {
-            "es": "bc49ed60aad395e2ac9a5b38e2db4ca8fe475924494cea5af6b71874ec7b8b1c",
-            "en": "fec2757d6504875a02614f8a5ff44705bd6c8c160480264153ca5aaa3c687821"
+            "es": "a534d82b6bfe5ac2056bb3f383d779e6ea91d93e072455ebeb5164719fc20cd9",
+            "en": "99c25151942b7e9a5808751515949e4283afa95941759414c184cdc242f72bd1"
           },
           "antesDeDistribuir": [
             {

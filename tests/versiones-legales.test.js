@@ -105,8 +105,15 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   for (const v of ['T-1', 'P-1', 'C-1']) assert.strictEqual(get(v, 'CONF-DISTRIBUCION').clase, 'DECISION');
   assert.strictEqual(get('P-1', 'D3-PROCEDIMIENTO-DOCUMENTADO').clase, 'EVIDENCIA_TECNICA');
   assert.deepStrictEqual(all.filter(r => r.clase === 'APROBACION_FORMAL'), [], 'hoy no existe ninguna aprobación formal registrada');
+  // Decisiones del 29/11/2026: se registran con su origen y no se vuelven a pedir.
+  for (const v of ['T-1', 'P-1', 'C-1']) for (const [id, clase] of [['D29-DOCUMENTOS', 'DECISION'], ['D29-RETIRO-ELIMINACION', 'CONFIRMACION_PROPIETARIO'], ['D29-SALUD', 'DECISION'], ['D29-EDAD', 'DECISION'], ['D29-LEYES', 'DECISION']]) {
+    const r = get(v, id); assert.ok(r, `${v}: falta ${id}`); assert.strictEqual(r.clase, clase, `${v}: ${id}`); assert.match(r.referencia, /29\/11\/2026/, `${v}: ${id}`);
+  }
+  for (const [v, id] of [['P-1', 'D29-DATOS'], ['C-1', 'D29-DATOS'], ['P-1', 'D29-SEGURIDAD']]) assert.strictEqual((get(v, id) || {}).clase, 'CONFIRMACION_PROPIETARIO', `${v}: ${id}`);
+  // D5-ETICA se cierra por la decisión del 29/11 de no mencionar intervenciones sin constancia; no es una aprobación.
+  assert.strictEqual(get('C-1', 'D5-ETICA').clase, 'DECISION'); assert.match(get('C-1', 'D5-ETICA').referencia, /29\/11\/2026.*no afirma ni niega/);
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['C-1', 'D5-APROBACION', ['APROBACION_FORMAL']], ['C-1', 'D5-ETICA', null], ['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
+  for (const [v, id, exige] of [['C-1', 'D5-APROBACION', ['APROBACION_FORMAL']], ['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
     ['P-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D3-PROCEDIMIENTO', null], ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']], ['P-1', 'D7-M1-M3', ['EVIDENCIA_TECNICA']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
     if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
@@ -233,7 +240,7 @@ try {
   });
   test('simulación: una confirmación del propietario no cierra lo que exige una aprobación formal', () => {
     assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D5-APROBACION', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con APROBACION_FORMAL/);
-    assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D5-ETICA', '--referencia', 'X').out, /--clase ausente/);
+    assert.match(run(dir, '--verificar', 'STUDY_PARTICIPATION', 'D5-APROBACION', '--referencia', 'X').out, /--clase ausente/);
     assert.match(run(dir, '--verificar', 'PRIVACY_POLICY', 'D7-M1-M3', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
     const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
     let m = JSON.parse(before); delete m.documentos[1].versiones[0].resueltos[0].clase; delete m.documentos[2].versiones[0].pendientes[0].exige; fs.writeFileSync(mf, JSON.stringify(m));
