@@ -121,32 +121,16 @@
             },
             {
               "id": "D4-ANPD",
-              "descripcion": "Inscripción del banco de datos en el Registro Nacional de Protección de Datos Personales (trámite gratuito y en línea; según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos) o constancia de la asesoría legal de que no procede. El carácter académico o no comercial del estudio no basta para darlo por cerrado.",
+              "descripcion": "Inscripción del banco de datos en el Registro Nacional de Protección de Datos Personales (trámite gratuito y en línea; según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos) o constancia de la asesoría legal de que no procede. El carácter académico o no comercial del estudio no basta para darlo por cerrado. Procedimiento vigente (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025 y con aprobación automática; se obtiene una constancia y un código del banco de datos. La misma inscripción puede recoger el flujo transfronterizo (D7-GARANTIAS).",
               "exige": [
                 "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "D7-REGIONES",
-              "descripcion": "Lugar en el que Replicate, OpenAI y Firebase procesan los datos y cuánto tiempo los conservan; si Replicate traslada las solicitudes a OpenAI (hoy solo inferido por Backend); otros lugares en los que Railway, Resend, Replicate, OpenAI y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos).",
-              "exige": [
-                "EVIDENCIA_TECNICA",
-                "CONFIRMACION_PROPIETARIO"
               ]
             },
             {
               "id": "D7-GARANTIAS",
-              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio.",
+              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta el juicio legal sobre el mecanismo y la constancia de esa comunicación o inscripción.",
               "exige": [
                 "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "NEON-SIN-DATOS",
-              "descripcion": "Confirmar que Neon no guarda datos reales de usuarios (la política ya no lo menciona).",
-              "exige": [
-                "EVIDENCIA_TECNICA",
-                "CONFIRMACION_PROPIETARIO"
               ]
             },
             {
@@ -328,11 +312,35 @@
               "descripcion": "La sección 5 ya describe la configuración prevista, sin textos libres. M1/M3 está implementado en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegado: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción; si no se despliega, la sección 5 debe volver a decir que esos textos se envían.",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "Backend main a6422505 (PR #136) desplegado en Railway producción: deployment de GitHub «illustrious-happiness / production», sha a6422505, success el 22/12/2026 a las 02:28 UTC (registro visto en la sesión Backend session_01SA39MvYSPt3bC9MvvaQF5B y confirmado por mensaje del 22/12/2026). Producción responde con el campo registrationOpen, que solo existe desde Backend PR #134 (comprobado por Landing el 22/12/2026 a las 02:37 UTC). Código leído por Landing en a6422505: PlanInputSnapshot no incluye goal_text ni health_notes (M1), y AiInputAllowlist es una lista cerrada que corta la llamada antes de enviar nada (M3). Según Backend, ninguna propiedad la desactiva."
+            },
+            {
+              "id": "NEON-SIN-DATOS",
+              "descripcion": "Confirmar que Neon no guarda datos reales de usuarios (la política ya no lo menciona).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Neon y Render contienen exclusivamente datos sintéticos.»"
+            },
+            {
+              "id": "HECHO-SIN-COPIA-MANUAL",
+              "descripcion": "No se hizo ninguna copia manual de la base de datos de producción (Railway) antes del despliegue de Backend main a6422505; no existe ninguna copia manual. Coincide con lo informado por Backend el 22/12/2026. No decide qué se hará en despliegues futuros (D2-RESPALDO-MANUAL).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Confirmé que no se realizó una copia manual previa al despliegue.»"
+            },
+            {
+              "id": "HECHO-M1M3-LUNA-PROPIETARIO",
+              "descripcion": "El propietario confirma que M1/M3 está desplegado y que el modelo por defecto es Luna. Complementa D7-M1-M3 (evidencia técnica); por sí sola no acredita que Railway no fije otro modelo (D7-MODELO).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «M1/M3 está desplegado y el modelo por defecto es Luna.»"
+            },
+            {
+              "id": "D7-REGIONES",
+              "descripcion": "Lugar en el que Replicate, OpenAI y Firebase procesan los datos y cuánto tiempo los conservan; si Replicate traslada las solicitudes a OpenAI (hoy solo inferido por Backend); otros lugares en los que Railway, Resend, Replicate, OpenAI y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Documentación oficial de Railway, Replicate, OpenAI, Firebase y Resend consultada el 22/12/2026 (enlaces en docs/procedimientos/FUENTES_PROVEEDORES.md; leída mediante búsqueda restringida a los dominios oficiales, porque la red del entorno no permitía abrirla directamente). Comprobación técnica del 22/12/2026 en la cuenta de Replicate de Kora: las 100 predicciones más recientes de openai/gpt-5.6-luna por API tienen data_removed=true. La sección 7 describe como no publicado el traslado de Replicate a OpenAI."
             }
           ],
           "huella": {
-            "es": "6c39a690f496196a27fd166da67aa66165657d980bed9a7d22bc77fcbf9dd9b5",
-            "en": "7488cbda4abddea1d6c63f7c967f315f231d0b0957955520d8a27fee31b6ce99"
+            "es": "6f61d6a8385783e1248b9cc06272c3506fd12751067dfa0eb7324402e78f9600",
+            "en": "ca23d2b1d8bfa46da3e131032eafaf5ef800069848579caa5e2ef2ce50e4660c"
           },
           "antesDeDistribuir": [
             {

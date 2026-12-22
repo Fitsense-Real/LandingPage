@@ -74,16 +74,25 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
-  for (const id of ['D3-PROCEDIMIENTO', 'D7-MODELO', 'D7-REGIONES']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
+  for (const id of ['D3-PROCEDIMIENTO', 'D7-MODELO', 'D7-GARANTIAS']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
   assert.ok(c1.pendientes.some(r => r.id === 'D3-PROCEDIMIENTO'), 'C-1: D3-PROCEDIMIENTO debe seguir pendiente');
   // C-1 es la versión inicial: se evalúa sin el reconsentimiento, que solo exige D6-ACTIVACION en una C-n SUSTANCIAL.
   assert.ok(!c1.pendientes.some(r => r.id === 'D6-RECONSENTIMIENTO'), 'C-1 no depende del reconsentimiento de versiones futuras');
   assert.strictEqual((c1.resueltos.find(r => r.id === 'D6-ALCANCE-C1') || {}).clase, 'DECISION', 'C-1: falta la decisión que separa C-1 del reconsentimiento');
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-  for (const [f, region, other] of [['privacidad.html', /configurados en la región de Virginia/, /No son necesariamente los únicos lugares/], ['en/privacy.html', /configured in the Virginia region/, /not necessarily the only places/]]) {
+  for (const [f, region, other] of [['privacidad.html', /configurados en la región de Virginia/, /también pueden tratar información en otros países para sus propias operaciones/], ['en/privacy.html', /configured in the Virginia region/, /may also handle information in other countries for their own operations/]]) {
     assert.match(txt(f), region, f); assert.match(txt(f), other, f);
     assert.doesNotMatch(txt(f), /procesan la información en Virginia|process the information in Virginia/, `${f}: confunde región configurada con lugar de tratamiento`);
   }
+  // D7-REGIONES: §7 dice lo que publican los proveedores, incluido lo que no publican (traslado de Replicate a OpenAI),
+  // y deja marcada la parte legal (comunicación del flujo y mecanismo), que solo cierra una aprobación formal.
+  for (const [f, res] of [['privacidad.html', [/una hora después de que termina; lo hemos comprobado en nuestra cuenta/, /Replicate no publica si traslada estas solicitudes a OpenAI/, /en un máximo de 180 días/, /durante 30 días/, /se transfieren fuera del Perú/]],
+    ['en/privacy.html', [/one hour after the request finishes; we have checked this in our account/, /Replicate does not publish whether it passes these requests on to OpenAI/, /within 180 days at most/, /for 30 days/, /transferred outside Peru/]]]) {
+    for (const re of res) assert.match(txt(f), re, f);
+    assert.match(txt(f), /data-pendiente="D7">\[(Pendiente|Pending) D7: (comunicación del flujo transfronterizo|notice of the cross-border flow)/, `${f}: la comunicación del flujo debe seguir marcada`);
+  }
+  assert.strictEqual((p1.resueltos.find(r => r.id === 'D7-REGIONES') || {}).clase, 'EVIDENCIA_TECNICA');
+  assert.ok(fs.existsSync(path.join(ROOT, 'docs/procedimientos/FUENTES_PROVEEDORES.md')), 'faltan las fuentes de la sección 7');
   for (const f of ['privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html']) {
     assert.match(txt(f), /data-pendiente="D3"/, `${f}: D3 sin marca mientras el procedimiento no esté verificado`);
     assert.match(txt(f), /destruyen los archivos afectados y sus copias derivadas|destroy the affected files and any derived copies/, `${f}: no describe el procedimiento documentado (destruir y exportar de nuevo)`);
