@@ -74,8 +74,11 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
-  for (const id of ['D3-PROCEDIMIENTO', 'D7-MODELO', 'D7-GARANTIAS']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
-  assert.ok(c1.pendientes.some(r => r.id === 'D3-PROCEDIMIENTO'), 'C-1: D3-PROCEDIMIENTO debe seguir pendiente');
+  for (const id of ['D7-MODELO', 'D7-GARANTIAS']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
+  // D3 (A2) y D2 (A1) son decisiones del propietario del 22/12/2026: DECISION, con su mensaje como referencia.
+  for (const [v, id] of [[p1, 'D3-PROCEDIMIENTO'], [c1, 'D3-PROCEDIMIENTO'], [p1, 'D2-RESPALDO-MANUAL']]) {
+    const r = v.resueltos.find(x => x.id === id); assert.strictEqual((r || {}).clase, 'DECISION', `${v.version}: ${id}`); assert.match(r.referencia, /22\/12\/2026/);
+  }
   // C-1 es la versión inicial: se evalúa sin el reconsentimiento, que solo exige D6-ACTIVACION en una C-n SUSTANCIAL.
   assert.ok(!c1.pendientes.some(r => r.id === 'D6-RECONSENTIMIENTO'), 'C-1 no depende del reconsentimiento de versiones futuras');
   assert.strictEqual((c1.resueltos.find(r => r.id === 'D6-ALCANCE-C1') || {}).clase, 'DECISION', 'C-1: falta la decisión que separa C-1 del reconsentimiento');
@@ -94,7 +97,8 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   assert.strictEqual((p1.resueltos.find(r => r.id === 'D7-REGIONES') || {}).clase, 'EVIDENCIA_TECNICA');
   assert.ok(fs.existsSync(path.join(ROOT, 'docs/procedimientos/FUENTES_PROVEEDORES.md')), 'faltan las fuentes de la sección 7');
   for (const f of ['privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html']) {
-    assert.match(txt(f), /data-pendiente="D3"/, `${f}: D3 sin marca mientras el procedimiento no esté verificado`);
+    assert.doesNotMatch(txt(f), /data-pendiente="D3"/, `${f}: D3 ya está decidido`);
+    assert.match(txt(f), /5 días hábiles|5 business days/, `${f}: falta el plazo decidido (A2)`);
     assert.match(txt(f), /destruyen los archivos afectados y sus copias derivadas|destroy the affected files and any derived copies/, `${f}: no describe el procedimiento documentado (destruir y exportar de nuevo)`);
     assert.match(txt(f), /no es automático|is not automatic/, `${f}: no aclara que el proceso no es automático`);
     const plain = txt(f).replace(/<[^>]+>/g, ' ');
@@ -123,7 +127,7 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   assert.strictEqual(get('C-1', 'D5-ETICA').clase, 'DECISION'); assert.match(get('C-1', 'D5-ETICA').referencia, /29\/11\/2026.*no afirma ni niega/);
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
   for (const [v, id, exige] of [['C-1', 'D5-APROBACION', ['APROBACION_FORMAL']], ['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
-    ['P-1', 'D3-PROCEDIMIENTO', null], ['C-1', 'D3-PROCEDIMIENTO', null], ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']]]) {
+    ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
     if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
     assert.ok(!p.exige.includes('CONFIRMACION_PROPIETARIO') || !/APROBACION|ETICA|ANPD/.test(id), `${id}: una confirmación no puede cerrarla`);
@@ -183,12 +187,14 @@ test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, 
   const m13 = p1.resueltos.find(r => r.id === 'D7-M1-M3'); assert.strictEqual((m13 || {}).clase, 'EVIDENCIA_TECNICA');
   assert.match(m13.referencia, /a6422505.*success.*AiInputAllowlist/);
   // D2: el hecho nuevo (ninguna copia manual) no cierra la decisión sobre las copias futuras.
-  assert.match(p1.pendientes.find(p => p.id === 'D2-RESPALDO-MANUAL').descripcion, /no se hizo el pg_dump.*La decisión sigue siendo necesaria/);
+  // D2: sin copias manuales en las pruebas sintéticas; en el estudio real, ninguna copia sin una versión nueva de P-1.
+  assert.match(p1.resueltos.find(p => p.id === 'D2-RESPALDO-MANUAL').referencia, /pruebas sintéticas.*versión nueva de la política antes de hacer cualquier copia/);
+  for (const [f, re] of [['privacidad.html', /no hacemos copias manuales de ella\. Si más adelante se decide hacer copias, automáticas o manuales, antes publicaremos una nueva versión/], ['en/privacy.html', /we do not make manual copies of it\. If it is later decided to make copies, automatic or manual, we will first publish a new version/]]) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), re, f);
 });
 test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir datos sensibles ni dar nada por cerrado', () => {
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['P-1', 'D2-RESPALDO-MANUAL', ['DECISION']], ['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']]]) {
+  for (const [v, id, exige] of [['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: falta ${id}`); assert.deepStrictEqual(p.exige, exige, id);
   }
   // La prueba de aceptación necesita los documentos aprobados y publicados: va antes de distribuir, no antes de aprobar,
@@ -203,8 +209,8 @@ test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir dato
   }
   assert.match(pend['P-1'].find(p => p.id === 'D4-ANPD').descripcion, /no basta para darlo por cerrado/);
   for (const f of ['privacidad.html', 'en/privacy.html']) {
-    assert.match(txt(f), /data-pendiente="D2"/, `${f}: falta D2 (respaldo manual previsto antes de actualizar el servidor)`);
-    assert.doesNotMatch(txt(f), /no quedan copias de la base de datos|no database copies with your data remain/, `${f}: afirma que no quedan copias pese al respaldo manual previsto`);
+    assert.doesNotMatch(txt(f), /data-pendiente="D2"/, `${f}: D2 ya está decidido (A1)`);
+    assert.doesNotMatch(txt(f), /no quedan copias de la base de datos|no database copies with your data remain/, `${f}: afirma más de lo decidido sobre copias`);
     assert.doesNotMatch(txt(f), /documento de identidad|DNI|identity document/i, `${f}: pide publicar el documento de identidad`);
   }
   for (const f of ['consentimiento.html', 'en/consent.html']) {

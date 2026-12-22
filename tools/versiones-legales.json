@@ -134,20 +134,6 @@
               ]
             },
             {
-              "id": "D2-RESPALDO-MANUAL",
-              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8. Estado al 22/12/2026, según el mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B): en la promoción a main del 21/12 no se hizo el pg_dump, porque el propietario autorizó omitirlo al no haber datos reales, y Backend no ha hecho ninguna copia manual. La sección 8 es exacta hoy. La decisión sigue siendo necesaria porque el procedimiento prevé esa copia en cada promoción futura: decidir si durante el estudio se harán copias manuales y, si se hacen, cuánto tiempo se conservan, quién las destruye y cómo se evita que una restauración reviva cuentas eliminadas.",
-              "exige": [
-                "DECISION"
-              ]
-            },
-            {
-              "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
-              "exige": [
-                "DECISION"
-              ]
-            },
-            {
               "id": "D7-MODELO",
               "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026.",
               "exige": [
@@ -336,11 +322,23 @@
               "descripcion": "Lugar en el que Replicate, OpenAI y Firebase procesan los datos y cuánto tiempo los conservan; si Replicate traslada las solicitudes a OpenAI (hoy solo inferido por Backend); otros lugares en los que Railway, Resend, Replicate, OpenAI y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos).",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "Documentación oficial de Railway, Replicate, OpenAI, Firebase y Resend consultada el 22/12/2026 (enlaces en docs/procedimientos/FUENTES_PROVEEDORES.md; leída mediante búsqueda restringida a los dominios oficiales, porque la red del entorno no permitía abrirla directamente). Comprobación técnica del 22/12/2026 en la cuenta de Replicate de Kora: las 100 predicciones más recientes de openai/gpt-5.6-luna por API tienen data_removed=true. La sección 7 describe como no publicado el traslado de Replicate a OpenAI."
+            },
+            {
+              "id": "D3-PROCEDIMIENTO",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+            },
+            {
+              "id": "D2-RESPALDO-MANUAL",
+              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8. Estado al 22/12/2026, según el mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B): en la promoción a main del 21/12 no se hizo el pg_dump, porque el propietario autorizó omitirlo al no haber datos reales, y Backend no ha hecho ninguna copia manual. La sección 8 es exacta hoy. La decisión sigue siendo necesaria porque el procedimiento prevé esa copia en cada promoción futura: decidir si durante el estudio se harán copias manuales y, si se hacen, cuánto tiempo se conservan, quién las destruye y cómo se evita que una restauración reviva cuentas eliminadas.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «En A1 no realizaremos respaldos manuales durante las pruebas sintéticas; diferencia esta etapa del estudio real». En las pruebas sintéticas no hay copias manuales. Para el estudio con participantes, P-1 §8 compromete a publicar una versión nueva de la política antes de hacer cualquier copia, con su plazo, quién la elimina y cómo se evita que restaure cuentas eliminadas. Ese compromiso lo aprueba el acta de aprobación (REVISION-LEGAL)."
             }
           ],
           "huella": {
-            "es": "6f61d6a8385783e1248b9cc06272c3506fd12751067dfa0eb7324402e78f9600",
-            "en": "ca23d2b1d8bfa46da3e131032eafaf5ef800069848579caa5e2ef2ce50e4660c"
+            "es": "8aade8f366d7ce0b60dae1f225f1783cb006a0e7f36cd42da3cd1ae8b674ebe9",
+            "en": "a8271892a065786bc536dd87b98410bc3ee0bf8eb27912ece5425c2fb890f38b"
           },
           "antesDeDistribuir": [
             {
@@ -371,13 +369,6 @@
               "descripcion": "Referencia documental (resolución, acta o constancia) de la aprobación del proyecto de tesis por la UPC. La confirmación del propietario no la sustituye.",
               "exige": [
                 "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "D3-PROCEDIMIENTO",
-              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
-              "exige": [
-                "DECISION"
               ]
             },
             {
@@ -520,11 +511,17 @@
               "descripcion": "Constancia de revisión por un comité de ética, o decisión documentada de no mencionarla. Sin constancia, el texto no atribuye ninguna aprobación a un comité.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC: «No presentar a la UPC como responsable de la aplicación ni inventar obligaciones o intervenciones institucionales que no existen». Decisión de no mencionar una revisión ética sin constancia: no afirma ni niega que exista"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
             }
           ],
           "huella": {
-            "es": "a534d82b6bfe5ac2056bb3f383d779e6ea91d93e072455ebeb5164719fc20cd9",
-            "en": "99c25151942b7e9a5808751515949e4283afa95941759414c184cdc242f72bd1"
+            "es": "646b0f905019a03fad1ccf6e397caa1d08915bfc07651b7ff58e527d9e092011",
+            "en": "63c7fe20fdc0dcab1e21f3d7453cd1ce4a86204cc33d4893cac9e14c4ae81266"
           },
           "antesDeDistribuir": [
             {

@@ -1,6 +1,6 @@
 # Procedimiento D3: exportaciones afectadas por la eliminación de una cuenta
 
-**Estado:** BORRADOR operativo (19/12/2026). Tiene tres campos pendientes de decisión, marcados como **[DECISIÓN PENDIENTE]**. Mientras sigan sin decidirse, `D3-PROCEDIMIENTO` sigue abierta en P-1 y C-1.
+**Estado:** decidido por el propietario el 22/12/2026 (propuesta A2 aceptada). `D3-PROCEDIMIENTO` queda registrada como DECISION en P-1 y C-1.
 **No es automático.** Lo ejecutan personas. El Backend no puede borrar los archivos que ya se descargaron.
 **Fuente técnica:** Backend, `docs/FitSense/integracion_final_estudio/10_RETIRADA_PRIVACIDAD_ELIMINACION_WEB.md` §2. Se comprobó que `AdminExportController` tiene `X-Kora-Export-Id` y `GET /staleness` tanto en `main` 27800dc como en `generation` 9bbc1454.
 **Textos que lo describen:** Política de privacidad P-1 §6 y §8, y Consentimiento C-1 §8 (ES/EN).
@@ -53,11 +53,11 @@ GET /api/v1/admin/exports/staleness?exportedAt=<fecha y hora de la exportación>
 | `mustReview=true`: hubo retiradas del estudio | Revisión según la decisión sobre los datos de quienes se retiran. No es una destrucción |
 | Ambos `false` | Se puede usar el archivo |
 
-**Frecuencia mínima de comprobación:** **[DECISIÓN PENDIENTE: PLAZO]**. Ver §8.
+**Frecuencia mínima de comprobación:** antes de cada análisis y, como mínimo, cada lunes. Ver §8.
 
 ## 5. Destrucción
 
-En cuanto `mustReplace=true`, y dentro del plazo de §8:
+En cuanto `mustReplace=true`, y en un máximo de 5 días hábiles desde la comprobación:
 
 1. Localizar en el registro el archivo y **todas** sus copias derivadas.
 2. Borrarlos de cada ubicación: carpeta compartida, equipos, almacenamiento en la nube y adjuntos de correo enviados o recibidos.
@@ -79,20 +79,15 @@ Se registra, sin datos personales:
 - quién la hizo;
 - el `X-Kora-Export-Id` de la exportación que los sustituye.
 
-**Forma y lugar de la constancia:** **[DECISIÓN PENDIENTE: CONSTANCIA]**. Ver §8.
+**Forma y lugar de la constancia:** acta breve con fecha y firma del responsable, sin datos personales, archivada con la documentación del estudio.
 
-## 8. Decisiones pendientes del propietario o del equipo investigador
+## 8. Decisiones (22/12/2026)
 
-| Campo | Qué decidir | Opciones, solo como referencia (ninguna está decidida) |
-|---|---|---|
-| **PLAZO** | Plazo máximo entre `mustReplace=true` y la destrucción, y frecuencia de la comprobación | Por ejemplo: antes de cada análisis y, como mínimo, cada semana. Plazo de destrucción en días hábiles |
-| **RESPONSABLE** | Quién ejecuta y quién supervisa | Un investigador nombrado y otro que verifica |
-| **CONSTANCIA** | Dónde y cómo queda la constancia | Hoja de registro con fecha y firma, o acta breve archivada con la documentación del estudio |
-
-Cuando estén decididas:
-1. se completa este documento;
-2. se registra `D3-PROCEDIMIENTO` con la clase `DECISION` en P-1 y C-1 (`--verificar`);
-3. se retira la marca `[Pendiente D3…]` de los cuatro textos y se firman de nuevo con `--huella`.
+| Campo | Decisión |
+|---|---|
+| **PLAZO** | Comprobar antes de cada análisis y, como mínimo, cada lunes. Destruir en un máximo de 5 días hábiles desde la comprobación |
+| **RESPONSABLE** | Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, ejecuta y firma |
+| **CONSTANCIA** | Acta breve con fecha y firma, sin datos personales, archivada con la documentación del estudio |
 
 ## 9. Lo que este procedimiento no hace
 
