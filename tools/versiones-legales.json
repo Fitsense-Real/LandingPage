@@ -365,13 +365,6 @@
           "referenciaAprobacion": null,
           "pendientes": [
             {
-              "id": "D5-APROBACION",
-              "descripcion": "Referencia documental (resolución, acta o constancia) de la aprobación del proyecto de tesis por la UPC. La confirmación del propietario no la sustituye.",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            },
-            {
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda.",
               "exige": [
@@ -517,11 +510,17 @@
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+            },
+            {
+              "id": "D5-AFIRMACION-RETIRADA",
+              "descripcion": "C-1 ya no afirma que la UPC aprobara formalmente el proyecto de tesis, y por eso deja de necesitar la referencia documental (D5-APROBACION sale de pendientes). C-1 identifica el estudio como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC. CONF-APROBACION-TESIS se mantiene como registro histórico, pero ningún texto lo usa.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Elimina de C-1 la afirmación de aprobación formal por la UPC. Mantén la identificación del proyecto como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC.»"
             }
           ],
           "huella": {
-            "es": "646b0f905019a03fad1ccf6e397caa1d08915bfc07651b7ff58e527d9e092011",
-            "en": "63c7fe20fdc0dcab1e21f3d7453cd1ce4a86204cc33d4893cac9e14c4ae81266"
+            "es": "93d79133a4fffb9357369d2a944dc007f99c34a7503d232abcd4fc419036e401",
+            "en": "b3b725a3ead558ecf7fa43d7c630d131bce3ea30fad36c327ba2cde0889cd4e1"
           },
           "antesDeDistribuir": [
             {
