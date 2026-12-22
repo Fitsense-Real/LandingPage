@@ -151,7 +151,7 @@
             },
             {
               "id": "D2-RESPALDO-MANUAL",
-              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8.",
+              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8. Estado al 22/12/2026, según el mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B): en la promoción a main del 21/12 no se hizo el pg_dump, porque el propietario autorizó omitirlo al no haber datos reales, y Backend no ha hecho ninguna copia manual. La sección 8 es exacta hoy. La decisión sigue siendo necesaria porque el procedimiento prevé esa copia en cada promoción futura: decidir si durante el estudio se harán copias manuales y, si se hacen, cuánto tiempo se conservan, quién las destruye y cómo se evita que una restauración reviva cuentas eliminadas.",
               "exige": [
                 "DECISION"
               ]
@@ -165,14 +165,7 @@
             },
             {
               "id": "D7-MODELO",
-              "descripcion": "La sección 5 describe la configuración prevista para el inicio del estudio: GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate), modelo por defecto en Backend generation 9bbc1454 (PR #127), sin desplegar. Producción (main 27800dc) tiene configurado por defecto gpt-5-mini, que según Backend el proveedor retiró. No se ha comprobado qué modelo responde en producción ni el valor de FITSENSE_AI_ENABLED (Backend prevé empezar con la IA apagada: HECHO-REGLAS-RESPALDO). Comprobar en producción el commit desplegado y el modelo configurado; si es otro, cambiar la sección 5 antes de aprobar. Flujo Kora → Replicate → OpenAI inferido por Backend (D7-REGIONES). Lectura de código: Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026.",
-              "exige": [
-                "EVIDENCIA_TECNICA"
-              ]
-            },
-            {
-              "id": "D7-M1-M3",
-              "descripcion": "La sección 5 ya describe la configuración prevista, sin textos libres. M1/M3 está implementado en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegado: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción; si no se despliega, la sección 5 debe volver a decir que esos textos se envían.",
+              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -329,11 +322,17 @@
               "descripcion": "La información viaja cifrada entre la app y el servidor, y el acceso a la base de datos está limitado al equipo. A la pregunta, que cubría las dos afirmaciones, el propietario respondió «sí, es cierto, la información va cifrada», y no objetó la precisión posterior sobre el acceso. Es una confirmación, no una auditoría de seguridad.",
               "clase": "CONFIRMACION_PROPIETARIO",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:33–04:35 UTC"
+            },
+            {
+              "id": "D7-M1-M3",
+              "descripcion": "La sección 5 ya describe la configuración prevista, sin textos libres. M1/M3 está implementado en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegado: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción; si no se despliega, la sección 5 debe volver a decir que esos textos se envían.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main a6422505 (PR #136) desplegado en Railway producción: deployment de GitHub «illustrious-happiness / production», sha a6422505, success el 22/12/2026 a las 02:28 UTC (registro visto en la sesión Backend session_01SA39MvYSPt3bC9MvvaQF5B y confirmado por mensaje del 22/12/2026). Producción responde con el campo registrationOpen, que solo existe desde Backend PR #134 (comprobado por Landing el 22/12/2026 a las 02:37 UTC). Código leído por Landing en a6422505: PlanInputSnapshot no incluye goal_text ni health_notes (M1), y AiInputAllowlist es una lista cerrada que corta la llamada antes de enviar nada (M3). Según Backend, ninguna propiedad la desactiva."
             }
           ],
           "huella": {
-            "es": "2c9fe92b3a49b9f7ee3d9064528c7fd0cbd3ee566e20cf5d389f19bb9604ef4b",
-            "en": "52bf5b3fb83def97792835d3c56c7b8af4dd2608b8ecdf4ed0b2172c4b2c238f"
+            "es": "6c39a690f496196a27fd166da67aa66165657d980bed9a7d22bc77fcbf9dd9b5",
+            "en": "7488cbda4abddea1d6c63f7c967f315f231d0b0957955520d8a27fee31b6ce99"
           },
           "antesDeDistribuir": [
             {

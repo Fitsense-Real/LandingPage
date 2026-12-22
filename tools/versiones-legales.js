@@ -29,6 +29,7 @@
 //                                                            un Android de prueba, que solo pueden hacerse con los
 //                                                            documentos ya aprobados y publicados por el Backend)
 //   node tools/versiones-legales.js --backend                propiedades del Backend: TODAS las versiones aprobadas
+//   node tools/versiones-legales.js --backend --railway      lo mismo como variables de Railway (FITSENSE_LEGALDOCUMENTS_ITEMS_<i>_<CAMPO>)
 //                                                            (la línea temporal que usa el reconsentimiento), cada una con
 //                                                            la URL de su copia fija en koralabs.fit
 //   node tools/versiones-legales.js --comprobar-api [API] [--sitio SITIO]
@@ -298,17 +299,22 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
 } else if (cmd === '--backend') {
   const problems = check();
   if (problems.length) fail('El control de versiones no es coherente:\n' + problems.map(p => '- ' + p).join('\n'));
-  const m = loadManifest(); const lines = []; let i = 0;
+  const m = loadManifest(); const lines = []; let i = 0; const railway = process.argv.includes('--railway');
   for (const doc of m.documentos) {
     // Todas las aprobadas, de la más antigua a la más reciente: el Backend calcula la vigente por fecha y necesita las
     // anteriores para el historial de aceptaciones y para saber qué versión marcada falta por aceptar (D6).
     const approved = doc.versiones.filter(x => x.estado === 'APROBADO');
     if (!approved.length) { console.error(`${doc.tipo}: sin versión aprobada; no se publica en el Backend.`); continue; }
     for (const v of approved) {
-      const p = `fitsense.legal-documents.items[${i++}]`;
-      lines.push(`${p}.type=${doc.tipo}`, `${p}.version=${v.version}`, `${p}.title=${doc.titulo}`, `${p}.url=${ORIGIN}/${copyName(doc.es, v.version)}`,
-        `${p}.status=PUBLISHED`, `${p}.effective-from=${v.vigenteDesde}`, `${p}.approval-reference=${v.referenciaAprobacion}`);
-      if (v.cambio === 'SUSTANCIAL') lines.push(`${p}.reconsent-required=true`);
+      const n = i++;
+      const fields = [['type', doc.tipo], ['version', v.version], ['title', doc.titulo], ['url', `${ORIGIN}/${copyName(doc.es, v.version)}`],
+        ['status', 'PUBLISHED'], ['effective-from', v.vigenteDesde], ['approval-reference', v.referenciaAprobacion]];
+      if (v.cambio === 'SUSTANCIAL') fields.push(['reconsent-required', 'true']);
+      // --railway: variables de entorno de Railway con la forma que Spring Boot enlaza con la lista
+      // (fitsense.legal-documents.items[0].effective-from -> FITSENSE_LEGALDOCUMENTS_ITEMS_0_EFFECTIVEFROM).
+      for (const [k, val] of fields) lines.push(railway
+        ? `FITSENSE_LEGALDOCUMENTS_ITEMS_${n}_${k.replace(/-/g, '').toUpperCase()}=${val}`
+        : `fitsense.legal-documents.items[${n}].${k}=${val}`);
     }
   }
   console.log(lines.join('\n'));
@@ -371,6 +377,6 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
   }
   report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --distribuible | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --distribuible | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend [--railway] | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }
