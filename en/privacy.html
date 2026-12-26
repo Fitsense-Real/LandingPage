@@ -37,7 +37,7 @@
 <main id="contenido" class="legal">
   <article class="legal__wrap">
     <h1>Privacy Policy</h1>
-    <p class="legal__meta">Last updated: November 29, 2026</p>
+    <p class="legal__meta" data-version="P-1">Version P-1 · Draft pending approval, no effective date</p>
     <p class="legal__note">This is a translation for your convenience. If there is any difference, the <a href="../privacidad.html">Spanish version</a> prevails.</p>
 
 <div class="legal__summary">
@@ -45,17 +45,18 @@
   <ul>
     <li>Kora collects personal and health data to personalize your workouts, look after your safety and, if you agree to take part, evaluate an academic study.</li>
     <li>We use your data only for the purposes described in this policy.</li>
-    <li>You can delete your account from the app. When you do, the personal data associated with it is deleted.</li>
+    <li>You can delete your account from the app or, without it, at <a href="delete-account.html">koralabs.fit/en/delete-account.html</a>. When you do, the personal data associated with it is deleted.</li>
     <li>Taking part in the study is voluntary and you can withdraw from within the app.</li>
-    <li>UPC does not see any user’s personal data.</li>
+    <li>UPC does not run the app or its database and only receives aggregated statistical results from the study, which do not allow participants to be identified.</li>
     <li>Kora is for people over 18 and does not replace any health professional.</li>
     <li>For any question, write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>.</li>
   </ul>
 </div>
 
 <h2>1. Who we are</h2>
-<p>Kora is a mobile training app developed and run by the Kora team (“Kora” or “we”). We are responsible for processing the personal data collected through the app.</p>
-<p>Kora is part of an academic research project. Universidad Peruana de Ciencias Aplicadas (UPC) evaluates the results of that research. UPC does not run the app or its database, and does not see any user’s personal data: it only receives the study’s analytics data, which does not identify any person.</p>
+<p>Kora is a mobile training app developed and run by the Kora team, made up of the researchers of the thesis project described in section 6 (“Kora” or “we”). “Kora Labs” is the brand of the thesis project, not an incorporated company.</p>
+<p><strong>Data controller.</strong> The controller of the personal data collected through the app is Juan Alejandro Cuadros Rodríguez, a natural person and a researcher on the project. <span class="legal__pendiente" data-pendiente="D4">[Pending D4: the controller’s address.]</span></p>
+<p>Kora is part of an academic research project, a thesis project whose results are evaluated by Universidad Peruana de Ciencias Aplicadas (UPC). UPC does not run the app or its database and only receives aggregated statistical results from the study, which do not allow participants to be identified, as explained in section 6.</p>
 <p>You can reach us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>. Our website is <a href="https://koralabs.fit">koralabs.fit</a>.</p>
 
 <h2>2. What this policy covers</h2>
@@ -70,6 +71,8 @@
   <li><strong>Training data:</strong> goals, availability and training habits.</li>
   <li><strong>Exercise-related health data:</strong> physical restrictions, discomfort and pain reports.</li>
   <li><strong>Usage data:</strong> exercises completed, perceived effort and adherence to the plan.</li>
+  <li><strong>Device and notification data:</strong> the installation identifier that Firebase assigns to the app on your phone, the platform and version of the app, and your notification preferences.</li>
+  <li><strong>Record of your acceptances:</strong> which version of each document you accepted, when and, if you withdraw from the study, when you did so.</li>
 </ul>
 <p>Physical and health data are <strong>sensitive data</strong>. We process them only with your consent and for the purposes set out below.</p>
 
@@ -78,33 +81,51 @@
   <li><strong>Running the app:</strong> creating and managing your account and showing you your plan and progress.</li>
   <li><strong>Personalizing your workouts:</strong> generating your plan and adapting it to your profile, your availability and what you log.</li>
   <li><strong>Applying safety measures:</strong> taking your physical restrictions, discomfort and pain reports into account when suggesting exercises.</li>
+  <li><strong>Sending you notifications:</strong> letting you know when your plan is ready or has been adapted, and sending you notices about your account. You can adjust them in the app and turn them off in your phone’s settings.</li>
   <li><strong>Evaluating the study results:</strong> if you agreed to take part, we use the information to evaluate the results of the case study described in the <a href="consent.html">informed consent</a>.</li>
 </ul>
 <p>We do not use your data for any other purpose.</p>
 
 <h2>5. Use of artificial intelligence</h2>
-<p>Kora uses artificial intelligence models to generate and adapt personalized training plans from your profile and your logs. These plans are produced automatically, are for guidance only and are not medical advice. Kora does not replace any health professional.</p>
+<p>Kora prepares your weekly plan and adapts it automatically, from your profile and your logs, in one of two ways:</p>
+<ul>
+  <li><strong>With an artificial intelligence model</strong> developed by OpenAI and run through Replicate (section 7): GPT-5.6 Luna. Before showing you a plan proposed by the model, Kora’s server checks it against safety rules and discards it if it does not meet them.</li>
+  <li><strong>With a rules engine</strong> built by the Kora team, without artificial intelligence, when that feature is turned off or unavailable, or when the proposed plan does not pass those checks.</li>
+</ul>
+<p>We only send the model the data needed to prepare or adapt your plan: age, biological sex, height, weight and target weight, level, type of goal, equipment, available days and minutes, training location, a summary of your previous week (such as adherence, perceived exertion and the main reason you skipped sessions) and the list of possible exercises, from which those that do not suit your physical restrictions or your pain reports have already been removed. We do not send it your name, your email address, your account identifier or the texts you write freely about your goal and your health. <span class="legal__pendiente" data-pendiente="D7">[Pending D7: check in the production server configuration (Railway) that no other model is set. The deployed server uses GPT-5.6 Luna by default and no longer sends those free texts; if the configuration sets another model, this section must change before it is approved.]</span></p>
+<p>However they are prepared, plans are for guidance only and are not medical advice. Kora does not replace any health professional.</p>
 <p>We tell you about this use expressly, in line with Law No. 31814, which promotes the use of artificial intelligence in Peru, and its regulations, approved by Supreme Decree No. 115-2025-PCM.</p>
 
 <h2>6. The academic study</h2>
-<p>Kora seeks to evaluate whether a mobile app based on artificial intelligence, able to generate and adapt personalized training plans, can improve adherence to physical exercise among people in Metropolitan Lima.</p>
+<p>Kora seeks to evaluate whether a mobile app based on artificial intelligence, able to generate and adapt personalized training plans, can improve adherence to physical exercise among people in Metropolitan Lima. It is the thesis project of Juan Alejandro Cuadros Rodríguez and Daniel Jhared Chávarri Zarzosa at UPC, advised by Alfredo Barrientos.</p>
 <p>Taking part in the study is voluntary and requires your express agreement. You can withdraw from within the app. The conditions are set out in the <a href="consent.html">informed consent</a>, a document separate from this policy.</p>
+<p>To be clear about what happens to the study data:</p>
+<ul>
+  <li><strong>What the system can export.</strong> To evaluate the study, the system can generate, and the researchers can analyze, individual records identified by a participant code (for example, P-001) instead of your name or email address, with your weekly progress. This is <strong>pseudonymized</strong> data: it is not anonymous, because in a small group it could allow you to be identified, and it is protected as personal data. Only data that can no longer identify any person, even when combined with other information, is considered anonymous.</li>
+  <li><strong>What UPC receives.</strong> UPC evaluates the results and does not run the app or its database. It only receives aggregated statistical results, which do not allow participants to be identified. It does not receive individual records, not even pseudonymized ones.</li>
+  <li><strong>What is shared.</strong> Only those aggregated results are shared with UPC. Pseudonymized records are analyzed by the study researchers and are not given to UPC.</li>
+  <li><strong>If you withdraw from the study.</strong> You stop taking part and keep your account. Withdrawing does not erase the data you already logged: it is handled according to the informed consent and the study protocol. If you also want your individual records and the study exports relating to you to be deleted, delete your account.</li>
+  <li><strong>If you delete your account.</strong> Your account and your individual records are deleted from the database, and you no longer appear in study exports generated afterwards. If your account is deleted after an export, the researchers destroy the affected files and any derived copies containing individual records, and generate a new export that no longer includes you. This process is not automatic. Only study results that have been irreversibly anonymized, and can no longer identify you, are kept, in accordance with the study protocol. Section 8 explains this.</li>
+</ul>
 
 <h2>7. Providers involved</h2>
 <p>To operate, Kora relies on technology providers that process information on our behalf, each for a specific function:</p>
 <ul>
-  <li><strong>Neon:</strong> the PostgreSQL database where the app’s information is stored.</li>
-  <li><strong>Railway:</strong> hosting of the app’s server.</li>
-  <li><strong>Replicate:</strong> running the artificial intelligence models.</li>
-  <li><strong>Firebase (Google):</strong> mobile app services.</li>
-  <li><strong>Resend:</strong> sending emails.</li>
+  <li><strong>Railway:</strong> hosting of the app’s server and its PostgreSQL database, configured in the Virginia region (United States). Railway states that its main processing operations take place in the United States. The server’s technical logs may be stored in another region of that country.</li>
+  <li><strong>Replicate:</strong> running the OpenAI artificial intelligence model described in section 5, which prepares and adapts your plan when that feature is active. Replicate states that it acts as a data processor, and the sub-processors it publishes are in the United States. It deletes the input and output data of each request one hour after the request finishes; we have checked this in our account. It may keep residual copies in its backups for a limited period. Replicate does not publish whether it passes these requests on to OpenAI. If it does, OpenAI states that it does not use the data it receives through its API to train its models and that it keeps logs to detect abuse for up to 30 days.</li>
+  <li><strong>Firebase (Google):</strong> sending notifications to your phone through Firebase Cloud Messaging, and private distribution of the app through Firebase App Distribution, which uses your email address to send you the installation invitation. Google acts as a data processor under the Firebase data processing terms, and may process the information in any country where Google or its sub-processors have facilities. It keeps the installation identifier it uses for notifications, and the data of the people who receive the invitation (name, email address, device identifiers and any feedback they send), until their deletion is requested. It then erases them from its systems, including backups, within 180 days at most.</li>
+  <li><strong>Resend:</strong> sending account emails, such as the link to confirm a deletion, from the verified domain koralabs.fit. Sending is configured in the North Virginia region (United States). Resend stores account data in the United States, including the logs of sent emails, and keeps the content and logs of emails for 30 days.</li>
 </ul>
-<p>These providers may process or store information on servers located outside Peru.</p>
-<p>UPC evaluates the results of the academic research. UPC does not run the app or its database, and does not see any user’s personal data: it only receives the study’s analytics data, which does not identify any person.</p>
+<p>This means your data is transferred outside Peru, mainly to the United States. That transfer is necessary for Kora to work. It is governed by each provider’s data processing agreements: those of Railway and Resend, the Firebase data processing terms and, in Replicate’s case, its privacy policy, in which it states that it acts as a processor. These providers may also handle information in other countries for their own operations, such as support, security or technical logs, under their own policies.</p>
+<p>UPC evaluates the results of the academic research, does not run the app or its database and only receives aggregated statistical results from the study, which do not allow participants to be identified, as explained in section 6.</p>
 
 <h2>8. Retention and deletion of your data</h2>
 <p>We keep your data while your account is active.</p>
-<p><strong>You can delete your account from the app.</strong> When you do, the personal data associated with your account is deleted. If you cannot access the app, write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a> and we will help you.</p>
+<p><strong>You can delete your account from the app</strong>, under Perfil → Cuenta → Participación y privacidad → «Eliminar mi cuenta y mis datos personales». The account stops working at that moment and the personal data associated with it is deleted; in some cases it is deactivated while the server completes the deletion automatically.</p>
+<p><strong>If you no longer have the app or cannot sign in</strong>, request it at <a href="delete-account.html">Delete my Kora account</a>: enter your account’s email address and we will send you a personal, single-use link to confirm the deletion. Nothing is deleted until you confirm it. If you have any trouble, write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>. We will never ask for your password.</p>
+<p>Deleting your account erases all your records from Kora’s database, and study exports generated afterwards no longer include them. Exports generated earlier are separate files that deleting the account does not change. So, if your account is deleted after an export, the researchers destroy the affected files and any derived copies, such as spreadsheets or analyses, containing individual records, including pseudonymized ones, and generate a new export that no longer includes you. This process is not automatic: the researchers carry it out. We check whether any export is affected before each analysis and at least every Monday, and the affected files are destroyed within 5 business days of that check. The data controller does this and records it in a dated and signed record, with no personal data, kept with the study documentation. All that remains is a record with no personal data showing that a deletion took place, and study results that have already been irreversibly anonymized and cannot identify you, in accordance with the study protocol.</p>
+<p>The production database has no automatic backups and no point-in-time recovery, and we do not make manual copies of it. If it is later decided to make copies, automatic or manual, we will first publish a new version of this policy stating how long they are kept, who deletes them and how a copy is prevented from restoring deleted accounts. Some providers may temporarily keep technical logs under their own policies, such as the log of emails sent.</p>
+<p>Withdrawing from the study does not delete your account: to do that, you must delete it.</p>
 
 <h2>9. How we protect your information</h2>
 <p>We apply technical and organizational measures to protect your information against unauthorized access, loss or alteration:</p>
@@ -120,12 +141,12 @@
 <p>If you believe your request was not handled, you can contact the National Authority for Personal Data Protection of Peru’s Ministry of Justice and Human Rights.</p>
 
 <h2>11. This website</h2>
-<p>The koralabs.fit website is informational. It has no forms that collect personal data and it does not use cookies.</p>
+<p>The koralabs.fit website is informational and does not use cookies. Its only form is the <a href="delete-account.html">account deletion</a> form: the email address you enter is sent to Kora’s server only to send you the confirmation link, and it is not used for anything else.</p>
 <p>To know how many people visit it and which pages they view, we use Cloudflare Web Analytics, a tool that measures visits in aggregate and without cookies. We do not use it to identify you or to show you advertising.</p>
 <p>The site is hosted on Vercel, which, like any hosting service, processes technical connection data, such as the IP address, to deliver the pages.</p>
 
 <h2>12. Changes to this policy</h2>
-<p>We may update this policy. When we do, we will publish the new version on this page with its update date.</p>
+<p>We may update this policy. Each version has an identifier and an effective date, shown at the top. When we publish a new version on this page, the app will ask you to accept it expressly, and which version you accepted and when will be recorded.</p>
 
 <h2>13. Contact</h2>
 <p>For any question about this policy or your data, write to us at <a href="mailto:support@koralabs.fit">support@koralabs.fit</a>.</p>
@@ -149,7 +170,7 @@
     </nav>
     <div class="foot__legal">
       <p>© 2026 Kora · Lima, Peru</p>
-      <nav aria-label="Legal and contact"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="consent.html">Study consent</a><a href="mailto:support@koralabs.fit">support@koralabs.fit</a></nav>
+      <nav aria-label="Legal and contact"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="consent.html">Study consent</a><a href="delete-account.html">Delete account</a><a href="mailto:support@koralabs.fit">support@koralabs.fit</a></nav>
     </div>
   </div>
 </footer>

@@ -1,0 +1,544 @@
+{
+  "nota": "Lo mantiene tools/versiones-legales.js. No edites las huellas a mano. Una versión APROBADO necesita una referencia de aprobación real y ninguna verificación pendiente; nada aquí es una aprobación. Las copias fijas aprobadas no se borran nunca: ver «Reversión» en el README.",
+  "documentos": [
+    {
+      "tipo": "TERMS_OF_SERVICE",
+      "titulo": "Términos y condiciones",
+      "es": "terminos.html",
+      "en": "en/terms.html",
+      "versiones": [
+        {
+          "version": "T-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "pendientes": [
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            }
+          ],
+          "resueltos": [
+            {
+              "id": "D1",
+              "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D4",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D6",
+              "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "HECHO-REGLAS-RESPALDO",
+              "descripcion": "Los planes se generan con IA o, si la IA está apagada, falla o el borrador no supera los validadores, con el motor de reglas (generation_source RULE_ENGINE). Backend prevé producción con FITSENSE_AI_ENABLED=false mientras no se resuelvan D6, D7 y la brecha QINS.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            }
+          ],
+          "huella": {
+            "es": "fa9bb05bc6cbdd5db082abcac284c878e72575562f86a1339cade23d894a8113",
+            "en": "c51860bb9386adba8cdad3956c08a0869d7abc36045c901a634bf9e0140e2cb6"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tipo": "PRIVACY_POLICY",
+      "titulo": "Política de privacidad",
+      "es": "privacidad.html",
+      "en": "en/privacy.html",
+      "versiones": [
+        {
+          "version": "P-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "pendientes": [
+            {
+              "id": "D4-IDENTIFICACION",
+              "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
+              "exige": [
+                "CONFIRMACION_PROPIETARIO",
+                "APROBACION_FORMAL"
+              ]
+            },
+            {
+              "id": "D7-GARANTIAS",
+              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            },
+            {
+              "id": "D7-MODELO",
+              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            }
+          ],
+          "resueltos": [
+            {
+              "id": "D1",
+              "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D2",
+              "descripcion": "PostgreSQL de producción en Railway (Virginia, EE. UU.), hoy sin backups ni PITR; sin plazos de conservación inventados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D3",
+              "descripcion": "Retirada del estudio distinta de eliminación de cuenta; la eliminación borra registros individuales y exportaciones y solo conserva resultados irreversiblemente anonimizados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D4",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D6",
+              "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D7",
+              "descripcion": "Railway y Resend procesan en Virginia (EE. UU.); dominio de Resend verificado.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D8",
+              "descripcion": "Contacto del estudio: support@koralabs.fit; distribución privada por Firebase App Distribution, sin Google Play en esta etapa.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D2-SIN-RESPALDOS",
+              "descripcion": "Constancia en Railway de que PostgreSQL de producción no tiene backups ni PITR; si se habilitan, versión nueva con su plazo de conservación.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Verificado por el propietario, 16/12/2026: PostgreSQL de producción en Railway, región Virginia (EE. UU.), sin backups ni PITR habilitados actualmente."
+            },
+            {
+              "id": "HECHO-RAILWAY-REGION",
+              "descripcion": "PostgreSQL de producción en Railway, región Virginia (EE. UU.); el Backend está configurado en la misma región. Es la región configurada, no necesariamente el único lugar donde Railway trata información.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Verificado por el propietario, 16/12/2026"
+            },
+            {
+              "id": "HECHO-RESEND-REGION",
+              "descripcion": "Resend configurado en la región North Virginia (EE. UU.), con el dominio koralabs.fit verificado. Es la región de envío configurada, no necesariamente el único lugar donde Resend trata información.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Verificado por el propietario, 16/12/2026"
+            },
+            {
+              "id": "CONF-RESPONSABLE",
+              "descripcion": "Juan Alejandro Cuadros Rodríguez asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
+              "clase": "DECISION",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
+            },
+            {
+              "id": "D8-BUZON",
+              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto): el buzón support@koralabs.fit funciona correctamente. No hay una prueba técnica de envío y recepción hecha desde esta sesión."
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO-DOCUMENTADO",
+              "descripcion": "Procedimiento documentado: si hubo eliminaciones después de una exportación, se destruye el archivo y se exporta de nuevo; no se depuran filas porque account_deletions no guarda el código P-xxx. Es un documento, no prueba que el procedimiento se aplique.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Fitsense-Real/Backend generation 7de5076, docs/FitSense/integracion_final_estudio/10_RETIRADA_PRIVACIDAD_ELIMINACION_WEB.md §2, leído el 17/12/2026"
+            },
+            {
+              "id": "D3-TEXTO-EXPORTACIONES",
+              "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
+              "clase": "DECISION",
+              "referencia": "Autorizado por el propietario, 17/12/2026"
+            },
+            {
+              "id": "HECHO-REGLAS-RESPALDO",
+              "descripcion": "Los planes se generan con IA o, si la IA está apagada, falla o el borrador no supera los validadores, con el motor de reglas (generation_source RULE_ENGINE). Backend prevé producción con FITSENSE_AI_ENABLED=false mientras no se resuelvan D6, D7 y la brecha QINS.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanGenerationPipeline.java (destino=RULE_ENGINE); generation 9bbc1454 docs/FitSense/cierre_tecnico_integral/00 §6 y 05 B.3; leído el 19/12/2026"
+            },
+            {
+              "id": "HECHO-DATOS-IA",
+              "descripcion": "Datos que recibe el modelo según el código: edad, sexo biológico, estatura, peso y peso objetivo, nivel, tipo de objetivo, equipamiento, disponibilidad, lugar, resumen de la semana anterior y ejercicios elegibles; sin nombre, correo ni identificador. En producción (main) también goal_text y health_notes; generation (M1/M3, PR #119) los retira.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main 27800dc PlanInputSnapshot.java (GEN-IN-1.13); generation 9bbc1454 docs/FitSense/minimizacion/M1_M3_CONTEXTO_IA_SIN_TEXTO_LIBRE.md (GEN-IN-1.14); leído el 19/12/2026"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-DATOS",
+              "descripcion": "Datos que se recopilan: nombres, apellidos, correo y fecha de nacimiento; sexo biológico, estatura y peso; objetivos, disponibilidad y hábitos; restricciones físicas, molestias y reportes de dolor; ejercicios realizados, esfuerzo percibido y adherencia. Finalidades: personalizar los entrenamientos, aplicar medidas de seguridad y evaluar el estudio.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-SEGURIDAD",
+              "descripcion": "La información viaja cifrada entre la app y el servidor, y el acceso a la base de datos está limitado al equipo. A la pregunta, que cubría las dos afirmaciones, el propietario respondió «sí, es cierto, la información va cifrada», y no objetó la precisión posterior sobre el acceso. Es una confirmación, no una auditoría de seguridad.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:33–04:35 UTC"
+            },
+            {
+              "id": "D7-M1-M3",
+              "descripcion": "La sección 5 ya describe la configuración prevista, sin textos libres. M1/M3 está implementado en Backend generation 9bbc1454 (PR #119, merge eadf5588), pero no desplegado: producción (main 27800dc) sigue enviando goal_text y health_notes al modelo cuando la IA está activa. Comprobar el despliegue efectivo en producción; si no se despliega, la sección 5 debe volver a decir que esos textos se envían.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend main a6422505 (PR #136) desplegado en Railway producción: deployment de GitHub «illustrious-happiness / production», sha a6422505, success el 22/12/2026 a las 02:28 UTC (registro visto en la sesión Backend session_01SA39MvYSPt3bC9MvvaQF5B y confirmado por mensaje del 22/12/2026). Producción responde con el campo registrationOpen, que solo existe desde Backend PR #134 (comprobado por Landing el 22/12/2026 a las 02:37 UTC). Código leído por Landing en a6422505: PlanInputSnapshot no incluye goal_text ni health_notes (M1), y AiInputAllowlist es una lista cerrada que corta la llamada antes de enviar nada (M3). Según Backend, ninguna propiedad la desactiva."
+            },
+            {
+              "id": "NEON-SIN-DATOS",
+              "descripcion": "Confirmar que Neon no guarda datos reales de usuarios (la política ya no lo menciona).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Neon y Render contienen exclusivamente datos sintéticos.»"
+            },
+            {
+              "id": "HECHO-SIN-COPIA-MANUAL",
+              "descripcion": "No se hizo ninguna copia manual de la base de datos de producción (Railway) antes del despliegue de Backend main a6422505; no existe ninguna copia manual. Coincide con lo informado por Backend el 22/12/2026. No decide qué se hará en despliegues futuros (D2-RESPALDO-MANUAL).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Confirmé que no se realizó una copia manual previa al despliegue.»"
+            },
+            {
+              "id": "HECHO-M1M3-LUNA-PROPIETARIO",
+              "descripcion": "El propietario confirma que M1/M3 está desplegado y que el modelo por defecto es Luna. Complementa D7-M1-M3 (evidencia técnica); por sí sola no acredita que Railway no fije otro modelo (D7-MODELO).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «M1/M3 está desplegado y el modelo por defecto es Luna.»"
+            },
+            {
+              "id": "D7-REGIONES",
+              "descripcion": "Lugar en el que Replicate, OpenAI y Firebase procesan los datos y cuánto tiempo los conservan; si Replicate traslada las solicitudes a OpenAI (hoy solo inferido por Backend); otros lugares en los que Railway, Resend, Replicate, OpenAI y Firebase pueden tratar información (subencargados, soporte, seguridad, registros técnicos).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Documentación oficial de Railway, Replicate, OpenAI, Firebase y Resend consultada el 22/12/2026 (enlaces en docs/procedimientos/FUENTES_PROVEEDORES.md; leída mediante búsqueda restringida a los dominios oficiales, porque la red del entorno no permitía abrirla directamente). Comprobación técnica del 22/12/2026 en la cuenta de Replicate de Kora: las 100 predicciones más recientes de openai/gpt-5.6-luna por API tienen data_removed=true. La sección 7 describe como no publicado el traslado de Replicate a OpenAI."
+            },
+            {
+              "id": "D3-PROCEDIMIENTO",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+            },
+            {
+              "id": "D2-RESPALDO-MANUAL",
+              "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8. Estado al 22/12/2026, según el mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B): en la promoción a main del 21/12 no se hizo el pg_dump, porque el propietario autorizó omitirlo al no haber datos reales, y Backend no ha hecho ninguna copia manual. La sección 8 es exacta hoy. La decisión sigue siendo necesaria porque el procedimiento prevé esa copia en cada promoción futura: decidir si durante el estudio se harán copias manuales y, si se hacen, cuánto tiempo se conservan, quién las destruye y cómo se evita que una restauración reviva cuentas eliminadas.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «En A1 no realizaremos respaldos manuales durante las pruebas sintéticas; diferencia esta etapa del estudio real». En las pruebas sintéticas no hay copias manuales. Para el estudio con participantes, P-1 §8 compromete a publicar una versión nueva de la política antes de hacer cualquier copia, con su plazo, quién la elimina y cómo se evita que restaure cuentas eliminadas. Ese compromiso lo aprueba el acta de aprobación (REVISION-LEGAL)."
+            },
+            {
+              "id": "D4-ANPD-INTERNO",
+              "descripcion": "Los textos públicos de P-1 dejan de mencionar la inscripción en el RNPD y el código del banco de datos. La inscripción se mantiene como requisito legal pendiente interno (D4-ANPD, en antesDeDistribuir): no bloquea la aprobación ni las pruebas sintéticas y sí la distribución a participantes. Se conserva la información sobre el tratamiento, sus finalidades, proveedores y derechos, incluida la posibilidad de acudir a la ANPD.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 26/12/2026: «Elimina de los textos públicos y del acta las afirmaciones sobre una inscripción ante la ANPD y los campos correspondientes al código RNPD. Conserva la información real sobre el tratamiento de datos, sus finalidades, proveedores y derechos de los usuarios. […] Mantén la inscripción únicamente como pendiente interno, sin bloquear las pruebas sintéticas.»"
+            }
+          ],
+          "huella": {
+            "es": "3e8c53bc23525ce705725708fa6afede1d8dac29f98d92fcbe5940599117240a",
+            "en": "766d7cdeef139a80f1249f488e4c3fdd6f55f4906489751db497f49b333446d0"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D4-ANPD",
+              "descripcion": "Requisito legal, pendiente interno: inscribir el banco de datos en el Registro Nacional de Protección de Datos Personales, con su flujo transfronterizo (Reglamento D.S. 016-2024-JUS, art. 21), antes de tratar datos de participantes reales. Según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos; el carácter académico o no comercial del estudio no basta para darlo por cerrado. Por decisión del propietario del 26/12/2026, los textos públicos no mencionan la inscripción y este control no bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes (--distribuible). La plataforma de la ANPD no estaba disponible según el propietario (22/12/2026). Procedimiento (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025, con aprobación automática; da una constancia y un código del banco de datos. Datos preparados en docs/aprobacion/DATOS_INSCRIPCION_RNPD.md.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            },
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tipo": "STUDY_PARTICIPATION",
+      "titulo": "Consentimiento informado para participar en el estudio",
+      "es": "consentimiento.html",
+      "en": "en/consent.html",
+      "versiones": [
+        {
+          "version": "C-1",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "pendientes": [
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            }
+          ],
+          "resueltos": [
+            {
+              "id": "D1",
+              "descripcion": "La UPC recibe solo resultados estadísticos agregados; los investigadores pueden analizar registros seudonimizados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D3",
+              "descripcion": "Retirada del estudio distinta de eliminación de cuenta; la eliminación borra registros individuales y exportaciones y solo conserva resultados irreversiblemente anonimizados.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D4",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D5",
+              "descripcion": "Investigadores: Juan Alejandro Cuadros Rodríguez y Daniel Jhared Chávarri Zarzosa, con la asesoría de Alfredo Barrientos (UPC); proyecto de tesis aprobado.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D6",
+              "descripcion": "Aceptación expresa, versionada y trazable de los documentos.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D8",
+              "descripcion": "Contacto del estudio: support@koralabs.fit; distribución privada por Firebase App Distribution, sin Google Play en esta etapa.",
+              "clase": "DECISION",
+              "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
+            },
+            {
+              "id": "D8-BUZON",
+              "descripcion": "Comprobar que support@koralabs.fit recibe y responde correo.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto): el buzón support@koralabs.fit funciona correctamente. No hay una prueba técnica de envío y recepción hecha desde esta sesión."
+            },
+            {
+              "id": "CONF-APROBACION-TESIS",
+              "descripcion": "El proyecto de tesis cuenta con aprobación de la UPC. No hay referencia documental (D5-APROBACION sigue pendiente) y no implica ninguna revisión de un comité de ética (D5-ETICA sigue pendiente).",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
+            },
+            {
+              "id": "CONF-DISTRIBUCION",
+              "descripcion": "Kora se distribuye exclusivamente mediante Firebase App Distribution, para un estudio académico cerrado y sin finalidad comercial.",
+              "clase": "DECISION",
+              "referencia": "Decisión confirmada por el propietario, 17/12/2026"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO-DOCUMENTADO",
+              "descripcion": "Procedimiento documentado: si hubo eliminaciones después de una exportación, se destruye el archivo y se exporta de nuevo; no se depuran filas porque account_deletions no guarda el código P-xxx. Es un documento, no prueba que el procedimiento se aplique.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Fitsense-Real/Backend generation 7de5076, docs/FitSense/integracion_final_estudio/10_RETIRADA_PRIVACIDAD_ELIMINACION_WEB.md §2, leído el 17/12/2026"
+            },
+            {
+              "id": "D3-TEXTO-EXPORTACIONES",
+              "descripcion": "Los textos dicen que, si una cuenta se elimina después de una exportación, los investigadores destruyen los archivos afectados y sus copias derivadas con registros individuales y generan una exportación nueva sin esa persona; que no es automático; y que se conservan los resultados irreversiblemente anonimizados conforme al protocolo.",
+              "clase": "DECISION",
+              "referencia": "Autorizado por el propietario, 17/12/2026"
+            },
+            {
+              "id": "D6-IMPLEMENTACION-BACKEND",
+              "descripcion": "Backend generation incluye reconsent-required por versión de STUDY_PARTICIPATION (exige PUBLISHED con approval-reference), studyReconsent en GET /api/v1/consents y la evidencia BOTON_RECONSENTIR; apagado por defecto y sin desplegar. No acredita que funcione en producción.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend PR #126 (merge f645d936), DocumentosLegales.java y ConsentimientoService.java en generation 9bbc1454; leído el 19/12/2026"
+            },
+            {
+              "id": "D6-TEXTO-EDITORIAL-SUSTANCIAL",
+              "descripcion": "El consentimiento distingue cambios editoriales (nueva versión sin volver a aceptar) y sustanciales (aceptación expresa en una pantalla propia), coherente con reconsent-required del Backend y con la postura de Mobile (pantalla propia; decide Backend con studyReconsent). La herramienta exige clasificar cada versión C nueva como EDITORIAL o SUSTANCIAL.",
+              "clase": "DECISION",
+              "referencia": "Orden del propietario de cierre integral, 19/12/2026 (punto 4)"
+            },
+            {
+              "id": "HECHO-PROVEEDOR-IA",
+              "descripcion": "C-1 no nombra el modelo concreto: dice que la información puede enviarse a un modelo de inteligencia artificial desarrollado por OpenAI que se ejecuta a través de Replicate. Es cierto en producción (main 27800dc, gpt-5-mini por defecto) y en la configuración prevista (generation 9bbc1454, openai/gpt-5.6-luna). El modelo concreto y su despliegue se tratan en P-1 (D7-MODELO).",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Backend generation 9bbc1454 application.properties (fitsense.ai.model, fitsense.ai.base-url) y docs/FitSense/modelo_sustituto/03; main 27800dc application.properties; leído el 19/12/2026"
+            },
+            {
+              "id": "D6-ALCANCE-C1",
+              "descripcion": "C-1 es la versión inicial del consentimiento: se acepta al registrarse y se evalúa con independencia del reconsentimiento, que solo se aplica a versiones sustanciales posteriores. La sección 10 se compromete a no publicar una versión sustancial mientras la app no pueda pedir aceptarla y no estén definidos sus efectos; la herramienta lo exige con D6-ACTIVACION en toda C-n SUSTANCIAL. Estado del mecanismo al 19/12/2026: Backend PR #126 en generation 9bbc1454, apagado y sin desplegar; Mobile develop 0644469 (PR #57) con la pantalla desactivada en compilación, sin fusionar en main ni distribuir; decisiones D6-a a D6-d y D6-g pendientes.",
+              "clase": "DECISION",
+              "referencia": "Orden del propietario de cierre definitivo, 19/12/2026 (evaluar C-1 independientemente del reconsentimiento)"
+            },
+            {
+              "id": "D29-DOCUMENTOS",
+              "descripcion": "Tres documentos propios de Kora: política de privacidad, términos y un consentimiento informado independiente. La UPC solo evalúa los resultados de la investigación y no administra la app ni su base de datos; no se la presenta como responsable ni se inventan obligaciones o intervenciones institucionales que no existen.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D29-RETIRO-ELIMINACION",
+              "descripcion": "La cuenta se elimina desde la aplicación; la participación en el estudio es voluntaria y hay una opción en la app para retirarse.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 y 02:20 UTC"
+            },
+            {
+              "id": "D29-SALUD",
+              "descripcion": "Kora no reemplaza a ningún profesional de la salud; los planes son orientativos.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-EDAD",
+              "descripcion": "Kora es para mayores de 18 años, también para participar en el estudio.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 04:34 UTC"
+            },
+            {
+              "id": "D29-LEYES",
+              "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "D29-DATOS",
+              "descripcion": "Datos que se recopilan: nombres, apellidos, correo y fecha de nacimiento; sexo biológico, estatura y peso; objetivos, disponibilidad y hábitos; restricciones físicas, molestias y reportes de dolor; ejercicios realizados, esfuerzo percibido y adherencia. Finalidades: personalizar los entrenamientos, aplicar medidas de seguridad y evaluar el estudio.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC"
+            },
+            {
+              "id": "D5-ETICA",
+              "descripcion": "Constancia de revisión por un comité de ética, o decisión documentada de no mencionarla. Sin constancia, el texto no atribuye ninguna aprobación a un comité.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:12 UTC: «No presentar a la UPC como responsable de la aplicación ni inventar obligaciones o intervenciones institucionales que no existen». Decisión de no mencionar una revisión ética sin constancia: no afirma ni niega que exista"
+            },
+            {
+              "id": "D3-PROCEDIMIENTO",
+              "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+            },
+            {
+              "id": "D5-AFIRMACION-RETIRADA",
+              "descripcion": "C-1 ya no afirma que la UPC aprobara formalmente el proyecto de tesis, y por eso deja de necesitar la referencia documental (D5-APROBACION sale de pendientes). C-1 identifica el estudio como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC. CONF-APROBACION-TESIS se mantiene como registro histórico, pero ningún texto lo usa.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Elimina de C-1 la afirmación de aprobación formal por la UPC. Mantén la identificación del proyecto como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC.»"
+            }
+          ],
+          "huella": {
+            "es": "93d79133a4fffb9357369d2a944dc007f99c34a7503d232abcd4fc419036e401",
+            "en": "b3b725a3ead558ecf7fa43d7c630d131bce3ea30fad36c327ba2cde0889cd4e1"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
