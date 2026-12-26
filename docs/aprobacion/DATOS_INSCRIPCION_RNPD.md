@@ -1,6 +1,6 @@
 # Datos para inscribir el banco de datos de Kora en el RNPD
 
-> **Estado al 22/12/2026:** la inscripción queda pendiente hasta que vuelva a funcionar la plataforma de la ANPD, según el propietario. Mientras tanto siguen abiertos `D4-ANPD` y la parte de comunicación de `D7-GARANTIAS`.
+> **Estado al 26/12/2026:** pendiente interno (`D4-ANPD`, antes de distribuir). La inscripción espera a que vuelva a funcionar la plataforma de la ANPD. No bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes. Los textos públicos y el acta no mencionan la inscripción ni su código.
 
 El trámite se hace en línea en el SIPDP: https://www.gob.pe/8060-inscribir-banco-de-datos-en-el-registro-nacional-de-proteccion-de-datos-personales. Es gratuito para personas naturales desde el 31/03/2025, se aprueba automáticamente (con fiscalización posterior) y entrega una **constancia** y un **código del banco de datos**.
 
@@ -58,6 +58,5 @@ Todo sale de P-1 y del manifiesto. Lo marcado **[tú]** solo lo conoces tú y no
 
 Envíame el **código del banco de datos** y la **fecha de la constancia**. No necesito la constancia completa ni tu documento de identidad. Con eso:
 
-- **Cierro los pendientes:** `D4-ANPD`, y la parte de comunicación de `D7-GARANTIAS`, como APROBACION_FORMAL con esa referencia.
-- **Actualizo P-1 §1** para que indique la inscripción.
-- **Completo el acta.**
+- **Cierro `D4-ANPD`** como APROBACION_FORMAL con esa referencia, lo que permite distribuir (`--distribuible`).
+- **No cambian** los textos públicos ni el acta: no mencionan la inscripción.

@@ -1,6 +1,6 @@
 # Kora: requisitos legales y controles internos pendientes
 
-22/12/2026. Ya cerrados hoy: D2 (A1), D3 (A2), D7-REGIONES, NEON-SIN-DATOS y D5 (C-1 ya no afirma una aprobación formal de la UPC).
+Actualizado el 26/12/2026. Cerrados el 22/12: D2 (A1), D3 (A2), D7-REGIONES, NEON-SIN-DATOS y D5 (C-1 ya no afirma una aprobación formal de la UPC).
 
 ## Requisitos legales
 
@@ -9,8 +9,7 @@ Exigidos por la Ley 29733 y su Reglamento (D.S. 016-2024-JUS).
 | Requisito | Fuente | Pendiente | Qué falta |
 |---|---|---|---|
 | Informar la identidad y el domicilio del titular del banco de datos | Ley 29733, deber de información | D4-IDENTIFICACION | Tu domicilio para notificaciones, en P-1 §1 |
-| Inscribir el banco de datos en el RNPD | Ley 29733 y Reglamento; trámite gob.pe/8060 | D4-ANPD | Inscripción en el SIPDP: código y fecha |
-| Comunicar el flujo transfronterizo a la Dirección General e inscribirlo en el RNPD | Reglamento, art. 21 | D7-GARANTIAS (comunicación) | Se declara en la misma inscripción |
+| Inscribir el banco de datos en el RNPD, con su flujo transfronterizo | Ley 29733; Reglamento, art. 21; trámite gob.pe/8060 | D4-ANPD (antes de distribuir) | Inscripción en el SIPDP cuando vuelva a funcionar. Pendiente interno: no bloquea la aprobación ni las pruebas sintéticas, sí la distribución a participantes. Los textos públicos no la mencionan |
 | Consentimiento del titular para la transferencia y para los datos de salud | Reglamento, art. 13; Ley 29733 | — | Ya implementado: aceptación obligatoria en el registro (`enforcedOnSignup=true`) |
 
 ## Controles internos del manifiesto

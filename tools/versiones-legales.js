@@ -47,7 +47,8 @@
 //   DECISION                  decisión del equipo investigador o del propietario sobre qué se hace o qué dice el texto
 //   CONFIRMACION_PROPIETARIO  el propietario afirma un hecho; no hay una prueba técnica ni un documento adjunto
 //   EVIDENCIA_TECNICA         comprobado en código, configuración, sistema o documento técnico con referencia verificable
-//   APROBACION_FORMAL         acta, resolución, inscripción o constancia de un órgano (UPC, comité, asesoría legal, ANPD)
+//   APROBACION_FORMAL         acta firmada por el responsable del tratamiento, o acta, resolución, inscripción o constancia
+//                             de un órgano (UPC, comité, asesoría legal, ANPD); se registra lo que es, sin atribuirlo a otro
 // Hay dos momentos de verificación. «pendientes» bloquea la aprobación del texto. «antesDeDistribuir» no bloquea la
 // aprobación, sino la distribución a participantes: son pruebas que necesitan el documento ya aprobado y publicado
 // (por ejemplo, que el APK release firmado pide aceptarlo en un Android de prueba). Se cierran con --verificar igual.

@@ -7,7 +7,7 @@ subtitle: "Términos y condiciones T-1 · Política de privacidad P-1 · Consent
 
 ## 1. Otorgante y naturaleza del acta
 
-Yo, **Juan Alejandro Cuadros Rodríguez**, persona natural, investigador del proyecto de tesis en el que se enmarca la aplicación Kora, responsable del tratamiento de los datos personales que se recopilan a través de ella y titular del banco de datos inscrito con el código **[código RNPD]**, apruebo los documentos indicados en el apartado 2.
+Yo, **Juan Alejandro Cuadros Rodríguez**, persona natural, investigador del proyecto de tesis en el que se enmarca la aplicación Kora, responsable del tratamiento de los datos personales que se recopilan a través de ella y titular del banco de datos de sus usuarios y participantes, apruebo los documentos indicados en el apartado 2.
 
 Esta aprobación la otorga el responsable del tratamiento, en ejercicio de su propia responsabilidad.
 
@@ -22,9 +22,9 @@ Cada documento se aprueba en español y en inglés, con el contenido exacto que 
 
 | Documento | Versión | Archivo | Huella SHA-256 | Vigente desde |
 |---|---|---|---|---|
-| Términos y condiciones | T-1 | `terminos.html` · `en/terms.html` | ES: [huella]<br>EN: [huella] | [AAAA-MM-DD] |
-| Política de privacidad | P-1 | `privacidad.html` · `en/privacy.html` | ES: [huella]<br>EN: [huella] | [AAAA-MM-DD] |
-| Consentimiento informado para participar en el estudio | C-1 | `consentimiento.html` · `en/consent.html` | ES: [huella]<br>EN: [huella] | [AAAA-MM-DD] |
+| Términos y condiciones | T-1 | `terminos.html` · `en/terms.html` | ES: `fa9bb05bc6cbdd5db082abcac284c878e72575562f86a1339cade23d894a8113`<br>EN: `c51860bb9386adba8cdad3956c08a0869d7abc36045c901a634bf9e0140e2cb6` | [AAAA-MM-DD] |
+| Política de privacidad | P-1 | `privacidad.html` · `en/privacy.html` | ES: [se completa al incorporar el domicilio]<br>EN: [ídem] | [AAAA-MM-DD] |
+| Consentimiento informado para participar en el estudio | C-1 | `consentimiento.html` · `en/consent.html` | ES: `93d79133a4fffb9357369d2a944dc007f99c34a7503d232abcd4fc419036e401`<br>EN: `b3b725a3ead558ecf7fa43d7c630d131bce3ea30fad36c327ba2cde0889cd4e1` | [AAAA-MM-DD] |
 
 Al aprobarse se publican como copias fijas en `https://koralabs.fit/terminos-T-1.html`, `/privacidad-P-1.html` y `/consentimiento-C-1.html`, con sus equivalentes en inglés.
 
@@ -35,7 +35,6 @@ Al aprobarse se publican como copias fijas en `https://koralabs.fit/terminos-T-1
    - Los datos se transfieren principalmente a Estados Unidos, a Railway, Resend, Replicate y Google (Firebase). OpenAI puede recibir solicitudes a través de Replicate.
    - La transferencia se ampara en el consentimiento del titular, informado en P-1 y en C-1.
    - Se rige por los acuerdos de tratamiento de datos de cada proveedor: los DPA de Railway y de Resend, las condiciones de tratamiento de datos de Firebase y la política de privacidad de Replicate, en la que declara actuar como encargado. Para Replicate no se ha encontrado un DPA público.
-   - El flujo transfronterizo consta en la inscripción del banco de datos con el código **[código RNPD]**.
 3. **Las copias de la base de datos.**
    - En la etapa de pruebas con cuentas sintéticas no se hacen copias manuales de la base de datos de producción.
    - En el estudio con participantes no se hará ninguna copia, automática o manual, sin publicar antes una nueva versión de la política de privacidad. Esa versión indicará cuánto tiempo se conserva la copia, quién la elimina y cómo se evita que restaure cuentas eliminadas.
@@ -64,15 +63,15 @@ Cada hecho está registrado en el manifiesto `tools/versiones-legales.json` con 
 
 - No declara que exista una revisión ni una aprobación de un comité de ética.
 - No declara que un asesor legal haya revisado los textos.
+- No declara que el banco de datos esté inscrito en el Registro Nacional de Protección de Datos Personales. La inscripción es un pendiente interno que debe cumplirse antes de distribuir la app a participantes.
 - No declara que la UPC haya aprobado estos documentos o el proyecto, ni que sea responsable del tratamiento.
 - No es un dictamen sobre la suficiencia legal del mecanismo de transferencia.
 
 ## 6. Condiciones previas a la firma
 
-1. Banco de datos inscrito en el RNPD, con su flujo transfronterizo, y código incorporado a esta acta y a P-1.
-2. Domicilio del responsable incorporado a P-1, en la sección 1 (D4-IDENTIFICACION).
-3. Evidencia de que Railway no fija otro modelo de IA (D7-MODELO).
-4. Textos finales sin marcas de pendiente y huellas del apartado 2 completadas.
+1. Domicilio del responsable incorporado a P-1, en la sección 1 (D4-IDENTIFICACION).
+2. Evidencia de que Railway no fija otro modelo de IA (D7-MODELO).
+3. Huellas de P-1 del apartado 2 completadas, sin marcas de pendiente. Las de T-1 y C-1 ya son las definitivas.
 
 ## 7. Firma
 
@@ -99,6 +98,5 @@ Solo se insertan los datos que aportes; el resto del texto ya está cerrado. T-1
 
 | Marca | Sección de P-1 | Texto final (ES) | Texto final (EN) |
 |---|---|---|---|
-| D4 | §1 | Domicilio: [DOMICILIO]. El banco de datos personales de Kora está inscrito en el Registro Nacional de Protección de Datos Personales con el código [CÓDIGO RNPD]. | Address: [DOMICILIO]. Kora’s personal data bank is registered in the National Register of Personal Data Protection under code [CÓDIGO RNPD]. |
+| D4 | §1 | El domicilio del responsable es [DOMICILIO]. | The controller’s address is [DOMICILIO]. |
 | D7 | §5 | La marca se retira sin añadir texto, cuando se confirme D7-MODELO. | Same. |
-| D7 | §7 | Este flujo transfronterizo se comunicó a la Autoridad Nacional de Protección de Datos Personales y consta en la inscripción del banco de datos con el código [CÓDIGO RNPD]. | This cross-border flow was notified to the National Authority for Personal Data Protection and is recorded in the registration of the data bank under code [CÓDIGO RNPD]. |

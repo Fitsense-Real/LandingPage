@@ -92,7 +92,9 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   for (const [f, res] of [['privacidad.html', [/una hora después de que termina; lo hemos comprobado en nuestra cuenta/, /Replicate no publica si traslada estas solicitudes a OpenAI/, /en un máximo de 180 días/, /durante 30 días/, /se transfieren fuera del Perú/]],
     ['en/privacy.html', [/one hour after the request finishes; we have checked this in our account/, /Replicate does not publish whether it passes these requests on to OpenAI/, /within 180 days at most/, /for 30 days/, /transferred outside Peru/]]]) {
     for (const re of res) assert.match(txt(f), re, f);
-    assert.match(txt(f), /data-pendiente="D7">\[(Pendiente|Pending) D7: (comunicación del flujo transfronterizo|notice of the cross-border flow)/, `${f}: la comunicación del flujo debe seguir marcada`);
+    // Decisión del 26/12/2026: los textos públicos no mencionan la inscripción ni el código del RNPD.
+    assert.doesNotMatch(txt(f), /Registro Nacional de Protección|National Regist|RNPD|comunicación del flujo transfronterizo|notice of the cross-border flow/, `${f}: menciona la inscripción`);
+    assert.match(txt(f), /Autoridad Nacional de Protección de Datos Personales|National Authority for Personal Data Protection/, `${f}: se pierde el derecho a acudir a la ANPD`);
   }
   assert.strictEqual((p1.resueltos.find(r => r.id === 'D7-REGIONES') || {}).clase, 'EVIDENCIA_TECNICA');
   assert.ok(fs.existsSync(path.join(ROOT, 'docs/procedimientos/FUENTES_PROVEEDORES.md')), 'faltan las fuentes de la sección 7');
@@ -133,7 +135,7 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   // D5-ETICA se cierra por la decisión del 29/11 de no mencionar intervenciones sin constancia; no es una aprobación.
   assert.strictEqual(get('C-1', 'D5-ETICA').clase, 'DECISION'); assert.match(get('C-1', 'D5-ETICA').referencia, /29\/11\/2026.*no afirma ni niega/);
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['P-1', 'D4-ANPD', ['APROBACION_FORMAL']], ['P-1', 'D4-IDENTIFICACION', null],
+  for (const [v, id, exige] of [['P-1', 'D4-IDENTIFICACION', null],
     ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']]]) {
     const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
     if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
@@ -214,7 +216,12 @@ test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir dato
     assert.match(p.descripcion, /APK release firmado/); assert.match(p.descripcion, /Android de prueba/); assert.match(p.descripcion, /No requiere que la app se haya distribuido/);
     assert.match(p.descripcion, /no valen un build debug, un emulador ni staging/);
   }
-  assert.match(pend['P-1'].find(p => p.id === 'D4-ANPD').descripcion, /no basta para darlo por cerrado/);
+  // D4-ANPD: requisito legal que queda como control interno antes de distribuir (26/12/2026); no desaparece.
+  const p1v = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
+  assert.ok(!pend['P-1'].some(p => p.id === 'D4-ANPD'), 'D4-ANPD no bloquea la aprobación');
+  const anpd = p1v.antesDeDistribuir.find(p => p.id === 'D4-ANPD'); assert.ok(anpd, 'D4-ANPD debe bloquear la distribución');
+  assert.deepStrictEqual(anpd.exige, ['APROBACION_FORMAL']); assert.match(anpd.descripcion, /no basta para darlo por cerrado/); assert.match(anpd.descripcion, /flujo transfronterizo/);
+  assert.strictEqual((p1v.resueltos.find(r => r.id === 'D4-ANPD-INTERNO') || {}).clase, 'DECISION');
   for (const f of ['privacidad.html', 'en/privacy.html']) {
     assert.doesNotMatch(txt(f), /data-pendiente="D2"/, `${f}: D2 ya está decidido (A1)`);
     assert.doesNotMatch(txt(f), /no quedan copias de la base de datos|no database copies with your data remain/, `${f}: afirma más de lo decidido sobre copias`);
@@ -498,6 +505,10 @@ try {
     assert.match(run(d2, '--verificar', 'TERMS_OF_SERVICE', 'D6-ACEPTACION-APP', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
     assert.match(run(d2, '--verificar', 'TERMS_OF_SERVICE', 'REVISION-LEGAL', '--clase', 'APROBACION_FORMAL', '--referencia', 'X').out, /ya está APROBADO|no tiene la verificación pendiente/);
     for (const doc of docs) { r = run(d2, '--verificar', doc.tipo, 'D6-ACEPTACION-APP', '--clase', 'EVIDENCIA_TECNICA', '--referencia', 'SIMULACION-NO-ES-UNA-PRUEBA-EN-DISPOSITIVO'); assert.strictEqual(r.code, 0, r.out); }
+    // La inscripción en el RNPD (D4-ANPD) es un requisito legal que bloquea la distribución, no la aprobación.
+    r = run(d2, '--distribuible'); assert.strictEqual(r.code, 1, r.out); assert.match(r.out, /P-1: 1 verificaciones antes de distribuir \(D4-ANPD\)/);
+    assert.match(run(d2, '--verificar', 'PRIVACY_POLICY', 'D4-ANPD', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con APROBACION_FORMAL/);
+    r = run(d2, '--verificar', 'PRIVACY_POLICY', 'D4-ANPD', '--clase', 'APROBACION_FORMAL', '--referencia', 'SIMULACION-NO-ES-UNA-INSCRIPCION'); assert.strictEqual(r.code, 0, r.out);
     r = run(d2, '--distribuible'); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /comprueba también --comprobar-api/);
     assert.deepStrictEqual(copies.map(f => readF(d2, f)), before, 'cerrar la prueba no cambia las copias fijas');
     assert.strictEqual(run(d2, '--comprobar').code, 0);

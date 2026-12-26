@@ -120,15 +120,8 @@
               ]
             },
             {
-              "id": "D4-ANPD",
-              "descripcion": "Inscripción del banco de datos en el Registro Nacional de Protección de Datos Personales (trámite gratuito y en línea; según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos) o constancia de la asesoría legal de que no procede. El carácter académico o no comercial del estudio no basta para darlo por cerrado. Procedimiento vigente (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025 y con aprobación automática; se obtiene una constancia y un código del banco de datos. La misma inscripción puede recoger el flujo transfronterizo (D7-GARANTIAS).",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            },
-            {
               "id": "D7-GARANTIAS",
-              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta el juicio legal sobre el mecanismo y la constancia de esa comunicación o inscripción.",
+              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
               "exige": [
                 "APROBACION_FORMAL"
               ]
@@ -334,13 +327,26 @@
               "descripcion": "El procedimiento de despliegue de Backend (cierre_tecnico_integral/05, B.1) prevé un respaldo manual de PostgreSQL de Railway antes de promover a main. Decidir cuánto se conserva, quién lo destruye y cómo se evita que una restauración reviva cuentas eliminadas; después, actualizar la sección 8. Estado al 22/12/2026, según el mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B): en la promoción a main del 21/12 no se hizo el pg_dump, porque el propietario autorizó omitirlo al no haber datos reales, y Backend no ha hecho ninguna copia manual. La sección 8 es exacta hoy. La decisión sigue siendo necesaria porque el procedimiento prevé esa copia en cada promoción futura: decidir si durante el estudio se harán copias manuales y, si se hacen, cuánto tiempo se conservan, quién las destruye y cómo se evita que una restauración reviva cuentas eliminadas.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «En A1 no realizaremos respaldos manuales durante las pruebas sintéticas; diferencia esta etapa del estudio real». En las pruebas sintéticas no hay copias manuales. Para el estudio con participantes, P-1 §8 compromete a publicar una versión nueva de la política antes de hacer cualquier copia, con su plazo, quién la elimina y cómo se evita que restaure cuentas eliminadas. Ese compromiso lo aprueba el acta de aprobación (REVISION-LEGAL)."
+            },
+            {
+              "id": "D4-ANPD-INTERNO",
+              "descripcion": "Los textos públicos de P-1 dejan de mencionar la inscripción en el RNPD y el código del banco de datos. La inscripción se mantiene como requisito legal pendiente interno (D4-ANPD, en antesDeDistribuir): no bloquea la aprobación ni las pruebas sintéticas y sí la distribución a participantes. Se conserva la información sobre el tratamiento, sus finalidades, proveedores y derechos, incluida la posibilidad de acudir a la ANPD.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 26/12/2026: «Elimina de los textos públicos y del acta las afirmaciones sobre una inscripción ante la ANPD y los campos correspondientes al código RNPD. Conserva la información real sobre el tratamiento de datos, sus finalidades, proveedores y derechos de los usuarios. […] Mantén la inscripción únicamente como pendiente interno, sin bloquear las pruebas sintéticas.»"
             }
           ],
           "huella": {
-            "es": "8aade8f366d7ce0b60dae1f225f1783cb006a0e7f36cd42da3cd1ae8b674ebe9",
-            "en": "a8271892a065786bc536dd87b98410bc3ee0bf8eb27912ece5425c2fb890f38b"
+            "es": "3e8c53bc23525ce705725708fa6afede1d8dac29f98d92fcbe5940599117240a",
+            "en": "766d7cdeef139a80f1249f488e4c3fdd6f55f4906489751db497f49b333446d0"
           },
           "antesDeDistribuir": [
+            {
+              "id": "D4-ANPD",
+              "descripcion": "Requisito legal, pendiente interno: inscribir el banco de datos en el Registro Nacional de Protección de Datos Personales, con su flujo transfronterizo (Reglamento D.S. 016-2024-JUS, art. 21), antes de tratar datos de participantes reales. Según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos; el carácter académico o no comercial del estudio no basta para darlo por cerrado. Por decisión del propietario del 26/12/2026, los textos públicos no mencionan la inscripción y este control no bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes (--distribuible). La plataforma de la ANPD no estaba disponible según el propietario (22/12/2026). Procedimiento (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025, con aprobación automática; da una constancia y un código del banco de datos. Datos preparados en docs/aprobacion/DATOS_INSCRIPCION_RNPD.md.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            },
             {
               "id": "D6-ACEPTACION-APP",
               "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
