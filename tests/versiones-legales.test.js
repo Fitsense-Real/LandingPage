@@ -15,6 +15,9 @@ const { spawn, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const TOOL = path.join(ROOT, 'tools', 'versiones-legales.js');
+// Las simulaciones parten del último estado BORRADOR (tests/fixtures/borrador), no del repositorio ya aprobado.
+const FIXTURE = path.join(__dirname, 'fixtures', 'borrador');
+const ACTA = 'Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27';
 const DOCS = ['terminos.html', 'en/terms.html', 'privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html'];
 
 function run(root, ...args) {
@@ -25,7 +28,7 @@ function sandbox() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kora-versiones-'));
   for (const f of [...DOCS, 'tools/versiones-legales.json']) {
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+    fs.copyFileSync(path.join(FIXTURE, f), path.join(dir, f));
   }
   return dir;
 }
@@ -49,18 +52,18 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'versiones-
 test('repositorio: páginas, huellas y versiones coherentes (--comprobar)', () => {
   const r = run(ROOT, '--comprobar'); assert.strictEqual(r.code, 0, r.out);
 });
-test('repositorio: no es publicable mientras haya borradores, decisiones o verificaciones pendientes (--publicable)', () => {
-  const r = run(ROOT, '--publicable'); assert.strictEqual(r.code, 1, r.out);
-  assert.match(r.out, /BORRADOR/); assert.match(r.out, /verificaciones pendientes/);
-  // 27/12/2026: los textos ya no tienen marcas; solo faltan las aprobaciones (acta) y la valoración D7-GARANTIAS.
-  assert.doesNotMatch(r.out, /data-pendiente/);
+test('repositorio: T-1, P-1 y C-1 aprobados son publicables, pero aún no distribuibles (D4-ANPD y D6-ACEPTACION-APP)', () => {
+  let r = run(ROOT, '--publicable'); assert.strictEqual(r.code, 0, r.out);
+  r = run(ROOT, '--distribuible'); assert.strictEqual(r.code, 1, r.out);
+  assert.match(r.out, /P-1: 2 verificaciones antes de distribuir \(D4-ANPD, D6-ACEPTACION-APP\)/);
+  assert.match(r.out, /T-1: 1 verificaciones antes de distribuir \(D6-ACEPTACION-APP\)/);
 });
-test('repositorio: las tres versiones siguen en BORRADOR, con verificaciones pendientes y decisiones resueltas con su origen', () => {
+test('repositorio: las tres versiones están APROBADAS con el acta firmada del 27/12/2026 y sin verificaciones pendientes', () => {
   for (const d of manifest.documentos) {
     const v = d.versiones[d.versiones.length - 1];
-    assert.strictEqual(v.estado, 'BORRADOR', v.version);
-    assert.ok(v.pendientes.length > 0, `${v.version}: sin verificaciones pendientes`);
-    assert.ok(v.pendientes.some(p => p.id === 'REVISION-LEGAL'), `${v.version}: falta la revisión legal`);
+    assert.strictEqual(v.estado, 'APROBADO', v.version); assert.strictEqual(v.vigenteDesde, '2026-12-27', v.version);
+    assert.strictEqual(v.referenciaAprobacion, ACTA, v.version); assert.deepStrictEqual(v.pendientes, [], v.version);
+    const rev = v.resueltos.find(p => p.id === 'REVISION-LEGAL'); assert.strictEqual((rev || {}).clase, 'APROBACION_FORMAL'); assert.strictEqual(rev.referencia, ACTA);
     for (const r of v.resueltos) assert.ok(r.id && r.descripcion && r.referencia, `${v.version}: resuelto sin referencia`);
   }
 });
@@ -76,7 +79,7 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
-  assert.ok(p1.pendientes.some(r => r.id === 'D7-GARANTIAS'), 'P-1: D7-GARANTIAS debe seguir pendiente');
+  const gar = p1.resueltos.find(r => r.id === 'D7-GARANTIAS'); assert.strictEqual((gar || {}).clase, 'APROBACION_FORMAL'); assert.strictEqual(gar.referencia, ACTA);
   // D7-MODELO se cierra con la captura de las variables de Railway (EVIDENCIA_TECNICA), no con la confirmación.
   const mod = p1.resueltos.find(r => r.id === 'D7-MODELO'); assert.strictEqual((mod || {}).clase, 'EVIDENCIA_TECNICA');
   assert.match(mod.referencia, /Railway.*sin valores.*FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL ni FITSENSE_AI_API_FORMAT/);
@@ -125,7 +128,8 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   assert.strictEqual(get('C-1', 'CONF-APROBACION-TESIS').clase, 'CONFIRMACION_PROPIETARIO');
   for (const v of ['T-1', 'P-1', 'C-1']) assert.strictEqual(get(v, 'CONF-DISTRIBUCION').clase, 'DECISION');
   assert.strictEqual(get('P-1', 'D3-PROCEDIMIENTO-DOCUMENTADO').clase, 'EVIDENCIA_TECNICA');
-  assert.deepStrictEqual(all.filter(r => r.clase === 'APROBACION_FORMAL'), [], 'hoy no existe ninguna aprobación formal registrada');
+  // Las únicas aprobaciones formales son el acta del responsable (27/12/2026): ninguna de la UPC, un comité, un asesor o la ANPD.
+  for (const r of all.filter(r => r.clase === 'APROBACION_FORMAL')) { assert.ok(['REVISION-LEGAL', 'D7-GARANTIAS'].includes(r.id), r.id); assert.strictEqual(r.referencia, ACTA, r.id); }
   // Decisiones del 29/11/2026: se registran con su origen y no se vuelven a pedir.
   for (const v of ['T-1', 'P-1', 'C-1']) for (const [id, clase] of [['D29-DOCUMENTOS', 'DECISION'], ['D29-RETIRO-ELIMINACION', 'CONFIRMACION_PROPIETARIO'], ['D29-SALUD', 'DECISION'], ['D29-EDAD', 'DECISION'], ['D29-LEYES', 'DECISION']]) {
     const r = get(v, id); assert.ok(r, `${v}: falta ${id}`); assert.strictEqual(r.clase, clase, `${v}: ${id}`); assert.match(r.referencia, /29\/11\/2026/, `${v}: ${id}`);
@@ -149,8 +153,16 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   const outside = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
   for (const f of DOCS) assert.doesNotMatch(outside(f), /comit[ée] de [ée]tica|ethics committee/i, `${f}: menciona un comité de ética sin constancia`);
 });
-test('repositorio: el Backend no recibe ninguna versión sin aprobación (--backend)', () => {
-  const r = run(ROOT, '--backend'); assert.strictEqual(r.code, 0, r.out); assert.doesNotMatch(r.out, /status=PUBLISHED/);
+test('repositorio: el Backend recibe las tres versiones aprobadas con sus copias fijas; 21 variables de Railway', () => {
+  const r = run(ROOT, '--backend'); assert.strictEqual(r.code, 0, r.out);
+  for (const [i, t, v, u] of [[0, 'TERMS_OF_SERVICE', 'T-1', 'terminos-T-1'], [1, 'PRIVACY_POLICY', 'P-1', 'privacidad-P-1'], [2, 'STUDY_PARTICIPATION', 'C-1', 'consentimiento-C-1']]) {
+    assert.match(r.out, new RegExp(`items\\[${i}\\]\\.type=${t}\\n`)); assert.match(r.out, new RegExp(`items\\[${i}\\]\\.version=${v}\\n`));
+    assert.match(r.out, new RegExp(`items\\[${i}\\]\\.url=https://koralabs\\.fit/${u}\\.html\\n`));
+  }
+  assert.doesNotMatch(r.out, /reconsent/);
+  const env = run(ROOT, '--backend', '--railway').out.split('\n').filter(l => l.startsWith('FITSENSE_'));
+  assert.strictEqual(env.length, 21); assert.ok(env.every(l => !l.includes('${') && !/REGISTRATION/.test(l)));
+  assert.deepStrictEqual(env, fs.readFileSync(path.join(ROOT, 'docs/aprobacion/railway-variables.env'), 'utf8').trim().split('\n'), 'railway-variables.env no coincide con el manifiesto');
 });
 test('versiones de producción: T-n, P-n, C-n; ninguna de STG, QA ni de prueba', () => {
   for (const d of manifest.documentos) for (const v of d.versiones) {
@@ -165,7 +177,7 @@ test('español e inglés muestran la misma versión', () => {
     for (const f of [d.es, d.en]) assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`data-version="${v}"`), `${f} no muestra ${v}`);
   }
 });
-test('ningún documento aprobado sin referencia real: hoy no hay ninguno aprobado', () => {
+test('ningún documento aprobado sin referencia real', () => {
   for (const d of manifest.documentos) for (const v of d.versiones) {
     if (v.estado === 'APROBADO') assert.ok(v.referenciaAprobacion && v.vigenteDesde, v.version);
     else assert.strictEqual(v.referenciaAprobacion, null, `${v.version}: un borrador no tiene referencia de aprobación`);
@@ -208,9 +220,7 @@ test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, 
 test('repositorio: D2, D4, D6 y D7 reflejan los pendientes reales sin pedir datos sensibles ni dar nada por cerrado', () => {
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['P-1', 'D7-GARANTIAS', ['APROBACION_FORMAL']]]) {
-    const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: falta ${id}`); assert.deepStrictEqual(p.exige, exige, id);
-  }
+  assert.deepStrictEqual(pend['P-1'], [], 'P-1 aprobado sin pendientes');
   // La prueba de aceptación necesita los documentos aprobados y publicados: va antes de distribuir, no antes de aprobar,
   // y se acredita con el APK release firmado en un Android de prueba, sin que la app se haya distribuido.
   for (const d of manifest.documentos) {

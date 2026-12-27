@@ -21,12 +21,18 @@ const tmp = name => fs.mkdtempSync(path.join(os.tmpdir(), `kora-${name}-`));
 const dirs = [];
 
 // Copia de esta rama (archivos versionados, con su contenido actual) como repositorio nuevo.
-function source() {
+function source(draft = true) {
   const dir = tmp('origen'); dirs.push(dir);
   for (const f of git(ROOT, 'ls-files').split('\n').filter(Boolean)) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+  }
+  if (draft) {
+    // Estado BORRADOR (tests/fixtures/borrador): los documentos y el manifiesto anteriores a la aprobación real, sin copias fijas.
+    const fix = path.join(__dirname, 'fixtures', 'borrador');
+    for (const f of ['terminos.html', 'en/terms.html', 'privacidad.html', 'en/privacy.html', 'consentimiento.html', 'en/consent.html', 'tools/versiones-legales.json']) fs.copyFileSync(path.join(fix, f), path.join(dir, f));
+    for (const f of ['terminos', 'en/terms', 'privacidad', 'en/privacy', 'consentimiento', 'en/consent']) for (const v of ['T-1', 'P-1', 'C-1']) fs.rmSync(path.join(dir, `${f}-${v}.html`), { force: true });
   }
   git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'origen');
   return dir;
@@ -103,6 +109,11 @@ try {
     assert.strictEqual(git(dst, 'status', '--porcelain').trim(), '');
   });
 
+  test('la rama real, con T-1, P-1 y C-1 aprobados el 27/12/2026, se traslada con sus 6 copias fijas', () => {
+    const real = source(false); const dst = target();
+    const r = transfer(real, dst); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /6 copias fijas aprobadas, intactas/);
+    for (const f of ['terminos-T-1.html', 'en/privacy-P-1.html', 'consentimiento-C-1.html']) assert.ok(fs.existsSync(path.join(dst, f)), f);
+  });
   const approved = source(); approveAll(approved);
   let published;
   test('con todo aprobado, el traslado real copia las copias fijas y comprueba el destino', () => {

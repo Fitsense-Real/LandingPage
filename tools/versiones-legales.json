@@ -9,18 +9,10 @@
       "versiones": [
         {
           "version": "T-1",
-          "estado": "BORRADOR",
-          "vigenteDesde": null,
-          "referenciaAprobacion": null,
-          "pendientes": [
-            {
-              "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            }
-          ],
+          "estado": "APROBADO",
+          "vigenteDesde": "2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "pendientes": [],
           "resueltos": [
             {
               "id": "D1",
@@ -81,6 +73,12 @@
               "descripcion": "Los documentos citan la Ley 29733 y su reglamento (D.S. 016-2024-JUS) y la Ley 31814 y su reglamento (D.S. 115-2025-PCM), e informan de forma expresa del uso de IA, sin afirmar el cumplimiento de cada norma.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 29/11/2026 02:20 UTC"
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -95,7 +93,11 @@
                 "EVIDENCIA_TECNICA"
               ]
             }
-          ]
+          ],
+          "huellaCopia": {
+            "es": "e201829c6be3e25cc014fbe1d0ec7289f0042714a78686738a7e700a7c9f6730",
+            "en": "8ce03158c2bd3b8b996965ceab8331f0d0cf86949198fbc17218578b366a9c6a"
+          }
         }
       ]
     },
@@ -107,25 +109,10 @@
       "versiones": [
         {
           "version": "P-1",
-          "estado": "BORRADOR",
-          "vigenteDesde": null,
-          "referenciaAprobacion": null,
-          "pendientes": [
-            {
-              "id": "D7-GARANTIAS",
-              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            }
-          ],
+          "estado": "APROBADO",
+          "vigenteDesde": "2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "pendientes": [],
           "resueltos": [
             {
               "id": "D1",
@@ -342,6 +329,18 @@
               "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026. Estado al 27/12/2026: el propietario confirma que Railway no sobrescribe el modelo (HECHO-MODELO-RAILWAY-PROPIETARIO) y la marca D7 se retira del texto. En la cuenta de Replicate, las 28 predicciones creadas desde el despliegue de a6422505 hasta el 25/12/2026 usan openai/gpt-5.6-luna (HECHO-REPLICATE-SOLO-LUNA). Eso no basta para cerrar el pendiente, porque esas predicciones no distinguen producción de staging y no muestran una URL base distinta. Se cierra con la lista de nombres de variables del servicio de producción en Railway, sin valores secretos, o con una predicción de una prueba sintética en producción que use ese modelo.",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "Captura de la pestaña Variables del servicio de producción en Railway, aportada por el propietario en esta sesión el 27/12/2026: 20 nombres de variables, sin valores. No figura ninguna de FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL ni FITSENSE_AI_API_FORMAT, así que rige el modelo por defecto de main a6422505 (gpt-5.6-luna en Replicate). Coincide con HECHO-REPLICATE-SOLO-LUNA. Nombres: FITSENSE_FIREBASE_CREDENTIALS_BASE64, FITSENSE_MAIL_API_KEY, FITSENSE_PUSH_ENABLED, JWT_SECRET, REPLICATE_API_TOKEN, SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, DB_PASSWORD, SERVER_PORT, TZ, FITSENSE_FLYWAY_MIGRATE, FITSENSE_AI_ENABLED, SPRING_PROFILES_ACTIVE, FITSENSE_AI_SESSION_QUALITY, FITSENSE_AI_WEEKLY_DOSE, FITSENSE_CORS_ORIGINS, FITSENSE_MAIL_FROM, FITSENSE_MAIL_REPLY_TO, FITSENSE_MAIL_TRANSPORT, FITSENSE_PASSWORD_RESET_DELIVERY, FITSENSE_REGISTRATION_ENABLED."
+            },
+            {
+              "id": "D7-GARANTIAS",
+              "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -363,7 +362,11 @@
                 "EVIDENCIA_TECNICA"
               ]
             }
-          ]
+          ],
+          "huellaCopia": {
+            "es": "5d554bdb7920770399a9e5d72987d5b0b41d0ca9f138f5a98f8bf02414f792a8",
+            "en": "e5e10fd300a4343aee469aca39e8de733889dc713697311583224ce419431759"
+          }
         }
       ]
     },
@@ -375,18 +378,10 @@
       "versiones": [
         {
           "version": "C-1",
-          "estado": "BORRADOR",
-          "vigenteDesde": null,
-          "referenciaAprobacion": null,
-          "pendientes": [
-            {
-              "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            }
-          ],
+          "estado": "APROBADO",
+          "vigenteDesde": "2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "pendientes": [],
           "resueltos": [
             {
               "id": "D1",
@@ -531,6 +526,12 @@
               "descripcion": "C-1 ya no afirma que la UPC aprobara formalmente el proyecto de tesis, y por eso deja de necesitar la referencia documental (D5-APROBACION sale de pendientes). C-1 identifica el estudio como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC. CONF-APROBACION-TESIS se mantiene como registro histórico, pero ningún texto lo usa.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Elimina de C-1 la afirmación de aprobación formal por la UPC. Mantén la identificación del proyecto como investigación académica desarrollada en el marco de una tesis de Ingeniería de Software de la UPC.»"
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -545,7 +546,11 @@
                 "EVIDENCIA_TECNICA"
               ]
             }
-          ]
+          ],
+          "huellaCopia": {
+            "es": "df605f93de02fc4e8830340647646442f9ac42abd66bb2226ca4bff2cca0cc4d",
+            "en": "ab404a7b0edc469a52aaa3eeb12f7559bcf744f6acde68644791e97eab4c949b"
+          }
         }
       ]
     }
