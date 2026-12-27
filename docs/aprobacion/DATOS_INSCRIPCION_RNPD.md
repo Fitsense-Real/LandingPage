@@ -15,7 +15,7 @@ Todo sale de P-1 y del manifiesto. Lo marcado **[tú]** solo lo conoces tú y no
 | Tipo de titular | Persona natural |
 | Nombre | Juan Alejandro Cuadros Rodríguez |
 | Documento de identidad | **[tú]** Lo escribes directamente en el formulario |
-| Dirección para notificaciones | **[tú]** La misma que se publicará en P-1 §1 (D4-IDENTIFICACION) |
+| Dirección para notificaciones | Av. César Vallejo 335, Lima, Perú (la publicada en P-1 §1) |
 | Correo de contacto | support@koralabs.fit |
 | Canal para los derechos ARCO | support@koralabs.fit. La cuenta y los datos también se eliminan desde la app (Perfil → Cuenta → Participación y privacidad) o en https://koralabs.fit/eliminar-cuenta.html |
 

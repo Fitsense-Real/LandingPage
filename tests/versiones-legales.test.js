@@ -51,7 +51,9 @@ test('repositorio: páginas, huellas y versiones coherentes (--comprobar)', () =
 });
 test('repositorio: no es publicable mientras haya borradores, decisiones o verificaciones pendientes (--publicable)', () => {
   const r = run(ROOT, '--publicable'); assert.strictEqual(r.code, 1, r.out);
-  assert.match(r.out, /BORRADOR/); assert.match(r.out, /data-pendiente/); assert.match(r.out, /verificaciones pendientes/);
+  assert.match(r.out, /BORRADOR/); assert.match(r.out, /verificaciones pendientes/);
+  // 27/12/2026: los textos ya no tienen marcas; solo faltan las aprobaciones (acta) y la valoración D7-GARANTIAS.
+  assert.doesNotMatch(r.out, /data-pendiente/);
 });
 test('repositorio: las tres versiones siguen en BORRADOR, con verificaciones pendientes y decisiones resueltas con su origen', () => {
   for (const d of manifest.documentos) {
@@ -74,8 +76,10 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const p1 = manifest.documentos.find(d => d.tipo === 'PRIVACY_POLICY').versiones.slice(-1)[0];
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
-  for (const id of ['D7-MODELO', 'D7-GARANTIAS']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
-  assert.deepStrictEqual(p1.pendientes.find(r => r.id === 'D7-MODELO').exige, ['EVIDENCIA_TECNICA'], 'la confirmación del propietario no cierra D7-MODELO');
+  assert.ok(p1.pendientes.some(r => r.id === 'D7-GARANTIAS'), 'P-1: D7-GARANTIAS debe seguir pendiente');
+  // D7-MODELO se cierra con la captura de las variables de Railway (EVIDENCIA_TECNICA), no con la confirmación.
+  const mod = p1.resueltos.find(r => r.id === 'D7-MODELO'); assert.strictEqual((mod || {}).clase, 'EVIDENCIA_TECNICA');
+  assert.match(mod.referencia, /Railway.*sin valores.*FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL ni FITSENSE_AI_API_FORMAT/);
   assert.strictEqual((p1.resueltos.find(r => r.id === 'HECHO-MODELO-RAILWAY-PROPIETARIO') || {}).clase, 'CONFIRMACION_PROPIETARIO');
   // D3 (A2) y D2 (A1) son decisiones del propietario del 22/12/2026: DECISION, con su mensaje como referencia.
   for (const [v, id] of [[p1, 'D3-PROCEDIMIENTO'], [c1, 'D3-PROCEDIMIENTO'], [p1, 'D2-RESPALDO-MANUAL']]) {
@@ -137,12 +141,11 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   // D5-ETICA se cierra por la decisión del 29/11 de no mencionar intervenciones sin constancia; no es una aprobación.
   assert.strictEqual(get('C-1', 'D5-ETICA').clase, 'DECISION'); assert.match(get('C-1', 'D5-ETICA').referencia, /29\/11\/2026.*no afirma ni niega/);
   const pend = Object.fromEntries(manifest.documentos.map(d => [d.versiones.slice(-1)[0].version, d.versiones.slice(-1)[0].pendientes]));
-  for (const [v, id, exige] of [['P-1', 'D4-IDENTIFICACION', null],
-    ['P-1', 'D7-MODELO', ['EVIDENCIA_TECNICA']]]) {
-    const p = pend[v].find(x => x.id === id); assert.ok(p, `${v}: ${id} debe seguir pendiente`);
-    if (exige) assert.deepStrictEqual(p.exige, exige, `${v}: ${id}`);
-    assert.ok(!p.exige.includes('CONFIRMACION_PROPIETARIO') || !/APROBACION|ETICA|ANPD/.test(id), `${id}: una confirmación no puede cerrarla`);
+  for (const [id, clase] of [['D4-IDENTIFICACION', 'CONFIRMACION_PROPIETARIO'], ['D7-MODELO', 'EVIDENCIA_TECNICA']]) {
+    assert.ok(!pend['P-1'].some(x => x.id === id), `P-1: ${id} ya está cerrado`); assert.strictEqual(get('P-1', id).clase, clase, id);
   }
+  for (const v of Object.values(pend)) for (const p of v) assert.ok(!p.exige.includes('CONFIRMACION_PROPIETARIO') || !/APROBACION|ETICA|ANPD|REVISION|GARANTIAS/.test(p.id), `${p.id}: una confirmación no puede cerrarla`);
+  for (const [f, dom] of [['privacidad.html', /El domicilio del responsable es Av\. César Vallejo 335, Lima, Perú\./], ['en/privacy.html', /The controller’s address is Av\. César Vallejo 335, Lima, Peru\./]]) assert.match(fs.readFileSync(path.join(ROOT, f), 'utf8'), dom, f);
   const outside = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
   for (const f of DOCS) assert.doesNotMatch(outside(f), /comit[ée] de [ée]tica|ethics committee/i, `${f}: menciona un comité de ética sin constancia`);
 });
@@ -192,7 +195,7 @@ test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, 
   for (const id of ['HECHO-DATOS-IA', 'HECHO-REGLAS-RESPALDO']) assert.strictEqual((p1.resueltos.find(r => r.id === id) || {}).clase, 'EVIDENCIA_TECNICA', id);
   for (const v of [p1, c1]) assert.ok(!v.resueltos.some(r => r.id === 'HECHO-MODELO-LUNA'), `${v.version}: da por hecho un modelo sin desplegar`);
   assert.strictEqual((c1.resueltos.find(r => r.id === 'HECHO-PROVEEDOR-IA') || {}).clase, 'EVIDENCIA_TECNICA');
-  assert.match(p1.pendientes.find(p => p.id === 'D7-MODELO').descripcion, /a6422505.*FITSENSE_AI_MODEL.*sin valores secretos/);
+  assert.match(p1.resueltos.find(p => p.id === 'D7-MODELO').descripcion, /a6422505.*FITSENSE_AI_MODEL.*sin valores secretos/);
   // M1/M3 se cierra con evidencia técnica del despliegue (commit desplegado y código), no con una confirmación.
   assert.ok(!p1.pendientes.some(p => p.id === 'D7-M1-M3'), 'P-1: D7-M1-M3 ya está desplegado y verificado');
   const m13 = p1.resueltos.find(r => r.id === 'D7-M1-M3'); assert.strictEqual((m13 || {}).clase, 'EVIDENCIA_TECNICA');
@@ -277,7 +280,7 @@ try {
   test('simulación: una confirmación del propietario no cierra lo que exige una aprobación formal', () => {
     assert.match(run(dir, '--verificar', 'PRIVACY_POLICY', 'D4-ANPD', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con APROBACION_FORMAL/);
     assert.match(run(dir, '--verificar', 'PRIVACY_POLICY', 'D4-ANPD', '--referencia', 'X').out, /--clase ausente/);
-    assert.match(run(dir, '--verificar', 'PRIVACY_POLICY', 'D7-MODELO', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
+    assert.match(run(dir, '--verificar', 'TERMS_OF_SERVICE', 'D6-ACEPTACION-APP', '--clase', 'CONFIRMACION_PROPIETARIO', '--referencia', 'X').out, /solo se cierra con EVIDENCIA_TECNICA/);
     const mf = path.join(dir, 'tools/versiones-legales.json'); const before = fs.readFileSync(mf, 'utf8');
     let m = JSON.parse(before); delete m.documentos[1].versiones[0].resueltos[0].clase; delete m.documentos[2].versiones[0].pendientes[0].exige; fs.writeFileSync(mf, JSON.stringify(m));
     const out = run(dir, '--comprobar').out;
@@ -294,6 +297,9 @@ try {
     assert.deepStrictEqual(v.pendientes, []); assert.ok(v.resueltos.some(r => r.id === 'REVISION-LEGAL' && r.referencia));
   });
   test('simulación: no se aprueba con marcas data-pendiente aunque no queden verificaciones', () => {
+    // Los textos reales ya no tienen marcas: se añade una en el sandbox para comprobar que bloquea la aprobación.
+    edit(dir, 'privacidad.html', 'El domicilio del responsable es', '<span class="legal__pendiente" data-pendiente="D4">[Pendiente D4: simulación.]</span> El domicilio del responsable es');
+    assert.strictEqual(run(dir, '--huella', 'PRIVACY_POLICY').code, 0);
     verifyAll(dir, 'PRIVACY_POLICY');
     assert.match(run(dir, '--aprobar', 'PRIVACY_POLICY', '--referencia', 'X', '--vigente', '2027-01-15').out, /marcas de decisión pendiente/);
   });

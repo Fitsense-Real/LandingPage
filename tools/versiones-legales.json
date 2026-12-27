@@ -112,25 +112,10 @@
           "referenciaAprobacion": null,
           "pendientes": [
             {
-              "id": "D4-IDENTIFICACION",
-              "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
-              "exige": [
-                "CONFIRMACION_PROPIETARIO",
-                "APROBACION_FORMAL"
-              ]
-            },
-            {
               "id": "D7-GARANTIAS",
               "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
               "exige": [
                 "APROBACION_FORMAL"
-              ]
-            },
-            {
-              "id": "D7-MODELO",
-              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026. Estado al 27/12/2026: el propietario confirma que Railway no sobrescribe el modelo (HECHO-MODELO-RAILWAY-PROPIETARIO) y la marca D7 se retira del texto. En la cuenta de Replicate, las 28 predicciones creadas desde el despliegue de a6422505 hasta el 25/12/2026 usan openai/gpt-5.6-luna (HECHO-REPLICATE-SOLO-LUNA). Eso no basta para cerrar el pendiente, porque esas predicciones no distinguen producción de staging y no muestran una URL base distinta. Se cierra con la lista de nombres de variables del servicio de producción en Railway, sin valores secretos, o con una predicción de una prueba sintética en producción que use ese modelo.",
-              "exige": [
-                "EVIDENCIA_TECNICA"
               ]
             },
             {
@@ -345,11 +330,23 @@
               "descripcion": "En la cuenta de Replicate que usa el Backend, todas las predicciones creadas desde el despliegue de a6422505 (22/12/2026 02:28 UTC) usan openai/gpt-5.6-luna. No distingue producción de staging.",
               "clase": "EVIDENCIA_TECNICA",
               "referencia": "GET https://api.replicate.com/v1/predictions (solo lectura, solo metadatos, sin entradas ni salidas), consultado el 27/12/2026: últimas 1000 predicciones; 28 desde 2026-12-22T02:28Z (de 2026-12-22T04:47Z a 2026-12-25T08:27Z), todas openai/gpt-5.6-luna, source=api, succeeded."
+            },
+            {
+              "id": "D4-IDENTIFICACION",
+              "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: «Utiliza como domicilio del responsable Av. César Vallejo 335, Lima, Perú.» Incorporado a P-1 §1 en español e inglés."
+            },
+            {
+              "id": "D7-MODELO",
+              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026. Estado al 27/12/2026: el propietario confirma que Railway no sobrescribe el modelo (HECHO-MODELO-RAILWAY-PROPIETARIO) y la marca D7 se retira del texto. En la cuenta de Replicate, las 28 predicciones creadas desde el despliegue de a6422505 hasta el 25/12/2026 usan openai/gpt-5.6-luna (HECHO-REPLICATE-SOLO-LUNA). Eso no basta para cerrar el pendiente, porque esas predicciones no distinguen producción de staging y no muestran una URL base distinta. Se cierra con la lista de nombres de variables del servicio de producción en Railway, sin valores secretos, o con una predicción de una prueba sintética en producción que use ese modelo.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "Captura de la pestaña Variables del servicio de producción en Railway, aportada por el propietario en esta sesión el 27/12/2026: 20 nombres de variables, sin valores. No figura ninguna de FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL ni FITSENSE_AI_API_FORMAT, así que rige el modelo por defecto de main a6422505 (gpt-5.6-luna en Replicate). Coincide con HECHO-REPLICATE-SOLO-LUNA. Nombres: FITSENSE_FIREBASE_CREDENTIALS_BASE64, FITSENSE_MAIL_API_KEY, FITSENSE_PUSH_ENABLED, JWT_SECRET, REPLICATE_API_TOKEN, SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, DB_PASSWORD, SERVER_PORT, TZ, FITSENSE_FLYWAY_MIGRATE, FITSENSE_AI_ENABLED, SPRING_PROFILES_ACTIVE, FITSENSE_AI_SESSION_QUALITY, FITSENSE_AI_WEEKLY_DOSE, FITSENSE_CORS_ORIGINS, FITSENSE_MAIL_FROM, FITSENSE_MAIL_REPLY_TO, FITSENSE_MAIL_TRANSPORT, FITSENSE_PASSWORD_RESET_DELIVERY, FITSENSE_REGISTRATION_ENABLED."
             }
           ],
           "huella": {
-            "es": "e0db0becc4f5c691931a5782f97e920d69f1874a7e09d515b27c441ff239bdbe",
-            "en": "43c53698a1a9a7a6fe1cf303073f79bc95021a1cff61528d286ae1af6d066337"
+            "es": "5845279eb01bd7e5677a1feff2c33e6ebdc46e2da64a639a3626341543b0eee4",
+            "en": "eb909eecd98429b742b68829b5a774534623d6288633755db822ad130bfc8830"
           },
           "antesDeDistribuir": [
             {

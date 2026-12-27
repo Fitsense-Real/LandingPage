@@ -3,11 +3,11 @@ title: "Acta de aprobación de los documentos legales de Kora"
 subtitle: "Términos y condiciones T-1 · Política de privacidad P-1 · Consentimiento informado C-1"
 ---
 
-> **Borrador para revisión.** No se firma hasta que se cumplan las condiciones del apartado 6. Las huellas del apartado 2 se completan con los textos finales. Si después cambia cualquier carácter de un texto, su huella cambia y el acta se firma de nuevo.
+> **Versión para firma** (27/12/2026). Las huellas del apartado 2 identifican los textos definitivos. Si cambia un solo carácter de un texto, su huella cambia y el acta debe firmarse de nuevo. Al firmar, completa el lugar, la fecha de firma y la fecha de vigencia, que será la misma en los tres documentos.
 
 ## 1. Otorgante y naturaleza del acta
 
-Yo, **Juan Alejandro Cuadros Rodríguez**, persona natural, investigador del proyecto de tesis en el que se enmarca la aplicación Kora, responsable del tratamiento de los datos personales que se recopilan a través de ella y titular del banco de datos de sus usuarios y participantes, apruebo los documentos indicados en el apartado 2.
+Yo, **Juan Alejandro Cuadros Rodríguez**, persona natural, con domicilio en Av. César Vallejo 335, Lima, Perú, investigador del proyecto de tesis en el que se enmarca la aplicación Kora, responsable del tratamiento de los datos personales que se recopilan a través de ella y titular del banco de datos de sus usuarios y participantes, apruebo los documentos indicados en el apartado 2.
 
 Esta aprobación la otorga el responsable del tratamiento, en ejercicio de su propia responsabilidad.
 
@@ -23,7 +23,7 @@ Cada documento se aprueba en español y en inglés, con el contenido exacto que 
 | Documento | Versión | Archivo | Huella SHA-256 | Vigente desde |
 |---|---|---|---|---|
 | Términos y condiciones | T-1 | `terminos.html` · `en/terms.html` | ES: `fa9bb05bc6cbdd5db082abcac284c878e72575562f86a1339cade23d894a8113`<br>EN: `c51860bb9386adba8cdad3956c08a0869d7abc36045c901a634bf9e0140e2cb6` | [AAAA-MM-DD] |
-| Política de privacidad | P-1 | `privacidad.html` · `en/privacy.html` | ES: [se completa al incorporar el domicilio]<br>EN: [ídem] | [AAAA-MM-DD] |
+| Política de privacidad | P-1 | `privacidad.html` · `en/privacy.html` | ES: `5845279eb01bd7e5677a1feff2c33e6ebdc46e2da64a639a3626341543b0eee4`<br>EN: `eb909eecd98429b742b68829b5a774534623d6288633755db822ad130bfc8830` | [AAAA-MM-DD] |
 | Consentimiento informado para participar en el estudio | C-1 | `consentimiento.html` · `en/consent.html` | ES: `93d79133a4fffb9357369d2a944dc007f99c34a7503d232abcd4fc419036e401`<br>EN: `b3b725a3ead558ecf7fa43d7c630d131bce3ea30fad36c327ba2cde0889cd4e1` | [AAAA-MM-DD] |
 
 Al aprobarse se publican como copias fijas en `https://koralabs.fit/terminos-T-1.html`, `/privacidad-P-1.html` y `/consentimiento-C-1.html`, con sus equivalentes en inglés.
@@ -53,7 +53,7 @@ Cada hecho está registrado en el manifiesto `tools/versiones-legales.json` con 
 | Neon y Render solo contienen datos sintéticos | Confirmación del responsable (22/12/2026) |
 | No se hizo copia manual antes del despliegue | Confirmación del responsable y de Backend |
 | El modelo de IA no recibe nombre, correo, identificador ni textos libres (M1/M3) | Evidencia técnica: Backend `main` a6422505 desplegado |
-| El modelo de IA por defecto es GPT-5.6 Luna y Railway no fija otro modelo | Confirmación del responsable (27/12/2026). Todas las predicciones de Replicate desde el despliegue usan ese modelo. Evidencia de la configuración (D7-MODELO): **[referencia]** |
+| El modelo de IA por defecto es GPT-5.6 Luna y Railway no fija otro modelo | Captura de las variables de producción en Railway, sin valores (27/12/2026): no figuran `FITSENSE_AI_MODEL`, `FITSENSE_AI_BASE_URL` ni `FITSENSE_AI_API_FORMAT`. Además, todas las predicciones de Replicate desde el despliegue usan ese modelo |
 | Regiones, retención y acuerdos de cada proveedor | Documentación oficial de cada proveedor (`docs/procedimientos/FUENTES_PROVEEDORES.md`) |
 | Distribución solo mediante Firebase App Distribution, por invitación | Confirmación del responsable |
 | La UPC solo recibe resultados estadísticos agregados | Decisión del responsable |
@@ -67,15 +67,17 @@ Cada hecho está registrado en el manifiesto `tools/versiones-legales.json` con 
 - No declara que la UPC haya aprobado estos documentos o el proyecto, ni que sea responsable del tratamiento.
 - No es un dictamen sobre la suficiencia legal del mecanismo de transferencia.
 
-## 6. Condiciones previas a la firma
+## 6. Comprobaciones hechas antes de la firma
 
-1. Domicilio del responsable incorporado a P-1, en la sección 1 (D4-IDENTIFICACION).
-2. Evidencia técnica de que Railway no fija otro modelo de IA (D7-MODELO): la lista de nombres de variables del servicio de producción, sin valores.
-3. Huellas de P-1 del apartado 2 completadas, sin marcas de pendiente. Las de T-1 y C-1 ya son las definitivas.
+1. El domicilio del responsable figura en P-1 §1, en español e inglés.
+2. La configuración de producción en Railway no fija otro modelo de IA.
+3. Los tres textos no tienen marcas de pendiente, y sus huellas son las del apartado 2.
 
 ## 7. Firma
 
 Lugar y fecha: ______________________________
+
+Fecha de vigencia de T-1, P-1 y C-1: ______________________________
 
 Firma: ______________________________
 
@@ -90,12 +92,3 @@ Responsable del tratamiento de los datos personales de Kora
 
 No debe contener `${` ni palabras de plantilla o de prueba: la herramienta y el Backend las rechazan.
 
----
-
-## Anexo: texto que sustituirá la última marca de P-1
-
-P-1 solo conserva esta marca. Su texto se inserta tal cual, con el domicilio que aportes. T-1 y C-1 no tienen marcas.
-
-| Marca | Sección de P-1 | Texto final (ES) | Texto final (EN) |
-|---|---|---|---|
-| D4 | §1 | El domicilio del responsable es [DOMICILIO]. | The controller’s address is [DOMICILIO]. |
