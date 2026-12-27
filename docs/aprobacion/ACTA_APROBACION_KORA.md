@@ -53,7 +53,7 @@ Cada hecho está registrado en el manifiesto `tools/versiones-legales.json` con 
 | Neon y Render solo contienen datos sintéticos | Confirmación del responsable (22/12/2026) |
 | No se hizo copia manual antes del despliegue | Confirmación del responsable y de Backend |
 | El modelo de IA no recibe nombre, correo, identificador ni textos libres (M1/M3) | Evidencia técnica: Backend `main` a6422505 desplegado |
-| El modelo de IA por defecto es GPT-5.6 Luna y Railway no fija otro modelo | Evidencia técnica (D7-MODELO): **[referencia]** |
+| El modelo de IA por defecto es GPT-5.6 Luna y Railway no fija otro modelo | Confirmación del responsable (27/12/2026). Todas las predicciones de Replicate desde el despliegue usan ese modelo. Evidencia de la configuración (D7-MODELO): **[referencia]** |
 | Regiones, retención y acuerdos de cada proveedor | Documentación oficial de cada proveedor (`docs/procedimientos/FUENTES_PROVEEDORES.md`) |
 | Distribución solo mediante Firebase App Distribution, por invitación | Confirmación del responsable |
 | La UPC solo recibe resultados estadísticos agregados | Decisión del responsable |
@@ -70,7 +70,7 @@ Cada hecho está registrado en el manifiesto `tools/versiones-legales.json` con 
 ## 6. Condiciones previas a la firma
 
 1. Domicilio del responsable incorporado a P-1, en la sección 1 (D4-IDENTIFICACION).
-2. Evidencia de que Railway no fija otro modelo de IA (D7-MODELO).
+2. Evidencia técnica de que Railway no fija otro modelo de IA (D7-MODELO): la lista de nombres de variables del servicio de producción, sin valores.
 3. Huellas de P-1 del apartado 2 completadas, sin marcas de pendiente. Las de T-1 y C-1 ya son las definitivas.
 
 ## 7. Firma
@@ -92,11 +92,10 @@ No debe contener `${` ni palabras de plantilla o de prueba: la herramienta y el 
 
 ---
 
-## Anexo: textos que sustituirán las últimas marcas de P-1
+## Anexo: texto que sustituirá la última marca de P-1
 
-Solo se insertan los datos que aportes; el resto del texto ya está cerrado. T-1 y C-1 no tienen marcas.
+P-1 solo conserva esta marca. Su texto se inserta tal cual, con el domicilio que aportes. T-1 y C-1 no tienen marcas.
 
 | Marca | Sección de P-1 | Texto final (ES) | Texto final (EN) |
 |---|---|---|---|
 | D4 | §1 | El domicilio del responsable es [DOMICILIO]. | The controller’s address is [DOMICILIO]. |
-| D7 | §5 | La marca se retira sin añadir texto, cuando se confirme D7-MODELO. | Same. |

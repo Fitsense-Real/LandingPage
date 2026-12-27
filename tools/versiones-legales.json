@@ -128,7 +128,7 @@
             },
             {
               "id": "D7-MODELO",
-              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026.",
+              "descripcion": "La sección 5 nombra GPT-5.6 Luna (openai/gpt-5.6-luna en Replicate). Es el modelo por defecto del Backend desplegado en producción: main a6422505 (PR #136), deployment de GitHub «illustrious-happiness / production» en success el 22/12/2026 a las 02:28 UTC. Sin variables, fitsense.ai.model=gpt-5.6-luna y fitsense.ai.base-url apunta a openai/gpt-5.6-luna en Replicate; FITSENSE_AI_ENABLED vale true por omisión. Backend no tiene acceso a Railway. Falta la evidencia de que en las variables de producción FITSENSE_AI_MODEL, FITSENSE_AI_BASE_URL y FITSENSE_AI_API_FORMAT no están definidas o apuntan a gpt-5.6-luna; por ejemplo, el listado del panel de variables de Railway aportado por el propietario, sin valores secretos. Si fijan otro modelo, hay que cambiar la sección 5 antes de aprobar. El flujo Kora → Replicate → OpenAI lo infiere Backend (D7-REGIONES). Fuentes: application.properties de Backend main a6422505, leído el 22/12/2026, y mensaje de Backend (session_01SA39MvYSPt3bC9MvvaQF5B) del 22/12/2026. Estado al 27/12/2026: el propietario confirma que Railway no sobrescribe el modelo (HECHO-MODELO-RAILWAY-PROPIETARIO) y la marca D7 se retira del texto. En la cuenta de Replicate, las 28 predicciones creadas desde el despliegue de a6422505 hasta el 25/12/2026 usan openai/gpt-5.6-luna (HECHO-REPLICATE-SOLO-LUNA). Eso no basta para cerrar el pendiente, porque esas predicciones no distinguen producción de staging y no muestran una URL base distinta. Se cierra con la lista de nombres de variables del servicio de producción en Railway, sin valores secretos, o con una predicción de una prueba sintética en producción que use ese modelo.",
               "exige": [
                 "EVIDENCIA_TECNICA"
               ]
@@ -333,11 +333,23 @@
               "descripcion": "Los textos públicos de P-1 dejan de mencionar la inscripción en el RNPD y el código del banco de datos. La inscripción se mantiene como requisito legal pendiente interno (D4-ANPD, en antesDeDistribuir): no bloquea la aprobación ni las pruebas sintéticas y sí la distribución a participantes. Se conserva la información sobre el tratamiento, sus finalidades, proveedores y derechos, incluida la posibilidad de acudir a la ANPD.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 26/12/2026: «Elimina de los textos públicos y del acta las afirmaciones sobre una inscripción ante la ANPD y los campos correspondientes al código RNPD. Conserva la información real sobre el tratamiento de datos, sus finalidades, proveedores y derechos de los usuarios. […] Mantén la inscripción únicamente como pendiente interno, sin bloquear las pruebas sintéticas.»"
+            },
+            {
+              "id": "HECHO-MODELO-RAILWAY-PROPIETARIO",
+              "descripcion": "El propietario confirma que la configuración de producción en Railway no sobrescribe el modelo de IA por defecto del Backend, GPT-5.6 Luna. No cierra D7-MODELO, que requiere EVIDENCIA_TECNICA.",
+              "clase": "CONFIRMACION_PROPIETARIO",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: «Confirmo que Railway no sobrescribe el modelo predeterminado de IA y utiliza Luna.»"
+            },
+            {
+              "id": "HECHO-REPLICATE-SOLO-LUNA",
+              "descripcion": "En la cuenta de Replicate que usa el Backend, todas las predicciones creadas desde el despliegue de a6422505 (22/12/2026 02:28 UTC) usan openai/gpt-5.6-luna. No distingue producción de staging.",
+              "clase": "EVIDENCIA_TECNICA",
+              "referencia": "GET https://api.replicate.com/v1/predictions (solo lectura, solo metadatos, sin entradas ni salidas), consultado el 27/12/2026: últimas 1000 predicciones; 28 desde 2026-12-22T02:28Z (de 2026-12-22T04:47Z a 2026-12-25T08:27Z), todas openai/gpt-5.6-luna, source=api, succeeded."
             }
           ],
           "huella": {
-            "es": "3e8c53bc23525ce705725708fa6afede1d8dac29f98d92fcbe5940599117240a",
-            "en": "766d7cdeef139a80f1249f488e4c3fdd6f55f4906489751db497f49b333446d0"
+            "es": "e0db0becc4f5c691931a5782f97e920d69f1874a7e09d515b27c441ff239bdbe",
+            "en": "43c53698a1a9a7a6fe1cf303073f79bc95021a1cff61528d286ae1af6d066337"
           },
           "antesDeDistribuir": [
             {

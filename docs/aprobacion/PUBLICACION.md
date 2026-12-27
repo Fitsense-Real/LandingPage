@@ -11,7 +11,7 @@ Preparado el 26/12/2026 sobre `eliminar-cuenta`. La secuencia completa se ensay�
 | Dato | Quién | Dónde entra |
 |---|---|---|
 | Domicilio del responsable | Propietario | P-1 §1, en español e inglés: «El domicilio del responsable es …» / «The controller’s address is …» |
-| Confirmación de que Railway no define `FITSENSE_AI_MODEL`, `FITSENSE_AI_BASE_URL` ni `FITSENSE_AI_API_FORMAT` (solo los nombres de las variables, sin valores) | Propietario | Se retira la marca D7 de P-1 §5 y se cierra `D7-MODELO` |
+| Lista de nombres de variables del servicio de producción en Railway, sin valores: la confirmación del 27/12 ya está registrada y la marca D7 retirada, pero `D7-MODELO` exige evidencia técnica | Propietario | Se cierra `D7-MODELO`; el texto no cambia |
 | Firma y fecha del acta (`ACTA_APROBACION_KORA.md`), y fecha de vigencia | Propietario | `REVISION-LEGAL` ×3, `D7-GARANTIAS` y `--aprobar` |
 
 La inscripción en el RNPD (`D4-ANPD`) **no** está en esta lista. Es un requisito legal que se cumple antes de distribuir la app a participantes (paso 8) y no la mencionan ni los textos públicos ni el acta.
@@ -22,7 +22,7 @@ La inscripción en el RNPD (`D4-ANPD`) **no** está en esta lista. Es un requisi
 
 > Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el AAAA-MM-DD
 
-1. **Cerrar P-1 y las verificaciones.** Incorporar el domicilio y retirar la marca D7 de §5. Después:
+1. **Cerrar P-1 y las verificaciones.** Incorporar el domicilio (la marca D7 de §5 ya se retiró el 27/12). Después:
    ```
    node tools/versiones-legales.js --huella PRIVACY_POLICY
    node tools/versiones-legales.js --verificar PRIVACY_POLICY D4-IDENTIFICACION --clase CONFIRMACION_PROPIETARIO --referencia "<mensaje del propietario con el domicilio, fecha>"

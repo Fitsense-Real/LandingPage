@@ -75,6 +75,8 @@ test('repositorio: los textos no afirman más de lo verificado (regiones, export
   const c1 = manifest.documentos.find(d => d.tipo === 'STUDY_PARTICIPATION').versiones.slice(-1)[0];
   for (const id of ['D2-SIN-RESPALDOS', 'HECHO-RAILWAY-REGION', 'HECHO-RESEND-REGION']) assert.ok(p1.resueltos.some(r => r.id === id && /propietario/.test(r.referencia)), `${id} sin registrar`);
   for (const id of ['D7-MODELO', 'D7-GARANTIAS']) assert.ok(p1.pendientes.some(r => r.id === id), `P-1: ${id} debe seguir pendiente`);
+  assert.deepStrictEqual(p1.pendientes.find(r => r.id === 'D7-MODELO').exige, ['EVIDENCIA_TECNICA'], 'la confirmación del propietario no cierra D7-MODELO');
+  assert.strictEqual((p1.resueltos.find(r => r.id === 'HECHO-MODELO-RAILWAY-PROPIETARIO') || {}).clase, 'CONFIRMACION_PROPIETARIO');
   // D3 (A2) y D2 (A1) son decisiones del propietario del 22/12/2026: DECISION, con su mensaje como referencia.
   for (const [v, id] of [[p1, 'D3-PROCEDIMIENTO'], [c1, 'D3-PROCEDIMIENTO'], [p1, 'D2-RESPALDO-MANUAL']]) {
     const r = v.resueltos.find(x => x.id === id); assert.strictEqual((r || {}).clase, 'DECISION', `${v.version}: ${id}`); assert.match(r.referencia, /22\/12\/2026/);
@@ -167,7 +169,7 @@ test('ningún documento aprobado sin referencia real: hoy no hay ninguno aprobad
   }
 });
 
-test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, y el modelo sigue marcado hasta ver la configuración de Railway', () => {
+test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, y el modelo no se aprueba sin evidencia de la configuración de Railway', () => {
   const txt = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const outside = f => txt(f).replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
   for (const [f, model, noFree, marker] of [
@@ -175,9 +177,9 @@ test('repositorio: IA: M1/M3 solo se da por hecho con el despliegue comprobado, 
     ['en/privacy.html', /developed by OpenAI and run through Replicate \(section 7\): GPT-5\.6 Luna/, /We do not send it your name, your email address, your account identifier or the texts you write freely/, /production server configuration \(Railway\) that no other model is set.*GPT-5\.6 Luna by default.*must change before it is approved/],
   ]) {
     assert.match(txt(f), model, f); assert.match(txt(f), noFree, f); assert.match(txt(f), /motor de reglas|rules engine/, f);
-    // El modelo queda marcado (D7-MODELO) en el mismo párrafo hasta que haya evidencia de las variables de Railway.
-    const para = txt(f).split('</p>').find(x => noFree.test(x));
-    assert.match(para, /data-pendiente="D7"/, `${f}: el modelo sin su marca D7`); assert.match(para, marker, f);
+    // 27/12/2026: el propietario confirma que Railway no fija otro modelo; el texto deja de marcarlo, pero
+    // D7-MODELO sigue pendiente (EVIDENCIA_TECNICA) y bloquea la aprobación hasta ver los nombres de las variables.
+    assert.doesNotMatch(txt(f), /data-pendiente="D7"/, `${f}: queda una marca D7`); void marker;
     assert.doesNotMatch(txt(f), /gpt-5-mini|GPT-5 mini|todavía no está desplegada|not yet deployed/i, `${f}: describe como futuro lo que ya está desplegado`);
   }
   for (const f of ['terminos.html', 'en/terms.html']) assert.match(txt(f), /motor de reglas|rules engine/, f);
