@@ -114,28 +114,16 @@ try {
     assert.strictEqual(git(dst, 'status', '--porcelain').trim(), '');
   });
 
-  test('la rama real: con P-2 y C-2 en borrador no se traslada; tras el acta (simulada) se publican T-1, P-2 y C-2 y se borran de Vercel P-1 y C-1', () => {
+  test('la rama real, con T-1, P-2 y C-2 aprobados el 30/12/2026, se publica y borra de Vercel P-1 y C-1 retiradas', () => {
     const real = source(false);
     // Vercel tiene hoy T-1 y unas copias de P-1 y C-1 editadas a mano: el traslado no debe detenerse por ellas.
     const edited = {}; for (const f of ['terminos-T-1.html', 'en/terms-T-1.html']) edited[f] = fs.readFileSync(path.join(ROOT, f), 'utf8');
-    for (const f of ['privacidad-P-1.html', 'en/privacy-P-1.html', 'consentimiento-C-1.html', 'en/consent-C-1.html']) edited[f] = fs.readFileSync(path.join(ROOT, f), 'utf8') + '<!-- editada en Vercel -->\n';
+    for (const f of ['privacidad-P-1.html', 'en/privacy-P-1.html', 'consentimiento-C-1.html', 'en/consent-C-1.html']) edited[f] = `<!doctype html><title>${f} editada en Vercel</title>\n`;
     const dst = target(edited);
-    let r = transfer(real, dst); assert.strictEqual(r.code, 1, r.out); assert.match(r.out, /P-2 sigue en BORRADOR/);
-    const priv = tmp('privada'); dirs.push(priv);
-    r = spawnSync('bash', ['tools/aprobar-acta.sh', '2027-01-09', '2027-01-10', priv], { cwd: real, encoding: 'utf8', env });
-    assert.strictEqual(r.status, 0, (r.stdout || '') + (r.stderr || ''));
-    for (const f of ['privacidad-P-1.html', 'en/privacy-P-1.html', 'consentimiento-C-1.html', 'en/consent-C-1.html']) {
-      assert.ok(!fs.existsSync(path.join(real, f)), `${f}: sigue en la rama`); assert.ok(fs.existsSync(path.join(priv, 'copias-retiradas', f)), `${f}: no se guardó en privado`);
-    }
-    const vars = fs.readFileSync(path.join(priv, 'railway-variables.env'), 'utf8');
-    assert.strictEqual(vars.trim().split('\n').length, 21);
-    for (const v of ['T-1', 'P-2', 'C-2']) assert.match(vars, new RegExp(`_VERSION=${v}\\n`));
-    assert.doesNotMatch(vars, /_VERSION=(P-1|C-1)\n|_URL=\S*-(P|C)-1\.html/); assert.ok(!nombraPersona(vars), 'las variables nombran a una persona'); assert.doesNotMatch(vars, /RECONSENTREQUIRED/, 'C-2 es EDITORIAL');
-    git(real, 'add', '-A'); git(real, 'commit', '-qm', 'acta simulada');
-    r = transfer(real, dst); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /6 copias fijas aprobadas, intactas/);
+    const r = transfer(real, dst); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /6 copias fijas aprobadas, intactas/);
     assert.match(r.out, /Copias fijas retiradas borradas del destino \(4\)/);
-    for (const f of ['terminos-T-1.html', 'privacidad-P-2.html', 'en/privacy-P-2.html', 'consentimiento-C-2.html', 'en/consent-C-2.html']) assert.ok(fs.existsSync(path.join(dst, f)), f);
-    for (const f of ['privacidad-P-1.html', 'en/consent-C-1.html']) assert.ok(!fs.existsSync(path.join(dst, f)), `${f}: sigue en Vercel`);
+    for (const f of ['terminos-T-1.html', 'privacidad-P-2.html', 'en/privacy-P-2.html', 'consentimiento-C-2.html', 'en/consent-C-2.html']) assert.ok(fs.readFileSync(path.join(dst, f)).equals(fs.readFileSync(path.join(ROOT, f))), f);
+    for (const f of ['privacidad-P-1.html', 'en/privacy-P-1.html', 'consentimiento-C-1.html', 'en/consent-C-1.html']) assert.ok(!fs.existsSync(path.join(dst, f)), `${f}: sigue en Vercel`);
     const html = git(dst, 'ls-files', '--others', '--cached').split('\n').filter(f => f.endsWith('.html') && fs.existsSync(path.join(dst, f)));
     for (const f of html) { const t = fs.readFileSync(path.join(dst, f), 'utf8'); assert.ok(!nombraPersona(t) && !/Vallejo \d/.test(t), `${f}: nombra a una persona`); }
   });

@@ -366,28 +366,31 @@
           "huellaCopia": {
             "es": "5d554bdb7920770399a9e5d72987d5b0b41d0ca9f138f5a98f8bf02414f792a8",
             "en": "e5e10fd300a4343aee469aca39e8de733889dc713697311583224ce419431759"
+          },
+          "retirada": {
+            "fecha": "2026-12-30",
+            "clase": "CONFIRMACION_PROPIETARIO",
+            "referencia": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30, apartado 4: ninguna cuenta aceptó P-1"
           }
         },
         {
           "version": "P-2",
-          "estado": "BORRADOR",
-          "vigenteDesde": null,
-          "referenciaAprobacion": null,
-          "pendientes": [
-            {
-              "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            }
-          ],
+          "estado": "APROBADO",
+          "vigenteDesde": "2026-12-30",
+          "referenciaAprobacion": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30",
+          "pendientes": [],
           "resueltos": [
             {
               "id": "D30-SIN-NOMBRES",
               "descripcion": "Las páginas públicas no nombran a ninguna persona: el responsable del tratamiento figura como «equipo de Kora», el domicilio público es «Av. César Vallejo» y el contacto es support@koralabs.fit. La identidad y el domicilio completos constan en la documentación privada de aprobación.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 30/12/2026: «Elimina todos los nombres personales de las páginas públicas, incluidos los investigadores y el asesor. Utiliza «equipo de Kora» allí donde corresponda. En el domicilio público deja únicamente «Av. César Vallejo». Mantén support@koralabs.fit como contacto.»"
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30"
             }
           ],
           "huella": {
@@ -409,7 +412,11 @@
                 "EVIDENCIA_TECNICA"
               ]
             }
-          ]
+          ],
+          "huellaCopia": {
+            "es": "f2f084108a20cf16d391243aec699a44a7329a61254e401c48b982017332eecc",
+            "en": "36d6c1ae1027cf81b6bb82773c59cf1ebabea62600a5bb13d3a068197cd1d74d"
+          }
         }
       ]
     },
@@ -593,28 +600,31 @@
           "huellaCopia": {
             "es": "df605f93de02fc4e8830340647646442f9ac42abd66bb2226ca4bff2cca0cc4d",
             "en": "ab404a7b0edc469a52aaa3eeb12f7559bcf744f6acde68644791e97eab4c949b"
+          },
+          "retirada": {
+            "fecha": "2026-12-30",
+            "clase": "CONFIRMACION_PROPIETARIO",
+            "referencia": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30, apartado 4: ninguna cuenta aceptó C-1"
           }
         },
         {
           "version": "C-2",
-          "estado": "BORRADOR",
-          "vigenteDesde": null,
-          "referenciaAprobacion": null,
-          "pendientes": [
-            {
-              "id": "REVISION-LEGAL",
-              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
-              "exige": [
-                "APROBACION_FORMAL"
-              ]
-            }
-          ],
+          "estado": "APROBADO",
+          "vigenteDesde": "2026-12-30",
+          "referenciaAprobacion": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30",
+          "pendientes": [],
           "resueltos": [
             {
               "id": "D30-SIN-NOMBRES",
               "descripcion": "El consentimiento no nombra a los investigadores ni al asesor: el estudio lo realiza el «equipo de Kora» en el marco de una tesis de Ingeniería de Software de la UPC. Cambio EDITORIAL: no cambia qué implica participar, y ninguna cuenta aceptó C-1.",
               "clase": "DECISION",
               "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 30/12/2026: «Elimina todos los nombres personales de las páginas públicas, incluidos los investigadores y el asesor. Utiliza «equipo de Kora» allí donde corresponda. En el domicilio público deja únicamente «Av. César Vallejo». Mantén support@koralabs.fit como contacto.»"
+            },
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "clase": "APROBACION_FORMAL",
+              "referencia": "Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30"
             }
           ],
           "huella": {
@@ -630,7 +640,11 @@
                 "EVIDENCIA_TECNICA"
               ]
             }
-          ]
+          ],
+          "huellaCopia": {
+            "es": "b7427b53948bcb1597c1a830cac87e3ebfb8c415c2671424691fc46d6b67eda8",
+            "en": "bd2f39a09a014d58c2ea0c535d9e90ac07197aece37fd652115f9218f26b676f"
+          }
         }
       ]
     }

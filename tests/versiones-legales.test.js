@@ -57,18 +57,23 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'versiones-
 test('repositorio: páginas, huellas y versiones coherentes (--comprobar)', () => {
   const r = run(ROOT, '--comprobar'); assert.strictEqual(r.code, 0, r.out);
 });
-test('repositorio: P-2 y C-2 (sin nombres) son borradores pendientes del acta; heredan D4-ANPD y D6-ACEPTACION-APP', () => {
-  let r = run(ROOT, '--publicable'); assert.strictEqual(r.code, 1, r.out);
-  for (const v of ['P-2', 'C-2']) assert.match(r.out, new RegExp(`${v}: 1 verificaciones pendientes \\(REVISION-LEGAL\\)`));
-  assert.doesNotMatch(r.out, /T-1/, 'T-1 sigue aprobado y publicable');
+const ACTA2 = 'Acta de aprobación de P-2 y C-2 firmada por el responsable del tratamiento el 2026-12-30';
+test('repositorio: T-1, P-2 y C-2 (sin nombres) son publicables, pero aún no distribuibles (D4-ANPD y D6-ACEPTACION-APP)', () => {
+  let r = run(ROOT, '--publicable'); assert.strictEqual(r.code, 0, r.out); assert.match(r.out, /T-1 APROBADO · P-2 APROBADO · C-2 APROBADO/);
   r = run(ROOT, '--distribuible'); assert.strictEqual(r.code, 1, r.out);
   assert.match(r.out, /P-2: 2 verificaciones antes de distribuir \(D4-ANPD, D6-ACEPTACION-APP\)/);
   assert.match(r.out, /C-2: 1 verificaciones antes de distribuir \(D6-ACEPTACION-APP\)/);
+  assert.match(r.out, /T-1: 1 verificaciones antes de distribuir \(D6-ACEPTACION-APP\)/);
   for (const d of manifest.documentos.filter(x => x.tipo !== 'TERMS_OF_SERVICE')) {
-    const v = d.versiones[1]; assert.strictEqual(v.estado, 'BORRADOR'); assert.strictEqual((v.resueltos.find(x => x.id === 'D30-SIN-NOMBRES') || {}).clase, 'DECISION', v.version);
+    const [v1, v2] = d.versiones;
+    assert.strictEqual(v2.estado, 'APROBADO'); assert.strictEqual(v2.vigenteDesde, '2026-12-30'); assert.strictEqual(v2.referenciaAprobacion, ACTA2);
+    assert.deepStrictEqual(v2.pendientes, []); assert.strictEqual((v2.resueltos.find(x => x.id === 'D30-SIN-NOMBRES') || {}).clase, 'DECISION', v2.version);
+    assert.strictEqual((v2.resueltos.find(x => x.id === 'REVISION-LEGAL') || {}).referencia, ACTA2);
+    // P-1 y C-1: retiradas por el acta (ninguna cuenta las aceptó); sus copias se guardan en privado.
+    assert.strictEqual(v1.retirada.clase, 'CONFIRMACION_PROPIETARIO'); assert.match(v1.retirada.referencia, new RegExp(`^${ACTA2}, apartado 4: ninguna cuenta aceptó ${v1.version}$`));
+    for (const f of [d.es, d.en]) assert.ok(!fs.existsSync(path.join(ROOT, f.replace(/\.html$/, `-${v1.version}.html`))), `${v1.version}: su copia sigue en el repositorio`);
   }
   assert.strictEqual(manifest.documentos.find(x => x.tipo === 'STUDY_PARTICIPATION').versiones[1].cambio, 'EDITORIAL');
-  assert.match(r.out, /T-1: 1 verificaciones antes de distribuir \(D6-ACEPTACION-APP\)/);
 });
 test('repositorio: T-1, P-1 y C-1 están APROBADAS con el acta firmada del 27/12/2026 y sin verificaciones pendientes', () => {
   for (const d of manifest.documentos) {
@@ -166,15 +171,16 @@ test('repositorio: confirmaciones del propietario, evidencias y aprobaciones for
   const outside = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<span class="legal__pendiente"[^>]*>[^<]*<\/span>/g, '');
   for (const f of DOCS) assert.doesNotMatch(outside(f), /comit[ée] de [ée]tica|ethics committee/i, `${f}: menciona un comité de ética sin constancia`);
 });
-test('repositorio: hasta aprobar P-2 y C-2, el Backend recibe T-1, P-1 y C-1 con sus copias fijas; 21 variables de Railway', () => {
+test('repositorio: el Backend recibe T-1, P-2 y C-2 con sus copias fijas, y no las retiradas; 21 variables de Railway sin nombres', () => {
   const r = run(ROOT, '--backend'); assert.strictEqual(r.code, 0, r.out);
-  for (const [i, t, v, u] of [[0, 'TERMS_OF_SERVICE', 'T-1', 'terminos-T-1'], [1, 'PRIVACY_POLICY', 'P-1', 'privacidad-P-1'], [2, 'STUDY_PARTICIPATION', 'C-1', 'consentimiento-C-1']]) {
+  for (const [i, t, v, u] of [[0, 'TERMS_OF_SERVICE', 'T-1', 'terminos-T-1'], [1, 'PRIVACY_POLICY', 'P-2', 'privacidad-P-2'], [2, 'STUDY_PARTICIPATION', 'C-2', 'consentimiento-C-2']]) {
     assert.match(r.out, new RegExp(`items\\[${i}\\]\\.type=${t}\\n`)); assert.match(r.out, new RegExp(`items\\[${i}\\]\\.version=${v}\\n`));
     assert.match(r.out, new RegExp(`items\\[${i}\\]\\.url=https://koralabs\\.fit/${u}\\.html\\n`));
   }
-  assert.doesNotMatch(r.out, /reconsent/);
+  assert.doesNotMatch(r.out, /version=(P-1|C-1)\n/); assert.doesNotMatch(r.out, /reconsent/);
   const env = run(ROOT, '--backend', '--railway').out.split('\n').filter(l => l.startsWith('FITSENSE_'));
   assert.strictEqual(env.length, 21); assert.ok(env.every(l => !l.includes('${') && !/REGISTRATION/.test(l)));
+  assert.ok(!nombraPersona(env.join('\n')), 'las variables de Railway nombran a una persona');
   // Las variables y el acta se guardan en privado: no hay documentación de aprobación en el repositorio público.
   assert.ok(!fs.existsSync(path.join(ROOT, 'docs/aprobacion')), 'docs/aprobacion debe conservarse fuera del repositorio');
 });
