@@ -30,7 +30,7 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -147,7 +147,7 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -189,7 +189,7 @@
             },
             {
               "id": "CONF-RESPONSABLE",
-              "descripcion": "Juan Alejandro Cuadros Rodríguez asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
+              "descripcion": "Uno de los investigadores asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
               "clase": "DECISION",
               "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
             },
@@ -305,7 +305,7 @@
               "id": "D3-PROCEDIMIENTO",
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "clase": "DECISION",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma el responsable del tratamiento; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
             },
             {
               "id": "D2-RESPALDO-MANUAL",
@@ -335,7 +335,7 @@
               "id": "D4-IDENTIFICACION",
               "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
               "clase": "CONFIRMACION_PROPIETARIO",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: «Utiliza como domicilio del responsable Av. César Vallejo 335, Lima, Perú.» Incorporado a P-1 §1 en español e inglés."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: el domicilio completo del responsable (consta en la documentación privada de aprobación) Incorporado a P-1 §1 en español e inglés."
             },
             {
               "id": "D7-MODELO",
@@ -345,8 +345,8 @@
             }
           ],
           "huella": {
-            "es": "5845279eb01bd7e5677a1feff2c33e6ebdc46e2da64a639a3626341543b0eee4",
-            "en": "eb909eecd98429b742b68829b5a774534623d6288633755db822ad130bfc8830"
+            "es": "3b1ece46c18a042532b2f1f4faea1ff9808357be8603f35507188082955c7032",
+            "en": "d3216176fd7c022e3e59c74aa7f40ef91a09908d45efd6adc411b02d899eee61"
           },
           "antesDeDistribuir": [
             {
@@ -402,13 +402,13 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D5",
-              "descripcion": "Investigadores: Juan Alejandro Cuadros Rodríguez y Daniel Jhared Chávarri Zarzosa, con la asesoría de Alfredo Barrientos (UPC); proyecto de tesis aprobado.",
+              "descripcion": "Investigadores del equipo de Kora, con la asesoría de un docente de la UPC; proyecto de tesis aprobado.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -524,7 +524,7 @@
               "id": "D3-PROCEDIMIENTO",
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "clase": "DECISION",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma el responsable del tratamiento; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
             },
             {
               "id": "D5-AFIRMACION-RETIRADA",
@@ -534,8 +534,8 @@
             }
           ],
           "huella": {
-            "es": "93d79133a4fffb9357369d2a944dc007f99c34a7503d232abcd4fc419036e401",
-            "en": "b3b725a3ead558ecf7fa43d7c630d131bce3ea30fad36c327ba2cde0889cd4e1"
+            "es": "59bc5ad28d23eff4723e9459ed043f606742651ef01ef3302eff8f9e9b0274b0",
+            "en": "d43006f27fa4886fd327cae35bd8e2d8bd8869ed6c76d75e61c8aca57bfda7b5"
           },
           "antesDeDistribuir": [
             {

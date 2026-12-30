@@ -11,7 +11,7 @@
           "version": "T-1",
           "estado": "APROBADO",
           "vigenteDesde": "2026-12-27",
-          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27",
           "pendientes": [],
           "resueltos": [
             {
@@ -22,7 +22,7 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -78,7 +78,7 @@
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda (asesor legal o responsable confirmado).",
               "clase": "APROBACION_FORMAL",
-              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -111,7 +111,7 @@
           "version": "P-1",
           "estado": "APROBADO",
           "vigenteDesde": "2026-12-27",
-          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27",
           "pendientes": [],
           "resueltos": [
             {
@@ -134,7 +134,7 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -176,7 +176,7 @@
             },
             {
               "id": "CONF-RESPONSABLE",
-              "descripcion": "Juan Alejandro Cuadros Rodríguez asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
+              "descripcion": "Uno de los investigadores asume, como persona natural, la responsabilidad del tratamiento de los datos personales. Faltan su documento de identidad, su domicilio y la inscripción ante la ANPD (D4-IDENTIFICACION, D4-ANPD).",
               "clase": "DECISION",
               "referencia": "Confirmado por el propietario, 17/12/2026 (sin documento adjunto)"
             },
@@ -292,7 +292,7 @@
               "id": "D3-PROCEDIMIENTO",
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "clase": "DECISION",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma el responsable del tratamiento; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
             },
             {
               "id": "D2-RESPALDO-MANUAL",
@@ -322,7 +322,7 @@
               "id": "D4-IDENTIFICACION",
               "descripcion": "Domicilio del responsable que se publicará en la política: la Ley 29733 exige informar la identidad y el domicilio del titular del banco de datos, no el número de su documento de identidad. El dato se incorpora al preparar la versión que se apruebe; no se pide ni se publica en GitHub antes.",
               "clase": "CONFIRMACION_PROPIETARIO",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: «Utiliza como domicilio del responsable Av. César Vallejo 335, Lima, Perú.» Incorporado a P-1 §1 en español e inglés."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 27/12/2026: el domicilio completo del responsable (consta en la documentación privada de aprobación) Incorporado a P-1 §1 en español e inglés."
             },
             {
               "id": "D7-MODELO",
@@ -334,13 +334,13 @@
               "id": "D7-GARANTIAS",
               "descripcion": "Mecanismo que ampara el flujo transfronterizo hacia Railway, Resend, Replicate/OpenAI y Firebase según la Ley 29733 y su reglamento (nivel adecuado, garantías contractuales o consentimiento), constancia de los acuerdos de tratamiento de datos aceptados con cada proveedor y, si corresponde, comunicación o inscripción del flujo ante la ANPD. Es una decisión legal: no se deduce del carácter académico o no comercial del estudio. Estado al 22/12/2026 (fuentes en docs/procedimientos/FUENTES_PROVEEDORES.md): Railway (DPA que complementa sus Términos) y Resend (DPA prefirmado para toda cuenta) tienen DPA; Firebase se rige por sus Data Processing and Security Terms, que forman parte de sus condiciones; para Replicate no se encontró un DPA público, solo su declaración de actuar como encargado. Según el Reglamento (D.S. 016-2024-JUS, arts. 13 y 18 a 21), la transferencia requiere el consentimiento del titular salvo excepciones, y garantías si no hay nivel adecuado; además, el flujo se comunica a la Dirección General y se inscribe en el RNPD. Falta la valoración del mecanismo, que se cierra con el acta firmada por el responsable del tratamiento (apartado 3.2), sin atribuirla a un asesor ni a otro órgano. La comunicación e inscripción del flujo se sigue en D4-ANPD, antes de distribuir (decisión del propietario del 26/12/2026).",
               "clase": "APROBACION_FORMAL",
-              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27"
             },
             {
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda.",
               "clase": "APROBACION_FORMAL",
-              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -350,7 +350,7 @@
           "antesDeDistribuir": [
             {
               "id": "D4-ANPD",
-              "descripcion": "Requisito legal, pendiente interno: inscribir el banco de datos en el Registro Nacional de Protección de Datos Personales, con su flujo transfronterizo (Reglamento D.S. 016-2024-JUS, art. 21), antes de tratar datos de participantes reales. Según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos; el carácter académico o no comercial del estudio no basta para darlo por cerrado. Por decisión del propietario del 26/12/2026, los textos públicos no mencionan la inscripción y este control no bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes (--distribuible). La plataforma de la ANPD no estaba disponible según el propietario (22/12/2026). Procedimiento (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025, con aprobación automática; da una constancia y un código del banco de datos. Datos preparados en docs/aprobacion/DATOS_INSCRIPCION_RNPD.md.",
+              "descripcion": "Requisito legal, pendiente interno: inscribir el banco de datos en el Registro Nacional de Protección de Datos Personales, con su flujo transfronterizo (Reglamento D.S. 016-2024-JUS, art. 21), antes de tratar datos de participantes reales. Según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos; el carácter académico o no comercial del estudio no basta para darlo por cerrado. Por decisión del propietario del 26/12/2026, los textos públicos no mencionan la inscripción y este control no bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes (--distribuible). La plataforma de la ANPD no estaba disponible según el propietario (22/12/2026). Procedimiento (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025, con aprobación automática; da una constancia y un código del banco de datos. Datos preparados en la documentación privada de aprobación (DATOS_INSCRIPCION_RNPD.md), fuera de este repositorio.",
               "exige": [
                 "APROBACION_FORMAL"
               ]
@@ -367,6 +367,49 @@
             "es": "5d554bdb7920770399a9e5d72987d5b0b41d0ca9f138f5a98f8bf02414f792a8",
             "en": "e5e10fd300a4343aee469aca39e8de733889dc713697311583224ce419431759"
           }
+        },
+        {
+          "version": "P-2",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "pendientes": [
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            }
+          ],
+          "resueltos": [
+            {
+              "id": "D30-SIN-NOMBRES",
+              "descripcion": "Las páginas públicas no nombran a ninguna persona: el responsable del tratamiento figura como «equipo de Kora», el domicilio público es «Av. César Vallejo» y el contacto es support@koralabs.fit. La identidad y el domicilio completos constan en la documentación privada de aprobación.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 30/12/2026: «Elimina todos los nombres personales de las páginas públicas, incluidos los investigadores y el asesor. Utiliza «equipo de Kora» allí donde corresponda. En el domicilio público deja únicamente «Av. César Vallejo». Mantén support@koralabs.fit como contacto.»"
+            }
+          ],
+          "huella": {
+            "es": "3b1ece46c18a042532b2f1f4faea1ff9808357be8603f35507188082955c7032",
+            "en": "d3216176fd7c022e3e59c74aa7f40ef91a09908d45efd6adc411b02d899eee61"
+          },
+          "antesDeDistribuir": [
+            {
+              "id": "D4-ANPD",
+              "descripcion": "Requisito legal, pendiente interno: inscribir el banco de datos en el Registro Nacional de Protección de Datos Personales, con su flujo transfronterizo (Reglamento D.S. 016-2024-JUS, art. 21), antes de tratar datos de participantes reales. Según la ANPD, también lo deben hacer las personas naturales titulares de un banco de datos; el carácter académico o no comercial del estudio no basta para darlo por cerrado. Por decisión del propietario del 26/12/2026, los textos públicos no mencionan la inscripción y este control no bloquea la aprobación de los textos ni las pruebas con cuentas sintéticas, pero sí la distribución a participantes (--distribuible). La plataforma de la ANPD no estaba disponible según el propietario (22/12/2026). Procedimiento (gob.pe/8060, consultado el 22/12/2026): virtual en el SIPDP, gratuito para personas naturales desde el 31/03/2025, con aprobación automática; da una constancia y un código del banco de datos. Datos preparados en la documentación privada de aprobación (DATOS_INSCRIPCION_RNPD.md), fuera de este repositorio.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            },
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -380,7 +423,7 @@
           "version": "C-1",
           "estado": "APROBADO",
           "vigenteDesde": "2026-12-27",
-          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27",
+          "referenciaAprobacion": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27",
           "pendientes": [],
           "resueltos": [
             {
@@ -397,13 +440,13 @@
             },
             {
               "id": "D4",
-              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: Juan Alejandro Cuadros Rodríguez.",
+              "descripcion": "Kora Labs es la marca del proyecto de tesis, no una empresa; responsable propuesto: uno de los investigadores, como persona natural.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
             {
               "id": "D5",
-              "descripcion": "Investigadores: Juan Alejandro Cuadros Rodríguez y Daniel Jhared Chávarri Zarzosa, con la asesoría de Alfredo Barrientos (UPC); proyecto de tesis aprobado.",
+              "descripcion": "Investigadores del equipo de Kora, con la asesoría de un docente de la UPC; proyecto de tesis aprobado.",
               "clase": "DECISION",
               "referencia": "Decisiones del equipo investigador, 16/12/2026 (orden D1–D8)"
             },
@@ -519,7 +562,7 @@
               "id": "D3-PROCEDIMIENTO",
               "descripcion": "Decidir el plazo, la persona responsable y la forma de dejar constancia de la destrucción de los archivos exportados afectados y de sus copias derivadas con registros individuales, cuando una cuenta se elimina después de una exportación. El procedimiento operativo está preparado en docs/procedimientos/D3_DESTRUCCION_EXPORTACIONES.md con esos tres campos pendientes. No es automático.",
               "clase": "DECISION",
-              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma Juan Alejandro Cuadros Rodríguez; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 22/12/2026: «Acepto el procedimiento A2». A2: comprobar antes de cada análisis y como mínimo cada lunes; destruir en 5 días hábiles; ejecuta y firma el responsable del tratamiento; acta fechada y firmada, sin datos personales, archivada con la documentación del estudio."
             },
             {
               "id": "D5-AFIRMACION-RETIRADA",
@@ -531,7 +574,7 @@
               "id": "REVISION-LEGAL",
               "descripcion": "Revisión y aprobación del texto por quien corresponda.",
               "clase": "APROBACION_FORMAL",
-              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, el 2026-12-27"
+              "referencia": "Acta de aprobación de T-1, P-1 y C-1 firmada por el responsable del tratamiento, el 2026-12-27"
             }
           ],
           "huella": {
@@ -551,6 +594,43 @@
             "es": "df605f93de02fc4e8830340647646442f9ac42abd66bb2226ca4bff2cca0cc4d",
             "en": "ab404a7b0edc469a52aaa3eeb12f7559bcf744f6acde68644791e97eab4c949b"
           }
+        },
+        {
+          "version": "C-2",
+          "estado": "BORRADOR",
+          "vigenteDesde": null,
+          "referenciaAprobacion": null,
+          "pendientes": [
+            {
+              "id": "REVISION-LEGAL",
+              "descripcion": "Revisión y aprobación del texto por quien corresponda.",
+              "exige": [
+                "APROBACION_FORMAL"
+              ]
+            }
+          ],
+          "resueltos": [
+            {
+              "id": "D30-SIN-NOMBRES",
+              "descripcion": "El consentimiento no nombra a los investigadores ni al asesor: el estudio lo realiza el «equipo de Kora» en el marco de una tesis de Ingeniería de Software de la UPC. Cambio EDITORIAL: no cambia qué implica participar, y ninguna cuenta aceptó C-1.",
+              "clase": "DECISION",
+              "referencia": "Mensaje del propietario en esta sesión (session_01SA39MvwTjoWsSAtCuko79D), 30/12/2026: «Elimina todos los nombres personales de las páginas públicas, incluidos los investigadores y el asesor. Utiliza «equipo de Kora» allí donde corresponda. En el domicilio público deja únicamente «Av. César Vallejo». Mantén support@koralabs.fit como contacto.»"
+            }
+          ],
+          "huella": {
+            "es": "59bc5ad28d23eff4723e9459ed043f606742651ef01ef3302eff8f9e9b0274b0",
+            "en": "d43006f27fa4886fd327cae35bd8e2d8bd8869ed6c76d75e61c8aca57bfda7b5"
+          },
+          "cambio": "EDITORIAL",
+          "antesDeDistribuir": [
+            {
+              "id": "D6-ACEPTACION-APP",
+              "descripcion": "Antes de distribuir la app a participantes, no antes de aprobar el texto (la prueba necesita los documentos ya aprobados y publicados por el Backend). Con el APK release firmado candidato a distribución (generado desde Mobile main, con versionCode, SHA-256 y firma verificados con apksigner), instalado en un Android de prueba autorizado y con una cuenta sintética, comprobar contra el Backend de producción que los documentos que muestra la app son las versiones aprobadas con su copia fija en koralabs.fit, que sin aceptarlos no se puede crear la cuenta y que la aceptación queda registrada con su versión (Mobile, PROTOCOLO_ANDROID_FISICO.md, bloques A y F). No requiere que la app se haya distribuido; no valen un build debug, un emulador ni staging. Necesita las autorizaciones P1, P4 y P5 de ese protocolo (fusión de #48 en main, documentos publicados en Railway y cuenta sintética en producción, hoy con el registro cerrado). Estado al 19/12/2026: Mobile develop 0644469 calcula pendingDocuments; según Mobile, solo hay pruebas de CI y de staging con cuentas sintéticas; main 3a4e26d; ningún APK distribuido. La petición de aceptar una versión nueva (términos, sección 12) solo tiene pruebas de CI y se comprobará con la primera versión nueva.",
+              "exige": [
+                "EVIDENCIA_TECNICA"
+              ]
+            }
+          ]
         }
       ]
     }

@@ -24,6 +24,11 @@
 //                                                            añade la verificación D6-ACTIVACION; EDITORIAL no pide nada
 //   node tools/versiones-legales.js --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD
 //                                                            registra la aprobación real y crea las copias fijas
+//   node tools/versiones-legales.js --retirar TIPO VERSION --clase CLASE --referencia "…" --guardar DIR
+//                                                            retira de la web una versión aprobada que ya tiene sucesora
+//                                                            aprobada y que ninguna cuenta aceptó: mueve sus copias fijas a
+//                                                            DIR (fuera del repositorio, privado), deja de enviarla al
+//                                                            Backend y exige que el sitio ya no la sirva
 //   node tools/versiones-legales.js --distribuible           además de --publicable, exige cerradas las verificaciones
 //                                                            «antesDeDistribuir» (pruebas con el APK release firmado en
 //                                                            un Android de prueba, que solo pueden hacerse con los
@@ -115,10 +120,11 @@ function metaLine(lang, v) {
     : `<p class="legal__meta" data-version="${v.version}">Version ${v.version} · Effective from ${MONTHS[m - 1]} ${d}, ${y}</p>`;
 }
 
-// Todas las copias fijas aprobadas, con la huella completa del archivo.
-function approvedCopies(m = loadManifest()) {
+// Todas las copias fijas aprobadas y publicadas (no retiradas), con la huella completa del archivo.
+const vigentes = doc => doc.versiones.filter(x => x.estado === 'APROBADO' && !x.retirada);
+function approvedCopies(m = loadManifest(), { retired = false } = {}) {
   const out = [];
-  for (const doc of m.documentos) for (const v of doc.versiones) if (v.estado === 'APROBADO') {
+  for (const doc of m.documentos) for (const v of doc.versiones) if (v.estado === 'APROBADO' && Boolean(v.retirada) === retired) {
     for (const lang of ['es', 'en']) out.push({ doc, v, lang, file: copyName(doc[lang], v.version), sha: (v.huellaCopia || {})[lang] });
   }
   return out;
@@ -157,6 +163,13 @@ function check({ publishable = false, distributable = false } = {}) {
       for (const r of v.resueltos || []) {
         if (!CLASES.includes(r.clase)) problems.push(`${v.version}: ${r.id} registrado sin clase válida (${CLASES.join(', ')})`);
         if (!r.referencia) problems.push(`${v.version}: ${r.id} registrado sin referencia`);
+      }
+      if (v.retirada !== undefined) {
+        const r = v.retirada || {};
+        if (v.estado !== 'APROBADO') problems.push(`${v.version}: solo se retira una versión APROBADA`);
+        if (!validDate(r.fecha) || !CLASES.includes(r.clase) || !r.referencia) problems.push(`${v.version}: la retirada necesita fecha, clase y referencia`);
+        if (!doc.versiones.slice(i + 1).some(x => x.estado === 'APROBADO' && !x.retirada)) problems.push(`${v.version}: retirada sin una versión posterior aprobada que la sustituya`);
+        for (const lang of ['es', 'en']) if (fs.existsSync(path.join(ROOT, copyName(doc[lang], v.version)))) problems.push(`${copyName(doc[lang], v.version)}: la copia fija de una versión retirada no debe estar en el sitio`);
       }
       if (v.estado === 'APROBADO') {
         if (!v.referenciaAprobacion) problems.push(`${v.version}: APROBADO sin referencia de aprobación`);
@@ -266,6 +279,8 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
   if (doc.tipo !== 'STUDY_PARTICIPATION' && cambio) fail('--cambio solo se aplica al consentimiento: una versión nueva de términos o privacidad siempre se vuelve a aceptar.');
   if (v.estado !== 'APROBADO') fail(`${v.version} todavía es un BORRADOR: edítalo y usa --huella ${doc.tipo}.`);
   const next = { version: `${PREFIX[doc.tipo]}-${Number(v.version.split('-')[1]) + 1}`, estado: 'BORRADOR', vigenteDesde: null, referenciaAprobacion: null, pendientes: [{ ...REVISION }], resueltos: [], huella: {} };
+  // Lo que falta antes de distribuir sigue faltando con el texto nuevo: no se pierde al abrir otra versión.
+  if ((v.antesDeDistribuir || []).length) next.antesDeDistribuir = JSON.parse(JSON.stringify(v.antesDeDistribuir));
   if (cambio) { next.cambio = cambio; if (cambio === 'SUSTANCIAL') next.pendientes.push({ ...D6_ACTIVACION }); }
   doc.versiones.push(next); setMeta(doc, next); sign(doc, next); saveManifest(m);
   console.log(`Nuevo borrador ${next.version}. La copia fija de ${v.version} no cambia.`);
@@ -297,6 +312,31 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
   saveManifest(m);
   console.log(`${v.version} APROBADO (vigente desde ${from}). Copias fijas: ${copyName(doc.es, v.version)} y ${copyName(doc.en, v.version)}.`);
   if ((v.antesDeDistribuir || []).length) console.log(`Antes de distribuir la app a participantes faltan: ${v.antesDeDistribuir.map(p => p.id).join(', ')} (--distribuible).`);
+} else if (cmd === '--retirar') {
+  const m = loadManifest(); const doc = findDoc(m, process.argv[3]); const id = process.argv[4];
+  const v = doc.versiones.find(x => x.version === id);
+  const clase = arg('--clase'); const ref = (arg('--referencia') || '').trim(); const dir = arg('--guardar');
+  if (!v) fail(`${doc.tipo}: no existe la versión ${id}.`);
+  if (v.estado !== 'APROBADO') fail(`${id} no está APROBADO: un borrador no se retira, se edita.`);
+  if (v.retirada) fail(`${id} ya está retirada.`);
+  if (!doc.versiones.slice(doc.versiones.indexOf(v) + 1).some(x => x.estado === 'APROBADO' && !x.retirada)) fail(`${id} no tiene una versión posterior aprobada: retirarla dejaría al Backend sin ${doc.tipo}.`);
+  if (!['CONFIRMACION_PROPIETARIO', 'EVIDENCIA_TECNICA', 'APROBACION_FORMAL'].includes(clase)) fail('--clase debe ser CONFIRMACION_PROPIETARIO, EVIDENCIA_TECNICA o APROBACION_FORMAL: quién afirma que ninguna cuenta aceptó esta versión.');
+  if (!ref) fail('Falta --referencia: dónde consta que ninguna cuenta aceptó esta versión y que se retira.');
+  if (!dir) fail('Falta --guardar DIR: carpeta privada, fuera del repositorio, donde se conservan las copias fijas retiradas.');
+  const out = path.resolve(dir);
+  if (out === ROOT || out.startsWith(ROOT + path.sep)) fail('--guardar debe estar fuera del repositorio: las copias retiradas no se publican.');
+  for (const lang of ['es', 'en']) {
+    const copy = copyName(doc[lang], v.version); const src = path.join(ROOT, copy);
+    if (!fs.existsSync(src)) fail(`${copy}: no existe; no se puede conservar la copia retirada.`);
+    if (sha256(fs.readFileSync(src)) !== (v.huellaCopia || {})[lang]) fail(`${copy}: no es la copia aprobada; recupérala antes de retirarla.`);
+  }
+  for (const lang of ['es', 'en']) {
+    const copy = copyName(doc[lang], v.version); const src = path.join(ROOT, copy); const dest = path.join(out, copy);
+    fs.mkdirSync(path.dirname(dest), { recursive: true }); fs.copyFileSync(src, dest); fs.unlinkSync(src);
+  }
+  v.retirada = { fecha: new Date().toISOString().slice(0, 10), clase, referencia: ref };
+  saveManifest(m);
+  console.log(`${id} retirada: copias fijas guardadas en ${out}. El Backend (--backend) y el sitio ya no deben publicarla.`);
 } else if (cmd === '--backend') {
   const problems = check();
   if (problems.length) fail('El control de versiones no es coherente:\n' + problems.map(p => '- ' + p).join('\n'));
@@ -304,7 +344,8 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
   for (const doc of m.documentos) {
     // Todas las aprobadas, de la más antigua a la más reciente: el Backend calcula la vigente por fecha y necesita las
     // anteriores para el historial de aceptaciones y para saber qué versión marcada falta por aceptar (D6).
-    const approved = doc.versiones.filter(x => x.estado === 'APROBADO');
+    // Las retiradas no se envían: ninguna cuenta las aceptó y su copia ya no está publicada.
+    const approved = vigentes(doc);
     if (!approved.length) { console.error(`${doc.tipo}: sin versión aprobada; no se publica en el Backend.`); continue; }
     for (const v of approved) {
       const n = i++;
@@ -338,6 +379,7 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
     if (!doc) { problems.push(`${where}: tipo desconocido`); continue; }
     if (!v) { problems.push(`${where}: versión que no está en el manifiesto (¿staging o prueba?)`); continue; }
     if (v.estado !== 'APROBADO') { problems.push(`${where}: el Backend publica un BORRADOR`); continue; }
+    if (v.retirada) { problems.push(`${where}: el Backend publica una versión retirada; actualiza las variables de Railway`); continue; }
     const url = `${ORIGIN}/${copyName(doc.es, v.version)}`;
     if (d.url !== url) problems.push(`${where}: URL «${d.url}»; debe ser la copia fija ${url}`);
     if (d.effectiveFrom !== v.vigenteDesde) problems.push(`${where}: vigente desde ${d.effectiveFrom} en el Backend y ${v.vigenteDesde} en el manifiesto`);
@@ -376,8 +418,15 @@ if (cmd === '--comprobar' || cmd === '--publicable' || cmd === '--distribuible')
       else if (sha256(data) !== c.sha) problems.push(`${site}/${c.file}: el contenido publicado no es la copia aprobada`);
     } catch (e) { problems.push(`${site}/${c.file}: ${String(e.message).split('\n')[0]}`); }
   }
-  report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas.`);
+  const retired = approvedCopies(undefined, { retired: true });
+  for (const c of retired) {
+    try {
+      const status = execFileSync('curl', ['-sS', '--max-time', '20', '--noproxy', '127.0.0.1,localhost', '-o', '/dev/null', '-w', '%{http_code}', `${site}/${c.file}`]).toString();
+      if (status === '200') problems.push(`${site}/${c.file}: sigue publicada una copia retirada (${c.v.version})`);
+    } catch (e) { problems.push(`${site}/${c.file}: ${String(e.message).split('\n')[0]}`); }
+  }
+  report(problems, `${site} sirve las ${copies.length} copias fijas aprobadas, intactas${retired.length ? `, y no sirve las ${retired.length} retiradas` : ''}.`);
 } else {
-  console.error('Uso: --comprobar | --publicable | --distribuible | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --backend [--railway] | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
+  console.error('Uso: --comprobar | --publicable | --distribuible | --huella TIPO | --verificar TIPO ID --clase CLASE --referencia "…" | --registrar TIPO ID --clase CLASE --descripcion "…" --referencia "…" | --nueva-version TIPO [--cambio EDITORIAL|SUSTANCIAL] | --aprobar TIPO --referencia "…" --vigente AAAA-MM-DD | --retirar TIPO VERSION --clase CLASE --referencia "…" --guardar DIR | --backend [--railway] | --comprobar-api [API] | --comprobar-destino DIR | --comprobar-publicado [SITIO]');
   process.exit(2);
 }

@@ -14,6 +14,8 @@
 // No se copian tests/, tools/, docs/ ni .vercelignore: no forman parte del sitio.
 // Las copias fijas de versiones aprobadas (terminos-T-1.html…) solo se añaden: si el destino tiene alguna que falte o
 // sea distinta aquí, el traslado se detiene, porque publicarlo dejaría sin texto una versión que los usuarios aceptaron.
+// Las copias fijas de versiones retiradas (campo «retirada» del manifiesto) se borran del destino: ninguna cuenta las
+// aceptó y se conservan en privado, fuera de ambos repositorios.
 // Después de copiar comprueba con `versiones-legales.js --comprobar-destino` que el clon las contiene todas, intactas.
 
 const fs = require('fs');
@@ -43,8 +45,14 @@ if (!simulate) {
   catch { fail('\nNo se traslada: los documentos legales no están aprobados. Usa --simular para una copia de verificación.'); }
 }
 
-// Ninguna copia fija publicada puede desaparecer ni cambiar.
-const lost = git(target, 'ls-files').split('\n').filter(f => FIXED_COPY.test(f)).filter(f => {
+// Copias fijas de versiones retiradas: se borran del destino.
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'versiones-legales.json'), 'utf8'));
+const RETIRED = new Set();
+for (const doc of manifest.documentos) for (const v of doc.versiones) if (v.estado === 'APROBADO' && v.retirada)
+  for (const lang of ['es', 'en']) RETIRED.add(doc[lang].replace(/\.html$/, `-${v.version}.html`));
+
+// Ninguna copia fija publicada puede desaparecer ni cambiar, salvo las retiradas.
+const lost = git(target, 'ls-files').split('\n').filter(f => FIXED_COPY.test(f) && !RETIRED.has(f)).filter(f => {
   const mine = path.join(ROOT, f);
   return !fs.existsSync(mine) || !fs.readFileSync(mine).equals(fs.readFileSync(path.join(target, f)));
 });
@@ -70,10 +78,16 @@ if (!simulate) {
   try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'versiones-legales.js'), '--comprobar-destino', target], { stdio: 'inherit' }); }
   catch { fail('\nEl clon no contiene todas las copias fijas aprobadas: no hagas commit. Descarta los cambios del clon con git restore . y git clean -fd.'); }
 }
+const removed = [];
+for (const f of RETIRED) {
+  const dest = path.join(target, f);
+  if (fs.existsSync(dest)) { fs.unlinkSync(dest); removed.push(f); }
+}
 const head = git(ROOT, 'rev-parse', '--short', 'HEAD').trim();
 const base = git(target, 'rev-parse', '--short', 'HEAD').trim();
 console.log(`${simulate ? 'SIMULACIÓN (no publicar)' : 'Traslado preparado'}: ${changed.length} archivos de ${head} copiados sobre ${base}.`);
 console.log(changed.map(f => '  ' + f).join('\n'));
+if (removed.length) console.log(`Copias fijas retiradas borradas del destino (${removed.length}):\n` + removed.map(f => '  ' + f).join('\n'));
 console.log(simulate
   ? '\nEsta copia contiene borradores. No hagas commit ni push de ella.'
   : `\nRevisa el diff en el clon. Un push a main publica en producción y uno a otra rama crea una vista previa en Vercel.`);

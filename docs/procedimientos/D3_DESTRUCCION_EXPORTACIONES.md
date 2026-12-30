@@ -86,7 +86,7 @@ Se registra, sin datos personales:
 | Campo | Decisión |
 |---|---|
 | **PLAZO** | Comprobar antes de cada análisis y, como mínimo, cada lunes. Destruir en un máximo de 5 días hábiles desde la comprobación |
-| **RESPONSABLE** | Juan Alejandro Cuadros Rodríguez, responsable del tratamiento, ejecuta y firma |
+| **RESPONSABLE** | El responsable del tratamiento ejecuta y firma |
 | **CONSTANCIA** | Acta breve con fecha y firma, sin datos personales, archivada con la documentación del estudio |
 
 ## 9. Lo que este procedimiento no hace
